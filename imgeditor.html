@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Editor</title>
 <style>
-:root{color-scheme:dark;--gl:.5;--y:#ffd60a;--b:#0a84ff}
+:root{color-scheme:dark;--gl:.5;--y:#4da3ff;--b:#0a84ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:#000;color:#fff;font:15px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
@@ -32,7 +32,7 @@ body.has #cv{display:block}body.has #empty{display:none}
 .pn{display:none}.pn.on{display:block}
 .row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.row::-webkit-scrollbar{display:none}
 .chips button{flex:none;height:36px;padding:0 15px;border-radius:18px;background:rgba(255,255,255,.1);font-size:14px;font-weight:500;white-space:nowrap}
-.chips button.on{background:rgba(255,214,10,.2);color:var(--y)}
+.chips button.on{background:rgba(10,132,255,.26);color:var(--y)}
 .th{flex:none;width:64px;display:grid;gap:5px;justify-items:center;font-size:11px;color:#b5b5ba}.th canvas{width:64px;height:64px;border-radius:12px;border:2px solid transparent}.th.on{color:var(--y)}.th.on canvas{border-color:var(--y)}
 .val{display:flex;justify-content:space-between;margin:12px 0 2px;font-size:14px}.val b{color:var(--y);font-variant-numeric:tabular-nums}
 .lb{font-size:12px;color:#9a9aa0;margin:14px 0 7px}
@@ -48,9 +48,23 @@ input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba
 input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff}
 .hint{margin:10px 0 0;font-size:12px;color:#8e8e93;text-align:center}
 .two{display:flex;gap:8px;margin-top:12px}.two .btn{flex:1}
-.tabs{display:flex;border-radius:34px;padding:5px}
-.tabs button{flex:1;display:grid;justify-items:center;gap:2px;padding:7px 0 6px;border-radius:28px;font-size:10.5px;font-weight:500;color:#a8a8ad}
-.tabs button.on{background:rgba(255,255,255,.15);color:var(--y)}
+.tabs{display:flex;border-radius:34px;padding:5px;position:relative;touch-action:none;cursor:grab}
+#ind{position:absolute;left:5px;top:5px;bottom:5px;width:calc((100% - 10px)/6);border-radius:28px;background:rgba(255,255,255,.16);border:.5px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 14px rgba(0,0,0,.3);transition:transform .42s cubic-bezier(.3,1.35,.5,1),background .2s;pointer-events:none}
+#ind.drag{transition:background .2s;background:rgba(255,255,255,.28)}
+.tabs button{flex:1;display:grid;justify-items:center;gap:2px;padding:7px 0 6px;border-radius:28px;font-size:10.5px;font-weight:500;color:#a8a8ad;position:relative;z-index:1;transition:color .2s}
+.tabs button.on,.tabs button.hot{color:var(--y)}
+#gal,#gv{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#gal.on,#gv.on{display:flex}
+.gh{display:flex;align-items:flex-end;justify-content:space-between;padding:14px 16px 10px;max-width:720px;width:100%;margin:0 auto}
+.gh h2{margin:0;font-size:32px;font-weight:700}.gh span{color:#9a9aa0;font-size:13px}
+#gClose{height:44px;padding:0 20px;border-radius:22px;font-weight:600;color:var(--y)}
+#gGrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:4px;padding:4px 12px 12px;align-content:start;max-width:720px;width:100%;margin:0 auto}
+#gGrid button{aspect-ratio:1;padding:0;border-radius:12px;overflow:hidden;background:#1c1c1e}
+#gGrid img{width:100%;height:100%;object-fit:cover;display:block}
+.gEmpty{grid-column:1/-1;text-align:center;color:#8e8e93;margin-top:25vh;line-height:1.6}
+#gv{z-index:30;align-items:center;background:rgba(0,0,0,.95)}
+#gvImg{width:100%;flex:1;min-height:0;object-fit:contain;padding:16px}
+.gvb{display:flex;gap:8px;padding:10px 14px 14px;flex-wrap:wrap;justify-content:center}.gvb button{height:44px;padding:0 18px;border-radius:22px;font-weight:600}#gvDel{color:#ff6b63}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 66px);transform:translate(-50%,-8px);padding:10px 18px;border-radius:22px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:9;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -71,6 +85,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
       <h1>Editar foto</h1>
       <p>JPG, PNG ou WEBP · tudo fica no seu aparelho</p>
       <button class="btn pri" id="bPick">Escolher foto</button>
+      <button class="btn" id="bGal">Galeria</button>
     </div>
   </main>
 
@@ -122,21 +137,24 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
         <input type="range" id="gl" min="0" max="100" value="50" aria-label="Transparência do vidro">
       </div>
     </div>
-    <nav class="g tabs" aria-label="Ferramentas">
+    <nav class="g tabs" id="tabs" aria-label="Ferramentas"><i id="ind"></i>
       <button data-tab="adj" data-i="adj" class="on"><span>Ajustar</span></button>
       <button data-tab="fil" data-i="fil"><span>Filtros</span></button>
       <button data-tab="crop" data-i="crop"><span>Cortar</span></button>
       <button data-tab="lay" data-i="lay"><span>Layout</span></button>
       <button data-tab="exp" data-i="exp"><span>Exportar</span></button>
+      <button data-tab="gal" data-i="gal"><span>Galeria</span></button>
     </nav>
   </section>
+  <section id="gal" aria-label="Galeria"><header class="gh"><div><h2>Galeria</h2><span id="gCount"></span></div><button class="g" id="gClose">Concluído</button></header><div id="gGrid"></div></section>
+  <section id="gv"><img id="gvImg" alt=""><div class="gvb"><button class="g" id="gvEdit">Editar</button><button class="g" id="gvShare">Compartilhar</button><button class="g" id="gvDel">Excluir</button><button class="g" id="gvClose">Fechar</button></div></section>
   <div id="toast" class="g" role="status"></div>
   <input type="file" id="file" accept="image/*" hidden>
 </div>
 
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],cl=(v,a,b)=>Math.min(b,Math.max(a,v));
-const IC={close:'M6 6l12 12M18 6 6 18',undo:'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12H9',redo:'m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h5',
+const IC={gal:'M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 15l4-4 4 4 3-3 5 5M9 8.5h.01',close:'M6 6l12 12M18 6 6 18',undo:'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12H9',redo:'m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h5',
 adj:'M4 7h9M17 7h3M4 17h3M11 17h9M15 4v6M9 14v6',fil:'M9 4a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM15 9a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z',
 crop:'M6 3v12a3 3 0 0 0 3 3h12M18 21V9a3 3 0 0 0-3-3H3',lay:'M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM4 12h16M12 4v16',
 exp:'M12 3v12M7 8l5-5 5 5M5 14v4a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-4',rotL:'M9 8H4V3M4 8a8 8 0 1 1 2.3 5.7L4 16',rotR:'M15 8h5V3M20 8a8 8 0 1 0-2.3 5.7L20 16',
@@ -208,7 +226,7 @@ function render(){if(!img)return;if(tab==='crop'&&!crop)crop={x:0,y:0,w:1,h:1};c
     x.strokeStyle='#fff';x.lineWidth=1.5*s;x.strokeRect(b.x,b.y,b.w,b.h);x.lineWidth=4*s;x.lineCap='round';const n=Math.min(24*s,b.w/3,b.h/3);
     [[b.x,b.y,1,1],[b.x+b.w,b.y,-1,1],[b.x,b.y+b.h,1,-1],[b.x+b.w,b.y+b.h,-1,-1]].forEach(([cx,cy,dx,dy])=>{x.beginPath();x.moveTo(cx+dx*n,cy);x.lineTo(cx,cy);x.lineTo(cx,cy+dy*n);x.stroke()})}
   if(L&&ptrs.size){x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=s;for(let i=1;i<3;i++){line(pw*i/3,0,pw*i/3,ph);line(0,ph*i/3,pw,ph*i/3)}
-    x.strokeStyle='#ffd60a';x.lineWidth=1.5*s;if(snap.x)line(pw/2,0,pw/2,ph);if(snap.y)line(0,ph/2,pw,ph/2)}
+    x.strokeStyle='#4da3ff';x.lineWidth=1.5*s;if(snap.x)line(pw/2,0,pw/2,ph);if(snap.y)line(0,ph/2,pw,ph/2)}
 }
 
 /* ---------- histórico ---------- */
@@ -228,8 +246,8 @@ function sync(){if(!S)return;const a=AD.find(z=>z[0]===key);
   $('#inf').textContent=outDims(S.lay!=='free').join(' × ')+' px';
   $$('[data-g]').forEach(el=>{const c=CUR[el.dataset.g];el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==String(c())))});
   $$('[data-pick]').forEach(b=>b.classList.toggle('on',pick===b.dataset.pick))}
-function setTab(t){tab=t;pick=false;$$('.pn').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));$$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));sync();render()}
-$$('[data-tab]').forEach(b=>b.onclick=()=>img&&setTab(b.dataset.tab));
+function setTab(t){tab=t;pick=false;place(TABS.indexOf(t));$$('.pn').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));$$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));sync();render()}
+$$('[data-tab]').forEach(b=>b.onclick=e=>{if(e.detail===0&&img)pickTab(TABS.indexOf(b.dataset.tab))});
 
 const ACT={adjk:v=>{key=v;sync()},pre:v=>{S.pre=v;ch()},
   ratio:v=>{ratio=+v;if(ratio){const cw=cv.width,chh=cv.height;let w=cw,h=w/ratio;if(h>chh){h=chh;w=h*ratio}w*=.9;h*=.9;crop={x:(cw-w)/2/cw,y:(chh-h)/2/chh,w:w/cw,h:h/chh}}sync();render()},
@@ -299,7 +317,37 @@ async function deliver(blob,name,type){
 $('#bSave').onclick=()=>{if(!img)return;const t=tab;tab='exp';let [w,h]=outDims(S.lay!=='free');const m=Math.min(1,Math.sqrt(16e6/(w*h)));w=Math.round(w*m);h=Math.round(h*m);
   const c=draw(w,h,false,S.lay!=='free');tab=t;const o=canvasOf(w,h),x=o.getContext('2d');if(S.fmt==='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,w,h)}x.drawImage(c,0,0);
   const ext=S.fmt==='image/png'?'png':S.fmt==='image/webp'?'webp':'jpg';
-  o.toBlob(b=>{if(!b)return toast('Não foi possível gerar a imagem.');deliver(b,`${base}_${w}x${h}.${ext}`,S.fmt);toast('Imagem pronta')},S.fmt,S.q/100)};
+  o.toBlob(b=>{if(!b)return toast('Não foi possível gerar a imagem.');const nm=`${base}_${w}x${h}.${ext}`;galSave(b,o,w,h,nm);deliver(b,nm,S.fmt)},S.fmt,S.q/100)};
+/* ---------- barra de abas arrastável (estilo iOS) ---------- */
+const TABS=['adj','fil','crop','lay','exp','gal'],nav=$('#tabs'),ind=$('#ind');let dr=false,hot=0;
+const tw=()=>(nav.clientWidth-10)/TABS.length;
+function place(i,d,x){ind.style.transform=`translateX(${x==null?i*tw():x}px) scale(${d?1.14:1})`;ind.classList.toggle('drag',!!d);$$('.tabs button').forEach((b,j)=>b.classList.toggle('hot',!!d&&j===hot))}
+function mvTab(e){const r=nav.getBoundingClientRect(),w=tw(),x=cl(e.clientX-r.left-5-w/2,0,w*(TABS.length-1));hot=Math.round(x/w);place(0,true,x)}
+function pickTab(i){const t=TABS[i];if(t==='gal'){place(TABS.indexOf(tab));openGal()}else setTab(t)}
+nav.onpointerdown=e=>{if(!img)return;dr=true;nav.setPointerCapture(e.pointerId);mvTab(e)};
+nav.onpointermove=e=>{if(dr)mvTab(e)};
+nav.onpointerup=()=>{if(!dr)return;dr=false;pickTab(hot)};
+nav.onpointercancel=()=>{dr=false;place(TABS.indexOf(tab))};
+addEventListener('resize',()=>img&&place(TABS.indexOf(tab)));
+
+/* ---------- galeria (IndexedDB, fica no aparelho) ---------- */
+const dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('ed27',1);r.onupgradeneeded=()=>r.result.createObjectStore('g',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+dbp.catch(()=>{});
+const gdb=async(m,fn)=>{const d=await dbp;return new Promise((res,rej)=>{const t=d.transaction('g',m),r=fn(t.objectStore('g'));t.oncomplete=()=>res(r.result);t.onerror=()=>rej(t.error)})};
+async function galSave(b,c,w,h,name){try{const k=Math.min(1,360/Math.max(w,h)),t=canvasOf(Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k))),x=t.getContext('2d');
+  x.fillStyle='#222';x.fillRect(0,0,t.width,t.height);x.drawImage(c,0,0,t.width,t.height);
+  await gdb('readwrite',st=>st.add({blob:b,type:b.type,name,w,h,t:Date.now(),thumb:t.toDataURL('image/jpeg',.8)}));toast('Salva na galeria')}catch(e){toast('Não foi possível guardar na galeria.',1)}}
+let items=[],curG=null,gUrl=null;
+async function renderGal(){try{items=(await gdb('readonly',st=>st.getAll())).reverse()}catch(e){items=[]}
+  $('#gCount').textContent=items.length?items.length+(items.length>1?' fotos editadas':' foto editada'):'';
+  $('#gGrid').innerHTML=items.length?items.map((r,i)=>`<button data-k="${i}" aria-label="Abrir foto ${i+1}"><img src="${r.thumb}" alt=""></button>`).join(''):'<p class="gEmpty">Suas fotos editadas aparecem aqui.<br>Toque em Salvar para guardar uma.</p>'}
+function openGal(){$('#gal').classList.add('on');renderGal()}
+function closeV(){$('#gv').classList.remove('on');if(gUrl)URL.revokeObjectURL(gUrl);gUrl=null}
+$('#bGal').onclick=openGal;$('#gClose').onclick=()=>$('#gal').classList.remove('on');$('#gvClose').onclick=closeV;
+$('#gGrid').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;curG=items[+b.dataset.k];gUrl=URL.createObjectURL(curG.blob);$('#gvImg').src=gUrl;$('#gv').classList.add('on')};
+$('#gvEdit').onclick=()=>{const r=curG;closeV();$('#gal').classList.remove('on');load(new File([r.blob],r.name,{type:r.type}))};
+$('#gvShare').onclick=()=>deliver(curG.blob,curG.name,curG.type);
+$('#gvDel').onclick=async()=>{const id=curG.id;closeV();try{await gdb('readwrite',st=>st.delete(id))}catch(e){}renderGal();toast('Foto excluída')};
 </script>
 </body>
 </html>
