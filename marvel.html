@@ -9,205 +9,149 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
-:root{
-  --bg:#000;--card:rgba(20,20,20,.8);--card-solid:#111;--fill:rgba(120,120,128,.22);
-  --text:#fff;--muted:#8e8e93;--sep:rgba(84,84,88,.5);--blue:#e62429;--green:#30d158;--gold:#ffd60a;--red:#e62429;
-  --shadow:0 10px 30px rgba(0,0,0,.5);--r:26px;
-}
+:root{--bg:#000;--card:rgba(20,20,20,.8);--solid:#111;--fill:rgba(120,120,128,.22);--text:#fff;--muted:#8e8e93;--sep:rgba(84,84,88,.5);--red:#e62429;--green:#30d158;--gold:#ffd60a;--shadow:0 10px 30px rgba(0,0,0,.5);--r:26px;--bebas:"Bebas Neue",Impact,sans-serif}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{
-  margin:0;min-height:100vh;background:var(--bg);color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif;
-  -webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom,0px);
-}
-button,input,select{font:inherit;color:inherit}
+body{margin:0;min-height:100vh;background:var(--bg) radial-gradient(rgba(230,36,41,.14) 1px,transparent 1.4px) 0 0/16px 16px;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:active{transform:scale(.97)}
-:focus-visible{outline:3px solid rgba(0,122,255,.45);outline-offset:2px}
-
-/* nav translúcida */
-.nav{position:sticky;top:0;z-index:10;padding-top:env(safe-area-inset-top,0px);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);background:color-mix(in srgb,var(--bg) 70%,transparent);border-bottom:.5px solid var(--sep)}
-.nav-in{max-width:860px;margin:auto;height:52px;padding:0 20px;display:flex;align-items:center;justify-content:space-between}
-.nav-title{font-weight:600;font-size:17px;opacity:0;transition:opacity .25s}
+:focus-visible{outline:3px solid rgba(230,36,41,.5);outline-offset:2px}
+.nav{position:sticky;top:0;z-index:10;padding-top:env(safe-area-inset-top,0px);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);background:rgba(0,0,0,.7);border-bottom:.5px solid var(--sep)}
+.nav-in{max-width:860px;margin:auto;height:52px;padding:0 20px;display:flex;align-items:center}
+.nav-title{font-family:var(--bebas);font-size:24px;letter-spacing:1.5px;color:var(--red);opacity:0;transition:opacity .25s}
 .nav.scrolled .nav-title{opacity:1}
 .nav-actions{display:flex;gap:10px;margin-left:auto}
-.circle{width:36px;height:36px;border-radius:50%;border:0;background:var(--fill);display:grid;place-items:center;font-size:16px;color:var(--text);transition:transform .2s}
+.circle{width:36px;height:36px;border-radius:50%;border:0;background:var(--fill);display:grid;place-items:center}
 .circle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-
 .wrap{max-width:860px;margin:auto;padding:12px 18px 60px}
-.large{font-size:34px;font-weight:700;letter-spacing:-.4px;margin:10px 4px 2px}
-.sub{margin:0 4px 22px;color:var(--muted);font-size:15px}
-
-.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:.5px solid var(--sep);overflow:hidden}
-
-/* próximo capítulo */
-.next{padding:20px 20px 20px;display:flex;align-items:center;gap:16px;margin-bottom:16px;animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
-.next-icon{flex:0 0 56px;height:56px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#ff453a,#ff9f0a);color:#fff;font-size:26px;font-weight:700;box-shadow:0 6px 16px rgba(255,69,58,.35)}
+.large{font-family:var(--bebas);font-size:76px;font-weight:400;letter-spacing:2px;color:var(--red);line-height:1;text-transform:uppercase;margin:14px 4px 22px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(230,36,41,.22);overflow:hidden}
+.next{padding:20px;display:flex;align-items:center;gap:16px;margin-bottom:16px;background:linear-gradient(120deg,#e62429,#7a0a0d);border-color:transparent;position:relative;animation:rise .6s both}
+.next::after{content:"";position:absolute;right:-30px;top:-30px;width:200px;height:200px;background:radial-gradient(circle,rgba(255,255,255,.22) 1.6px,transparent 2px) 0 0/12px 12px;transform:rotate(-12deg);pointer-events:none}
 .next-copy{flex:1;min-width:0}
-.label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
-.next-title{font-size:19px;font-weight:650;margin:3px 0 2px;letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.next-meta{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pill{flex:0 0 auto;border:0;border-radius:999px;background:var(--blue);color:#fff;padding:10px 16px;font-weight:600;font-size:15px}
-
-/* progresso */
+.next-title{font-family:var(--bebas);font-size:34px;letter-spacing:1px;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{flex:0 0 auto;border:0;border-radius:999px;background:#fff;color:var(--red);padding:10px 16px;font-weight:600;font-size:15px;position:relative;z-index:1}
 .progress{padding:18px 20px;margin-bottom:16px}
-.progress-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
-.progress-top strong{font-size:22px;font-weight:700;letter-spacing:-.3px}
-.progress-top span{font-size:13px;color:var(--muted)}
-.bar{height:8px;border-radius:99px;background:var(--fill);overflow:hidden}
-.bar-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--blue),#5ac8fa);transition:width .8s cubic-bezier(.2,.8,.2,1)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;text-align:center}
-.stat-v{font-size:22px;font-weight:700;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
-.stat-l{font-size:12px;color:var(--muted);margin-top:2px}
-
-/* busca e segmentos */
+.progress-top strong{font-family:var(--bebas);font-size:40px;font-weight:400;color:var(--red)}
+.bar{height:8px;border-radius:99px;background:var(--fill);overflow:hidden;margin-top:6px}
+.bar-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#e62429,#ff6b3d);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;text-align:center}
+.stat-v{font-family:var(--bebas);font-size:36px;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.stat-l{font-size:12px;color:var(--muted)}
 .search{position:relative;margin:4px 0 12px}
 .search input{width:100%;border:0;border-radius:12px;background:var(--fill);padding:11px 14px 11px 38px;font-size:17px;outline:none}
 .search input::placeholder{color:var(--muted)}
 .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;stroke:var(--muted);fill:none;stroke-width:2.2;stroke-linecap:round}
 .segmented{display:flex;background:var(--fill);border-radius:10px;padding:2px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
 .segmented::-webkit-scrollbar{display:none}
-.segmented button{flex:1 0 auto;border:0;background:transparent;padding:7px 10px;border-radius:8px;font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;transition:background .2s,box-shadow .2s}
-.segmented button.on{background:var(--card-solid);box-shadow:0 2px 8px rgba(0,0,0,.12)}
-.tools{display:flex;gap:8px;margin-bottom:22px}
-.select{flex:1;border:0;border-radius:12px;background:var(--fill);padding:10px 12px;font-size:15px;outline:none;-webkit-appearance:none;appearance:none}
-.dd{position:relative;flex:1;min-width:0}
-.dd-btn{width:100%;border:0;border-radius:12px;background:var(--fill);padding:11px 14px;font-size:15px;text-align:left;display:flex;justify-content:space-between;align-items:center;color:var(--text)}
-.dd-btn::after{content:"";width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-2px);margin-left:8px;flex:0 0 auto}
-.dd-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:15;background:var(--card-solid);border:.5px solid var(--sep);border-radius:14px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.7);opacity:0;transform:translateY(-6px) scale(.98);pointer-events:none;transition:opacity .18s,transform .22s cubic-bezier(.2,.8,.2,1)}
+.segmented button{flex:1 0 auto;border:0;background:transparent;padding:7px 10px;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.segmented button.on{background:var(--solid);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.dd{position:relative;flex:1;min-width:140px}
+.dd-btn{width:100%;border:0;border-radius:12px;background:var(--fill);padding:11px 14px;font-size:15px;text-align:left;display:flex;justify-content:space-between;align-items:center}
+.dd-btn::after{content:"";width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-2px);margin-left:8px}
+.dd-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:15;background:var(--solid);border:.5px solid var(--sep);border-radius:14px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.7);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .18s,transform .22s}
 .dd.open .dd-menu{opacity:1;transform:none;pointer-events:auto}
-.dd-menu button{display:block;width:100%;border:0;background:transparent;text-align:left;padding:10px 12px;border-radius:9px;font-size:15px;color:var(--text)}
+.dd-menu button{display:block;width:100%;border:0;background:transparent;text-align:left;padding:10px 12px;border-radius:9px;font-size:15px}
 .dd-menu button:hover{background:var(--fill)}
-.dd-menu button.on{color:var(--blue);font-weight:600}
-.ghost{border:0;border-radius:12px;background:var(--fill);padding:10px 14px;font-size:15px;font-weight:600;color:var(--blue);white-space:nowrap}
-
-/* listas agrupadas */
-.group{margin-bottom:26px;animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
-.group-head{padding:0 6px 8px;cursor:pointer;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;user-select:none}
-.group-head h2{margin:0;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.02em}
-.group-head p{margin:3px 0 0;font-size:12px;color:var(--muted)}
-.chev{flex:0 0 auto;width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.dd-menu button.on{color:var(--red);font-weight:600}
+.ghost{border:0;border-radius:12px;background:var(--fill);padding:10px 14px;font-size:15px;font-weight:600;color:var(--red);white-space:nowrap}
+.ghost.on{background:var(--red);color:#fff}
+.group{margin-bottom:26px;animation:rise .5s both}
+.group-head{padding:0 6px 8px;cursor:pointer;display:flex;align-items:center;gap:10px;user-select:none}
+.group-head h2{margin:0;font-family:var(--bebas);font-size:24px;font-weight:400;letter-spacing:1.5px}
+.cnt{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chev{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
 .group.collapsed .chev{transform:rotate(-90deg)}
 .group.collapsed .rows{display:none}
-.rows{background:var(--card-solid);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);border:.5px solid var(--sep)}
-.row{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 12px;position:relative;transition:background .25s}
-.row+.row::before{content:"";position:absolute;left:58px;right:0;top:0;height:.5px;background:var(--sep)}
-.row.hit{background:rgba(0,122,255,.12)}
-.num{flex:0 0 32px;height:32px;border-radius:50%;background:var(--fill);display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
-.row.watched .num{background:var(--green);color:#fff}
+.rows{background:var(--solid);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);border:1px solid rgba(230,36,41,.22)}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;position:relative;transition:background .25s,opacity .25s}
+.row+.row::before{content:"";position:absolute;left:74px;right:0;top:0;height:.5px;background:var(--sep)}
+.row.hit{background:rgba(230,36,41,.15)}
+.poster{position:relative;flex:0 0 52px;height:76px;border-radius:9px;background:linear-gradient(135deg,#e62429,#3a0507) center/cover;display:grid;place-items:center;font-family:var(--bebas);font-size:28px;color:rgba(255,255,255,.85);box-shadow:0 4px 12px rgba(0,0,0,.55);overflow:hidden}
+.poster.has span{display:none}
+.row.watched .poster::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;background:rgba(230,36,41,.55);color:#fff;font:700 22px sans-serif}
 .row-body{flex:1;min-width:0}
-.row-title{font-size:16px;font-weight:500;line-height:1.3;transition:color .25s}
+.row-title{font-size:16px;font-weight:500;line-height:1.3}
 .row.watched .row-title{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--sep)}
 .row-meta{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.3}
-.fav{flex:0 0 auto;width:34px;height:34px;border:0;background:transparent;display:grid;place-items:center;color:var(--muted);border-radius:50%}
-.fav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.row.skipped{opacity:.5}
+.row.skipped .poster{filter:grayscale(1)}
+.row.skipped .row-title{color:var(--muted)}
+.fav,.skip{flex:0 0 auto;width:34px;height:34px;border:0;background:transparent;display:grid;place-items:center;color:var(--muted);border-radius:50%}
+.fav svg,.skip svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .fav.on{color:var(--gold)}
 .fav.on svg{fill:currentColor}
-/* switch estilo iOS */
+.skip.on{color:var(--text);background:var(--fill)}
 .switch{position:relative;flex:0 0 51px;width:51px;height:31px}
 .switch input{opacity:0;width:0;height:0;position:absolute}
-.switch span{position:absolute;inset:0;border-radius:99px;background:var(--fill);transition:background .3s cubic-bezier(.2,.8,.2,1);cursor:pointer}
-.switch span::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.1);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.switch span{position:absolute;inset:0;border-radius:99px;background:var(--fill);transition:background .3s;cursor:pointer}
+.switch span::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15);transition:transform .3s}
 .switch input:checked+span{background:var(--green)}
 .switch input:checked+span::after{transform:translateX(20px)}
-.switch input:focus-visible+span{outline:3px solid rgba(0,122,255,.45);outline-offset:2px}
-
-.lvl{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:2px;letter-spacing:0}
-.lvl-3{background:rgba(255,69,58,.18);color:#ff453a}
-.lvl-2{background:rgba(255,214,10,.15);color:#ffd60a}
+.lvl{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:2px}
+.lvl-3{background:var(--red);color:#fff}
+.lvl-2{background:rgba(255,214,10,.15);color:var(--gold)}
 .lvl-1{background:var(--fill);color:var(--muted)}
 .auth{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;place-items:center;padding:20px}
 .auth[hidden]{display:none}
 .auth-card{width:min(360px,100%);display:flex;flex-direction:column;gap:12px}
-.auth-card h2{margin:0 0 8px;font-size:30px;font-weight:700;letter-spacing:-.4px}
-.auth-card input{border:0;border-radius:12px;background:var(--fill);padding:14px;font-size:16px;color:var(--text);outline:none}
-.auth-btn{border:0;border-radius:12px;background:var(--blue);color:#fff;padding:14px;font-size:16px;font-weight:600}
-.auth-link{border:0;background:none;color:var(--blue);font-size:15px;padding:6px;text-align:center}
+.auth-card h2{margin:0 0 8px;font-family:var(--bebas);font-size:44px;font-weight:400;color:var(--red);letter-spacing:1.5px}
+.auth-card input{border:0;border-radius:12px;background:var(--fill);padding:14px;font-size:16px;outline:none}
+.auth-btn{border:0;border-radius:12px;background:var(--red);color:#fff;padding:14px;font-size:16px;font-weight:600}
+.auth-link{border:0;background:none;color:var(--red);font-size:15px;padding:6px}
 .auth-err{color:var(--red);font-size:14px;min-height:18px;text-align:center}
 .pw{position:relative}
 .pw input{width:100%;padding-right:50px}
-.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);width:38px;height:38px;display:grid;place-items:center;border-radius:50%}
+.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);width:38px;height:38px;display:grid;place-items:center}
 .pw-eye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-body{background-image:radial-gradient(rgba(230,36,41,.14) 1px,transparent 1.4px);background-size:16px 16px}
-.large{font-family:"Bebas Neue",Impact,sans-serif;font-size:76px;font-weight:400;letter-spacing:2px;color:#e62429;line-height:1;text-transform:uppercase;margin:14px 4px 22px}
-.next{background:linear-gradient(120deg,#e62429 0%,#7a0a0d 100%);border-color:transparent;color:#fff;position:relative;overflow:hidden}
-.next::after{content:"";position:absolute;right:-30px;top:-30px;width:200px;height:200px;background:radial-gradient(circle,rgba(255,255,255,.22) 1.6px,transparent 2px) 0 0/12px 12px;transform:rotate(-12deg);pointer-events:none}
-.next .label{color:rgba(255,255,255,.75)}
-.next .pill{background:#fff;color:#e62429}
-.next-title{font-family:"Bebas Neue",Impact,sans-serif;font-size:34px;font-weight:400;letter-spacing:1px;text-transform:uppercase}
-.progress-top strong{font-family:"Bebas Neue",Impact,sans-serif;font-size:40px;font-weight:400;color:#e62429}
-.stat-v{font-family:"Bebas Neue",Impact,sans-serif;font-size:36px;font-weight:400;letter-spacing:1px}
-.group-head h2{font-family:"Bebas Neue",Impact,sans-serif;font-size:24px;font-weight:400;letter-spacing:1.5px;color:#fff}
-.bar-fill{background:linear-gradient(90deg,#e62429,#ff6b3d)}
-.row.watched .num{background:#e62429;color:#fff}
-.lvl-3{background:#e62429;color:#fff}
-.card,.rows{border:1px solid rgba(230,36,41,.22)}
-.empty{padding:40px 20px;text-align:center;color:var(--muted);background:var(--card-solid);border-radius:var(--r);font-size:15px}
-.loading{padding:40px;text-align:center;color:var(--muted)}
-.footer{color:var(--muted);text-align:center;font-size:12px;line-height:1.6;margin-top:30px}
-
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:12px 18px;border-radius:999px;background:rgba(40,40,44,.9);color:#fff;font-size:14px;backdrop-filter:blur(20px);transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1);z-index:20;max-width:90vw;text-align:center}
+.empty,.loading{padding:40px 20px;text-align:center;color:var(--muted);background:var(--solid);border-radius:var(--r);font-size:15px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:12px 18px;border-radius:999px;background:rgba(40,40,44,.95);color:#fff;font-size:14px;transition:opacity .25s,transform .35s;z-index:20;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .confetti{position:fixed;z-index:19;width:8px;height:14px;top:-20px;border-radius:2px;animation:fall 1.4s linear forwards;pointer-events:none}
-
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:0}}
-@media(max-width:600px){
-  .large{font-size:30px}
-  .next{flex-wrap:wrap}
-  .pill{width:100%;text-align:center}
-  .next-icon{flex-basis:48px;height:48px;font-size:22px}
-  .row+.row::before{left:58px}
-}
+@media(max-width:600px){.large{font-size:56px}.next{flex-wrap:wrap}.pill{width:100%;text-align:center}.row{padding-right:8px;gap:8px}.fav,.skip{width:30px}.row+.row::before{left:72px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="nav" id="nav">
-  <div class="nav-in">
-    <span class="nav-title">Marvel</span>
-    <div class="nav-actions">
-      <button class="circle" id="logoutBtn" aria-label="Sair" title="Sair"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
-      <button class="circle" id="resetBtn" aria-label="Resetar progresso" title="Resetar progresso"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
-    </div>
+<header class="nav" id="nav"><div class="nav-in">
+  <span class="nav-title">Marvel</span>
+  <div class="nav-actions">
+    <button class="circle" id="logoutBtn" aria-label="Sair" title="Sair"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+    <button class="circle" id="resetBtn" aria-label="Resetar progresso" title="Resetar progresso"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
   </div>
-</header>
+</div></header>
 
 <div class="wrap">
   <h1 class="large">Marvel</h1>
-
   <section class="card next">
-    <div class="next-copy">
-      <div class="next-title" id="nextTitle">Carregando…</div>
-    </div>
+    <div class="next-copy"><div class="next-title" id="nextTitle">Carregando…</div></div>
     <button class="pill" id="nextBtn">Continuar</button>
   </section>
-
   <section class="card progress">
-    <div class="progress-top">
-      <strong id="progressText">0%</strong>
-    </div>
+    <div class="progress-top"><strong id="progressText">0%</strong></div>
     <div class="bar"><div class="bar-fill" id="barFill"></div></div>
     <div class="stats">
       <div><div class="stat-v" id="watchedStat">0</div><div class="stat-l">Vistos</div></div>
       <div><div class="stat-v" id="remainingStat">0</div><div class="stat-l">Restantes</div></div>
+      <div><div class="stat-v" id="skippedStat">0</div><div class="stat-l">Pulados</div></div>
       <div><div class="stat-v" id="favoriteStat">0</div><div class="stat-l">Favoritos</div></div>
     </div>
   </section>
-
   <div class="search">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="search" type="search" placeholder="Buscar filme, série ou universo" autocomplete="off">
   </div>
-
-  <div class="segmented" id="seg" role="tablist">
+  <div class="segmented" id="seg">
     <button class="on" data-filter="all">Todos</button>
     <button data-filter="unwatched">Não vistos</button>
     <button data-filter="watched">Vistos</button>
+    <button data-filter="skipped">Pulados</button>
     <button data-filter="favorites">Favoritos</button>
   </div>
-
   <div class="tools">
     <div class="dd" id="typeDD">
       <button class="dd-btn" id="typeBtn" type="button">Todos os tipos</button>
@@ -220,11 +164,10 @@ body{background-image:radial-gradient(rgba(230,36,41,.14) 1px,transparent 1.4px)
         <button type="button" data-v="labeled">Com etiqueta</button>
       </div>
     </div>
+    <button class="ghost" id="hideBtn">Ocultar vistos</button>
     <button class="ghost" id="randomBtn">Surpreenda-me</button>
   </div>
-
   <main id="list"><div class="loading">Carregando progresso…</div></main>
-
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -235,7 +178,7 @@ body{background-image:radial-gradient(rgba(230,36,41,.14) 1px,transparent 1.4px)
     <input id="authEmail" type="email" placeholder="E-mail" required autocomplete="email">
     <div class="pw" id="pwWrap">
       <input id="authPass" type="password" placeholder="Senha (mín. 6)" required minlength="6" autocomplete="current-password">
-      <button class="pw-eye" type="button" id="pwToggle" aria-label="Mostrar senha" title="Mostrar senha"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button class="pw-eye" type="button" id="pwToggle" aria-label="Mostrar senha"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
     <button class="auth-btn" type="submit" id="authSubmit">Entrar</button>
     <button class="auth-link" type="button" id="authForgot">Esqueci a senha</button>
@@ -245,35 +188,28 @@ body{background-image:radial-gradient(rgba(230,36,41,.14) 1px,transparent 1.4px)
 </div>
 
 <script>
-/* ===== CONFIGURAÇÃO SUPABASE =====
-   Cole aqui a URL e a chave "anon public" do seu projeto
-   (Project Settings → API). Nunca use a service_role aqui. */
-const SUPABASE_URL = 'https://uhjftilgtebjrbwozoro.supabase.co'; 
+/* ===== CONFIGURAÇÃO ===== */
+const SUPABASE_URL = 'https://uhjftilgtebjrbwozoro.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_2cf_SU3wqUzULGJ2emE2pQ_hq9HapaK';
 const TABLE = 'marvel_progress';
+/* Opcional: chave gratuita (v3) do themoviedb.org para pôsteres melhores (inclui séries).
+   Sem chave, usa a busca da Apple (bom para filmes). */
+const TMDB_KEY = 'f1b6ab7c5a96884293d926ee8d58a952';
+/* SQL necessário (uma vez): alter table marvel_progress add column if not exists skipped boolean not null default false; */
 
-/* Importância para entender Avengers: Doomsday
-   3 = essencial · 2 = recomendado · 1 = contexto */
+/* 3 = essencial · 2 = recomendado · 1 = contexto */
 const DOOMSDAY = {
   3: ["Os Vingadores","Vingadores: Guerra Infinita","Vingadores: Ultimato","Avengers: Endgame Encore","Loki — Temporada 1","Loki — Temporada 2","Homem-Aranha: Sem Volta Para Casa","Doutor Estranho no Multiverso da Loucura","Deadpool & Wolverine","Thunderbolts*","Quarteto Fantástico: Primeiros Passos","Homem-Aranha: Um Novo Dia","X-Men"],
   2: ["Capitão América: O Primeiro Vingador","Capitão América: Guerra Civil","Capitão América: Admirável Mundo Novo","Shang-Chi e a Lenda dos Dez Anéis","Pantera Negra: Wakanda Para Sempre","Homem-Formiga e a Vespa: Quantumania","X-Men 2","X-Men: Dias de um Futuro Esquecido"],
   1: ["Doutor Estranho","As Marvels","Viúva Negra","VisionQuest","Thor: Amor e Trovão","Agatha All Along","X-Men: O Confronto Final"]
 };
 const lvlOf = t => [3,2,1].find(k => DOOMSDAY[k].includes(t)) || 0;
-const lvlBadge = t => {
-  const l = lvlOf(t);
-  if (!l) return '';
-  const txt = {3:'Essencial',2:'Recomendado',1:'Contexto'}[l];
-  return `<span class="lvl lvl-${l}">${txt}</span>`;
-};
+const lvlBadge = t => { const l = lvlOf(t); return l ? `<span class="lvl lvl-${l}">${{3:'Essencial',2:'Recomendado',1:'Contexto'}[l]}</span>` : ''; };
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const sections = [
-{
- title:"PARTE 1 — MCU: COMEÇO DA HISTÓRIA",
- desc:"A origem do MCU e as primeiras conexões.",
- items:[
+{title:"PARTE 1 — MCU: COMEÇO DA HISTÓRIA",items:[
   ["Eyes of Wakanda","Série — períodos históricos de Wakanda"],
   ["Capitão América: O Primeiro Vingador","Filme — Segunda Guerra Mundial"],
   ["Agent Carter — Temporada 1","Série"],
@@ -287,13 +223,8 @@ const sections = [
   ["Thor","Filme — 2011"],
   ["Os Vingadores","Filme — 2012"],
   ["Marvel One-Shot: The Consultant","Especial"],
-  ["Marvel One-Shot: Item 47","Especial"]
- ]
-},
-{
- title:"PARTE 2 — A ERA DOS VINGADORES",
- desc:"O MCU cresce e a S.H.I.E.L.D. ganha espaço.",
- items:[
+  ["Marvel One-Shot: Item 47","Especial"]]},
+{title:"PARTE 2 — A ERA DOS VINGADORES",items:[
   ["Homem de Ferro 3","Filme — 2012"],
   ["Agents of S.H.I.E.L.D. — Temporada 1","Série"],
   ["Thor: O Mundo Sombrio","Filme — 2013"],
@@ -304,13 +235,8 @@ const sections = [
   ["Guardiões da Galáxia Vol. 2","Filme — logo após o primeiro"],
   ["Agents of S.H.I.E.L.D. — Temporada 3","Série"],
   ["Vingadores: Era de Ultron","Filme — 2015"],
-  ["Homem-Formiga","Filme — 2015"]
- ]
-},
-{
- title:"PARTE 3 — GUERRA CIVIL",
- desc:"Os heróis se dividem e o MCU entra em uma nova fase.",
- items:[
+  ["Homem-Formiga","Filme — 2015"]]},
+{title:"PARTE 3 — GUERRA CIVIL",items:[
   ["Capitão América: Guerra Civil","Filme — 2016"],
   ["Viúva Negra","Filme — 2016"],
   ["Homem-Aranha: De Volta ao Lar","Filme — 2016"],
@@ -327,24 +253,14 @@ const sections = [
   ["Demolidor — Temporada 2","Série"],
   ["O Justiceiro — Temporada 2","Série"],
   ["Demolidor — Temporada 3","Série"],
-  ["Jessica Jones — Temporada 3","Série"]
- ]
-},
-{
- title:"PARTE 4 — GUERRA INFINITA",
- desc:"A preparação para Thanos e a maior batalha do MCU.",
- items:[
+  ["Jessica Jones — Temporada 3","Série"]]},
+{title:"PARTE 4 — GUERRA INFINITA",items:[
   ["Pantera Negra","Filme"],
   ["Thor: Ragnarok","Filme"],
   ["Homem-Formiga e a Vespa","Filme"],
   ["Vingadores: Guerra Infinita","Filme"],
-  ["Vingadores: Ultimato","Filme"]
- ]
-},
-{
- title:"PARTE 5 — O MULTIVERSO COMEÇA",
- desc:"Depois do Ultimato, as realidades começam a se abrir.",
- items:[
+  ["Vingadores: Ultimato","Filme"]]},
+{title:"PARTE 5 — O MULTIVERSO COMEÇA",items:[
   ["Loki — Temporada 1","Série — multiverso"],
   ["What If...? — Temporada 1","Animação — multiverso"],
   ["WandaVision","Série"],
@@ -352,13 +268,8 @@ const sections = [
   ["Shang-Chi e a Lenda dos Dez Anéis","Filme"],
   ["Homem-Aranha: Longe de Casa","Filme"],
   ["Eternos","Filme"],
-  ["Homem-Aranha: Sem Volta Para Casa","Filme — multiverso"]
- ]
-},
-{
- title:"PARTE 6 — MULTIVERSO",
- desc:"Variantes, linhas temporais e realidades alternativas.",
- items:[
+  ["Homem-Aranha: Sem Volta Para Casa","Filme — multiverso"]]},
+{title:"PARTE 6 — MULTIVERSO",items:[
   ["Hawkeye","Série"],
   ["Moon Knight","Série"],
   ["Ms. Marvel","Série"],
@@ -378,13 +289,8 @@ const sections = [
   ["Echo","Série"],
   ["Agatha All Along","Série"],
   ["Marvel Zombies","Animação — multiverso"],
-  ["Ironheart","Série"]
- ]
-},
-{
- title:"PARTE 7 — NOVA GERAÇÃO DO MCU",
- desc:"As produções mais recentes antes de Doomsday.",
- items:[
+  ["Ironheart","Série"]]},
+{title:"PARTE 7 — NOVA GERAÇÃO DO MCU",items:[
   ["Deadpool & Wolverine","Filme — multiverso"],
   ["Capitão América: Admirável Mundo Novo","Filme"],
   ["Thunderbolts*","Filme"],
@@ -392,30 +298,15 @@ const sections = [
   ["Daredevil: Born Again — Temporada 1","Série"],
   ["Daredevil: Born Again — Temporada 2","Série"],
   ["Wonder Man","Série"],
-  ["Homem-Aranha: Um Novo Dia","Filme"]
- ]
-},
-{
- title:"PARTE 8 — HOMEM-ARANHA: TOBEY MAGUIRE",
- desc:"O universo original de Peter Parker.",
- items:[
+  ["Homem-Aranha: Um Novo Dia","Filme"]]},
+{title:"PARTE 8 — HOMEM-ARANHA: TOBEY MAGUIRE",items:[
   ["Homem-Aranha","Filme — 2002"],
   ["Homem-Aranha 2","Filme — 2004"],
-  ["Homem-Aranha 3","Filme — 2007"]
- ]
-},
-{
- title:"PARTE 9 — HOMEM-ARANHA: ANDREW GARFIELD",
- desc:"A segunda continuidade live-action.",
- items:[
+  ["Homem-Aranha 3","Filme — 2007"]]},
+{title:"PARTE 9 — HOMEM-ARANHA: ANDREW GARFIELD",items:[
   ["O Espetacular Homem-Aranha","Filme — 2012"],
-  ["O Espetacular Homem-Aranha 2: A Ameaça de Electro","Filme — 2014"]
- ]
-},
-{
- title:"PARTE 10 — X-MEN / FOX",
- desc:"A grande saga mutante. Dias de um Futuro Esquecido cria uma nova linha temporal.",
- items:[
+  ["O Espetacular Homem-Aranha 2: A Ameaça de Electro","Filme — 2014"]]},
+{title:"PARTE 10 — X-MEN / FOX",items:[
   ["X-Men: Primeira Classe","Filme — 1962"],
   ["X-Men: Dias de um Futuro Esquecido","Filme — 1973 + futuro"],
   ["X-Men: Apocalipse","Filme — 1983"],
@@ -426,56 +317,31 @@ const sections = [
   ["X-Men: O Confronto Final","Filme — 2006"],
   ["Wolverine: Imortal","Filme — 2013"],
   ["Os Novos Mutantes","Filme — universo X-Men"],
-  ["Logan","Filme — 2029"]
- ]
-},
-{
- title:"PARTE 11 — DEADPOOL",
- desc:"A franquia mutante que virou uma das pontes do multiverso.",
- items:[
+  ["Logan","Filme — 2029"]]},
+{title:"PARTE 11 — DEADPOOL",items:[
   ["Deadpool","Filme"],
   ["Deadpool 2","Filme"],
-  ["Deadpool & Wolverine","Filme — multiverso"]
- ]
-},
-{
- title:"PARTE 12 — OUTRAS PRODUÇÕES MUTANTES",
- desc:"Séries e animações relacionadas aos mutantes.",
- items:[
+  ["Deadpool & Wolverine","Filme — multiverso"]]},
+{title:"PARTE 12 — OUTRAS PRODUÇÕES MUTANTES",items:[
   ["Legion — Temporada 1","Série"],
   ["Legion — Temporada 2","Série"],
   ["Legion — Temporada 3","Série"],
   ["The Gifted — Temporada 1","Série"],
   ["The Gifted — Temporada 2","Série"],
   ["X-Men '97 — Temporada 1","Animação"],
-  ["X-Men '97 — Temporada 2","Animação"]
- ]
-},
-{
- title:"PARTE 13 — SONY / VENOM",
- desc:"O universo de personagens ligado ao Homem-Aranha da Sony.",
- items:[
+  ["X-Men '97 — Temporada 2","Animação"]]},
+{title:"PARTE 13 — SONY / VENOM",items:[
   ["Venom","Filme"],
   ["Venom: Tempo de Carnificina","Filme"],
   ["Morbius","Filme"],
   ["Madame Teia","Filme"],
   ["Venom: A Última Rodada","Filme"],
-  ["Kraven, o Caçador","Filme"]
- ]
-},
-{
- title:"PARTE 14 — ARANHAVERSO",
- desc:"A trilogia animada do multiverso do Homem-Aranha.",
- items:[
+  ["Kraven, o Caçador","Filme"]]},
+{title:"PARTE 14 — ARANHAVERSO",items:[
   ["Homem-Aranha no Aranhaverso","Animação"],
   ["Homem-Aranha: Através do Aranhaverso","Animação"],
-  ["Homem-Aranha: Além do Aranhaverso","Ainda não lançado"]
- ]
-},
-{
- title:"PARTE 15 — MARVEL ANTES DO MCU",
- desc:"Adaptações Marvel antigas, fora da continuidade principal.",
- items:[
+  ["Homem-Aranha: Além do Aranhaverso","Ainda não lançado"]]},
+{title:"PARTE 15 — MARVEL ANTES DO MCU",items:[
   ["Howard, o Super-Herói","Filme — 1986"],
   ["Blade","Filme — 1998"],
   ["Blade II","Filme — 2002"],
@@ -491,13 +357,8 @@ const sections = [
   ["O Justiceiro: Em Zona de Guerra","Filme — 2008"],
   ["Quarteto Fantástico","Filme — 2015"],
   ["Man-Thing: O Monstro do Pântano","Filme — 2005"],
-  ["Capitão América (1990)","Filme — 1990"]
- ]
-},
-{
- title:"PARTE 16 — OUTRAS SÉRIES MARVEL",
- desc:"Para quem realmente quer completar o máximo possível da Marvel na TV.",
- items:[
+  ["Capitão América (1990)","Filme — 1990"]]},
+{title:"PARTE 16 — OUTRAS SÉRIES MARVEL",items:[
   ["Agents of S.H.I.E.L.D. — Temporada 4","Série"],
   ["Agents of S.H.I.E.L.D. — Temporada 5","Série"],
   ["Agents of S.H.I.E.L.D. — Temporada 6","Série"],
@@ -521,21 +382,14 @@ const sections = [
   ["Ultimate Spider-Man","Animação"],
   ["Hulk e os Agentes do S.M.A.S.H.","Animação"],
   ["Helstrom","Série"],
-  ["I Am Groot","Curtas — Animação"]
- ]
-},
-{
- title:"PARTE 17 — CHEGANDO EM AVENGERS: DOOMSDAY",
- desc:"Depois de completar o essencial, esta é a chegada ao próximo grande evento.",
- items:[
+  ["I Am Groot","Curtas — Animação"]]},
+{title:"PARTE 17 — CHEGANDO EM AVENGERS: DOOMSDAY",items:[
   ["Revisão: Loki — Temporadas 1 e 2","Revisão opcional — multiverso"],
   ["Revisão: Homem-Aranha: Sem Volta Para Casa","Revisão opcional — multiverso"],
   ["Revisão: Deadpool & Wolverine","Revisão opcional — multiverso"],
   ["VisionQuest","Série — Disney+, 14/10/2026"],
   ["Avengers: Endgame Encore","Re-lançamento 2026 com cenas novas"],
-  ["Avengers: Doomsday","PRÓXIMO GRANDE EVENTO — 18/12/2026"]
- ]
-}
+  ["Avengers: Doomsday","PRÓXIMO GRANDE EVENTO — 18/12/2026"]]}
 ];
 
 /* ===== ESTADO ===== */
@@ -544,47 +398,82 @@ const $$ = sel => Array.from(document.querySelectorAll(sel));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
 const allItems = () => sections.flatMap((s, si) => s.items.map((x, ii) => ({ id: si + '-' + ii, si, ii, title: x[0], meta: x[1] })));
 
-let progress = {};            // { 'id': { watched, favorite } }
-let filter = 'all';
-let typeVal = 'all';
-let loaded = false;
-let ui = JSON.parse(localStorage.getItem('marvel-ui') || '{}'); // só preferências visuais
-const saveUI = () => localStorage.setItem('marvel-ui', JSON.stringify(ui));
+let progress = {}, filter = 'all', typeVal = 'all', loaded = false, currentUser = null, authMode = 'login', recovering = false;
+let ui = {};
+try { ui = JSON.parse(localStorage.getItem('marvel-ui') || '{}'); } catch {}
+const saveUI = () => { try { localStorage.setItem('marvel-ui', JSON.stringify(ui)); } catch {} };
+let hideWatched = !!ui.hideWatched;
+$('hideBtn').classList.toggle('on', hideWatched);
 
 const isWatched = id => !!progress[id]?.watched;
 const isFav = id => !!progress[id]?.favorite;
+const isSkipped = id => !!progress[id]?.skipped;
 
 function toast(msg) {
   const t = $('toast');
-  t.textContent = msg;
-  t.classList.add('show');
+  t.textContent = msg; t.classList.add('show');
   clearTimeout(window._tt);
   window._tt = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
+/* ===== PÔSTERES ===== */
+let posters = {};
+try { posters = JSON.parse(localStorage.getItem('marvel-posters') || '{}'); } catch {}
+const pk = q => (TMDB_KEY ? 't:' : 'i:') + q;
+const cleanTitle = t => t.replace(/^(Revisão: |Marvel One-Shot: )/, '').replace(/ — Temporadas? .*$/, '').replace(/\s*\(\d{4}\)/, '').replace(/\*$/, '').trim();
+
+async function fetchPoster(q) {
+  try {
+    if (TMDB_KEY) {
+      const r = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${TMDB_KEY}&language=pt-BR&query=${encodeURIComponent(q)}`);
+      const j = await r.json();
+      const hit = (j.results || []).find(m => m.poster_path && m.media_type !== 'person');
+      return hit ? 'https://image.tmdb.org/t/p/w185' + hit.poster_path : '';
+    }
+    const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&country=br&media=movie&limit=1`);
+    const j = await r.json();
+    return (j.results?.[0]?.artworkUrl100 || '').replace('100x100bb', '200x300bb');
+  } catch { return null; }
+}
+async function loadPoster(el) {
+  const q = cleanTitle(el.dataset.poster), key = pk(q);
+  if (!(key in posters)) {
+    const u = await fetchPoster(q);
+    if (u === null) return;
+    posters[key] = u;
+    try { localStorage.setItem('marvel-posters', JSON.stringify(posters)); } catch {}
+  }
+  if (posters[key]) { el.style.backgroundImage = `url('${posters[key]}')`; el.classList.add('has'); }
+}
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { io.unobserve(e.target); loadPoster(e.target); }
+}), { rootMargin: '300px' });
+
 /* ===== SUPABASE ===== */
 async function loadProgress() {
-  const { data, error } = await sb.from(TABLE).select('item_id, watched, favorite');
+  const { data, error } = await sb.from(TABLE).select('item_id, watched, favorite, skipped');
   if (error) {
     console.error(error);
-    $('list').innerHTML = `<div class="empty"><strong>Não foi possível carregar.</strong><br>Verifique a URL e a chave do Supabase no código.</div>`;
+    $('list').innerHTML = `<div class="empty"><strong>Não foi possível carregar.</strong><br>Confira a chave do Supabase e se a coluna "skipped" foi criada.</div>`;
     return;
   }
   progress = {};
-  data.forEach(r => progress[r.item_id] = { watched: r.watched, favorite: r.favorite });
+  data.forEach(r => progress[r.item_id] = { watched: r.watched, favorite: r.favorite, skipped: !!r.skipped });
   loaded = true;
   render();
 }
 
 async function setField(id, field, value) {
   if (!currentUser) return;
-  // atualização otimista: a tela muda na hora e o banco sincroniza depois
   const prev = progress[id] ? { ...progress[id] } : null;
-  progress[id] = { watched: false, favorite: false, ...progress[id], [field]: value };
+  const patch = { [field]: value };
+  if (value && field === 'watched') patch.skipped = false;
+  if (value && field === 'skipped') patch.watched = false;
+  progress[id] = { watched: false, favorite: false, skipped: false, ...progress[id], ...patch };
   render();
   const p = progress[id];
   const { error } = await sb.from(TABLE).upsert({
-    user_id: currentUser.id, item_id: id, watched: p.watched, favorite: p.favorite, updated_at: new Date().toISOString()
+    user_id: currentUser.id, item_id: id, watched: p.watched, favorite: p.favorite, skipped: p.skipped, updated_at: new Date().toISOString()
   });
   if (error) {
     console.error(error);
@@ -598,151 +487,110 @@ async function resetAll() {
   if (!currentUser) return;
   const { error } = await sb.from(TABLE).delete().eq('user_id', currentUser.id);
   if (error) { toast('Erro ao resetar.'); return; }
-  progress = {};
-  ui.celebrated = false; saveUI();
-  render();
-  toast('Progresso resetado.');
+  progress = {}; ui.celebrated = false; saveUI();
+  render(); toast('Progresso resetado.');
 }
 
 /* ===== FILTROS ===== */
 function matches(x) {
   const q = $('search').value.trim().toLowerCase();
-  const type = typeVal;
   const textOk = !q || (x.title + ' ' + x.meta).toLowerCase().includes(q);
-  const lv = lvlOf(x.title);
-  const typeOk =
-    type === 'all' ||
-    (type === 'lvl3' && lv === 3) ||
-    (type === 'lvl2' && lv === 2) ||
-    (type === 'lvl1' && lv === 1) ||
-    (type === 'labeled' && lv > 0) ||
-    x.meta.includes(type);
-  const segOk =
-    filter === 'all' ||
+  const typeOk = typeVal === 'all' || (typeVal === 'labeled' && lvlOf(x.title) > 0) || x.meta.includes(typeVal);
+  const segOk = filter === 'all' ||
     (filter === 'watched' && isWatched(x.id)) ||
     (filter === 'unwatched' && !isWatched(x.id)) ||
+    (filter === 'skipped' && isSkipped(x.id)) ||
     (filter === 'favorites' && isFav(x.id));
-  return textOk && typeOk && segOk;
+  const hideOk = !(hideWatched && isWatched(x.id) && filter !== 'watched');
+  return textOk && typeOk && segOk && hideOk;
 }
 
 /* ===== RENDER ===== */
-function buildTop() {
-  if (typeVal !== 'all' || filter !== 'all' || $('search').value.trim()) return '';
-  const rows = [];
-  sections.forEach((sec, si) => sec.items.forEach((x, ii) => {
-    const l = lvlOf(x[0]);
-    if (l) rows.push({ title: x[0], meta: x[1], id: si + '-' + ii, ii, l });
-  }));
-  if (!rows.length) return '';
-  rows.sort((a, b) => b.l - a.l);
-  const collapsed = ui.collapsed?.top ? ' collapsed' : '';
+const SKIP_SVG = '<svg viewBox="0 0 24 24"><path d="m5 4 10 8-10 8V4ZM19 5v14"/></svg>';
+const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg>';
+
+function rowHTML(x) {
+  const u = posters[pk(cleanTitle(x.title))], sk = isSkipped(x.id), fv = isFav(x.id);
   return `
-  <section class="group${collapsed}">
-    <div class="group-head" data-section="top">
-      <div><h2>Importância para Doomsday</h2></div>
-      <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+  <div class="row${isWatched(x.id) ? ' watched' : ''}${sk ? ' skipped' : ''}" data-row="${x.id}">
+    <div class="poster${u ? ' has' : ''}" data-poster="${esc(x.title)}"${u ? ` style="background-image:url('${u}')"` : ''}><span>${esc(cleanTitle(x.title).charAt(0))}</span></div>
+    <div class="row-body">
+      <div class="row-title">${esc(x.title)}${lvlBadge(x.title)}${sk ? '<span class="lvl lvl-1">Pulado</span>' : ''}</div>
+      <div class="row-meta">${esc(x.meta)}</div>
     </div>
-    <div class="rows">
-      ${rows.map(x => `
-        <div class="row${isWatched(x.id) ? ' watched' : ''}" data-row="${x.id}">
-          <div class="num">${x.ii + 1}</div>
-          <div class="row-body">
-            <div class="row-title">${esc(x.title)}${lvlBadge(x.title)}</div>
-            <div class="row-meta">${esc(x.meta)}</div>
-          </div>
-          <button class="fav${isFav(x.id) ? ' on' : ''}" data-fav="${x.id}" aria-label="Favoritar">
-            <svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg>
-          </button>
-          <label class="switch" aria-label="Marcar ${esc(x.title)} como visto">
-            <input type="checkbox" data-watch="${x.id}" ${isWatched(x.id) ? 'checked' : ''}>
-            <span></span>
-          </label>
-        </div>`).join('')}
-    </div>
-  </section>`;
+    <button class="skip${sk ? ' on' : ''}" data-skip="${x.id}" title="${sk ? 'Desfazer pulo' : 'Pular e ver depois'}" aria-label="${sk ? 'Desfazer pulo' : 'Pular e ver depois'}">${SKIP_SVG}</button>
+    <button class="fav${fv ? ' on' : ''}" data-fav="${x.id}" aria-label="${fv ? 'Remover dos favoritos' : 'Favoritar'}">${STAR_SVG}</button>
+    <label class="switch" aria-label="Marcar ${esc(x.title)} como visto">
+      <input type="checkbox" data-watch="${x.id}" ${isWatched(x.id) ? 'checked' : ''}><span></span>
+    </label>
+  </div>`;
 }
 
 function render() {
   if (!loaded) return;
-  const root = $('list');
   let shown = 0;
-  const top = ''; // bloco separado desativado: usar a opção "Com etiqueta" no menu
-  const html = top + sections.map((sec, si) => {
-    const rows = sec.items
-      .map((x, ii) => ({ title: x[0], meta: x[1], id: si + '-' + ii, ii }))
-      .filter(matches);
+  const html = sections.map((sec, si) => {
+    const rows = sec.items.map((x, ii) => ({ title: x[0], meta: x[1], id: si + '-' + ii, ii })).filter(matches);
     if (!rows.length) return '';
     shown += rows.length;
-    const collapsed = ui.collapsed?.[si] ? ' collapsed' : '';
+    const done = sec.items.filter((_, ii) => isWatched(si + '-' + ii)).length;
     return `
-    <section class="group${collapsed}" style="animation-delay:${Math.min(si * 30, 360)}ms">
+    <section class="group${ui.collapsed?.[si] ? ' collapsed' : ''}" style="animation-delay:${Math.min(si * 30, 360)}ms">
       <div class="group-head" data-section="${si}">
-        <div>
-          <h2>${esc(sec.title)}</h2>
-        </div>
+        <h2>${esc(sec.title)}</h2>
+        <span class="cnt">${done}/${sec.items.length}</span>
         <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
       </div>
-      <div class="rows">
-        ${rows.map(x => `
-          <div class="row${isWatched(x.id) ? ' watched' : ''}" data-row="${x.id}">
-            <div class="num">${x.ii + 1}</div>
-            <div class="row-body">
-              <div class="row-title">${esc(x.title)}${lvlBadge(x.title)}</div>
-              <div class="row-meta">${esc(x.meta)}</div>
-            </div>
-            <button class="fav${isFav(x.id) ? ' on' : ''}" data-fav="${x.id}" aria-label="${isFav(x.id) ? 'Remover dos favoritos' : 'Favoritar'}">
-              <svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg>
-            </button>
-            <label class="switch" aria-label="Marcar ${esc(x.title)} como visto">
-              <input type="checkbox" data-watch="${x.id}" ${isWatched(x.id) ? 'checked' : ''}>
-              <span></span>
-            </label>
-          </div>`).join('')}
-      </div>
+      <div class="rows">${rows.map(rowHTML).join('')}</div>
     </section>`;
   }).join('');
-
-  root.innerHTML = shown ? html : `<div class="empty"><strong>Nenhum capítulo encontrado.</strong><br>Tente outro termo ou limpe os filtros.</div>`;
+  $('list').innerHTML = shown ? html : `<div class="empty"><strong>Nenhum capítulo encontrado.</strong><br>Tente outro termo ou limpe os filtros.</div>`;
+  $$('.poster:not(.has)').forEach(p => io.observe(p));
   updateProgress();
 }
+
+const nextItem = () => { const a = allItems(); return a.find(x => !isWatched(x.id) && !isSkipped(x.id)) || a.find(x => isSkipped(x.id)); };
 
 function updateProgress() {
   const all = allItems();
   const watched = all.filter(x => isWatched(x.id)).length;
+  const skipped = all.filter(x => isSkipped(x.id)).length;
   const favs = all.filter(x => isFav(x.id)).length;
   const pct = all.length ? Math.round(watched / all.length * 100) : 0;
-
-  $('progressText').textContent = `${pct}%`;
+  $('progressText').textContent = pct + '%';
   $('barFill').style.width = pct + '%';
   $('watchedStat').textContent = watched;
-  $('remainingStat').textContent = all.length - watched;
+  $('remainingStat').textContent = all.length - watched - skipped;
+  $('skippedStat').textContent = skipped;
   $('favoriteStat').textContent = favs;
-
-  const next = all.find(x => !isWatched(x.id));
+  const next = nextItem();
   $('nextTitle').textContent = next ? next.title : 'Maratona concluída!';
-  $('nextBtn').textContent = next ? 'Continuar' : 'Recomeçar';
-
+  $('nextBtn').textContent = !next ? 'Recomeçar' : isSkipped(next.id) ? 'Ver pulados' : 'Continuar';
   if (pct === 100 && !ui.celebrated) { ui.celebrated = true; saveUI(); celebrate(); }
 }
 
 /* ===== AÇÕES ===== */
 function revealRow(id) {
-  // limpa filtros para garantir que a linha exista na lista
   $('search').value = ''; typeVal = 'all'; $('typeBtn').textContent = 'Todos os tipos'; filter = 'all';
   $$('#seg button').forEach(b => b.classList.toggle('on', b.dataset.filter === 'all'));
+  $$('#typeDD .dd-menu button').forEach(b => b.classList.toggle('on', b.dataset.v === 'all'));
   render();
-  const el = document.querySelector(`[data-row="${id}"]`);
+  let el = document.querySelector(`[data-row="${id}"]`);
   if (!el) return;
   const group = el.closest('.group');
-  if (group?.classList.contains('collapsed')) { delete ui.collapsed[group.querySelector('.group-head').dataset.section]; saveUI(); render(); }
-  const target = document.querySelector(`[data-row="${id}"]`);
-  target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  target.classList.add('hit');
-  setTimeout(() => target.classList.remove('hit'), 1600);
+  if (group.classList.contains('collapsed')) {
+    ui.collapsed = ui.collapsed || {};
+    delete ui.collapsed[group.querySelector('.group-head').dataset.section];
+    saveUI(); render();
+    el = document.querySelector(`[data-row="${id}"]`);
+  }
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.add('hit');
+  setTimeout(() => el.classList.remove('hit'), 1600);
 }
 
 function celebrate() {
-  const colors = ['#ff453a', '#ffd60a', '#0a84ff', '#30d158'];
+  const colors = ['#e62429', '#ffd60a', '#ffffff', '#30d158'];
   for (let i = 0; i < 36; i++) {
     const c = document.createElement('i');
     c.className = 'confetti';
@@ -764,12 +612,15 @@ $('list').addEventListener('change', e => {
   }
 });
 $('list').addEventListener('click', e => {
-  const fav = e.target.closest('[data-fav]');
-  if (fav) {
-    const id = fav.dataset.fav;
-    setField(id, 'favorite', !isFav(id));
+  const sk = e.target.closest('[data-skip]');
+  if (sk) {
+    const id = sk.dataset.skip, on = !isSkipped(id);
+    setField(id, 'skipped', on);
+    toast(on ? 'Pulado — fica em cinza para ver depois' : 'Pulo desfeito');
     return;
   }
+  const fav = e.target.closest('[data-fav]');
+  if (fav) { setField(fav.dataset.fav, 'favorite', !isFav(fav.dataset.fav)); return; }
   const head = e.target.closest('.group-head');
   if (head) {
     const si = head.dataset.section;
@@ -795,36 +646,30 @@ $$('#seg button').forEach(b => b.addEventListener('click', () => {
   $$('#seg button').forEach(x => x.classList.toggle('on', x === b));
   render();
 }));
-
+$('hideBtn').addEventListener('click', () => {
+  hideWatched = !hideWatched; ui.hideWatched = hideWatched; saveUI();
+  $('hideBtn').classList.toggle('on', hideWatched);
+  render();
+});
 $('nextBtn').addEventListener('click', () => {
-  const next = allItems().find(x => !isWatched(x.id));
+  const next = nextItem();
   if (next) revealRow(next.id);
   else if (confirm('Recomeçar a maratona do zero?')) resetAll();
 });
-
 $('randomBtn').addEventListener('click', () => {
-  const pool = allItems().filter(x => !isWatched(x.id));
+  const pool = allItems().filter(x => !isWatched(x.id) && !isSkipped(x.id));
   const pick = pool[Math.floor(Math.random() * pool.length)] || allItems()[0];
   revealRow(pick.id);
   toast('Que tal este?');
 });
-
-$('resetBtn').addEventListener('click', () => {
-  if (confirm('Apagar todo o seu progresso e favoritos?')) resetAll();
-});
-
-
+$('resetBtn').addEventListener('click', () => { if (confirm('Apagar todo o seu progresso e favoritos?')) resetAll(); });
 document.addEventListener('keydown', e => {
   if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('search').focus(); }
   if (e.key === 'Escape') { $('search').value = ''; render(); }
 });
 window.addEventListener('scroll', () => $('nav').classList.toggle('scrolled', scrollY > 60));
 
-/* ===== INÍCIO ===== */
-let currentUser = null;
-let authMode = 'login';
-let recovering = false;
-
+/* ===== LOGIN ===== */
 function setMode(mode) {
   authMode = mode;
   $('authTitle').textContent = { login: 'Entrar', signup: 'Criar conta', forgot: 'Recuperar senha', reset: 'Nova senha' }[mode];
@@ -839,39 +684,29 @@ function setMode(mode) {
   $('authForgot').hidden = mode !== 'login';
   $('authErr').textContent = '';
 }
-
 $('authSwitch').addEventListener('click', () => setMode(authMode === 'login' ? 'signup' : 'login'));
 $('authForgot').addEventListener('click', () => setMode('forgot'));
-
 $('pwToggle').addEventListener('click', () => {
   const show = $('authPass').type === 'password';
   $('authPass').type = show ? 'text' : 'password';
   $('pwToggle').setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha');
-  $('pwToggle').title = show ? 'Ocultar senha' : 'Mostrar senha';
 });
 
 $('authForm').addEventListener('submit', async e => {
   e.preventDefault();
   $('authErr').textContent = '';
-  const email = $('authEmail').value.trim();
-  const password = $('authPass').value;
-
+  const email = $('authEmail').value.trim(), password = $('authPass').value;
   if (authMode === 'forgot') {
     const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.href.split('#')[0] });
     $('authErr').textContent = error ? error.message : 'Link de recuperação enviado para o seu e-mail.';
     return;
   }
-
   if (authMode === 'reset') {
     const { error } = await sb.auth.updateUser({ password });
     if (error) { $('authErr').textContent = error.message; return; }
-    recovering = false;
-    setMode('login');
-    $('auth').hidden = true;
-    loadProgress();
+    recovering = false; setMode('login'); $('auth').hidden = true; loadProgress();
     return;
   }
-
   const { data, error } = authMode === 'login'
     ? await sb.auth.signInWithPassword({ email, password })
     : await sb.auth.signUp({ email, password });
@@ -881,32 +716,15 @@ $('authForm').addEventListener('submit', async e => {
     $('authErr').textContent = 'Conta criada. Confirme o e-mail e depois entre.';
   }
 });
-
 $('logoutBtn').addEventListener('click', () => sb.auth.signOut());
 
-if (SUPABASE_URL.includes('SEU-PROJETO')) {
-  $('list').innerHTML = `<div class="empty"><strong>Supabase não configurado.</strong><br>Cole a URL e a anon key no topo do script.</div>`;
-} else {
-  sb.auth.onAuthStateChange((event, session) => {
-    currentUser = session?.user || null;
-    if (event === 'PASSWORD_RECOVERY') {
-      recovering = true;
-      setMode('reset');
-      $('auth').hidden = false;
-      return;
-    }
-    if (recovering) { $('auth').hidden = false; return; }
-    if (currentUser) {
-      $('auth').hidden = true;
-      loadProgress();
-    } else {
-      $('auth').hidden = false;
-      progress = {};
-      loaded = false;
-      $('list').innerHTML = '';
-    }
-  });
-}
+sb.auth.onAuthStateChange((event, session) => {
+  currentUser = session?.user || null;
+  if (event === 'PASSWORD_RECOVERY') { recovering = true; setMode('reset'); $('auth').hidden = false; return; }
+  if (recovering) { $('auth').hidden = false; return; }
+  if (currentUser) { $('auth').hidden = true; loadProgress(); }
+  else { $('auth').hidden = false; progress = {}; loaded = false; $('list').innerHTML = ''; }
+});
 </script>
 </body>
 </html>
