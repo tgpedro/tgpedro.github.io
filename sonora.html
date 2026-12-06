@@ -58,6 +58,11 @@ a{color:inherit}
 .nav-item:hover{color:var(--text)}
 .nav-item.active{background:var(--panel-strong);color:var(--text)}
 .nav-item .ic{width:17px;height:17px;flex:none}
+/* pílula de navegação no topo — igual ao .nav do Acetato */
+.top-nav{display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.4);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(255,255,255,.1);padding:4px;border-radius:999px;flex:none}
+.top-nav .nav-item{width:auto;padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;gap:7px}
+.top-nav .nav-item.active{background:#fff;color:#0b0b0d}
+.top-nav .nav-item .ic{width:15px;height:15px}
 .sidebar-section{margin-top:4px;display:flex;flex-direction:column;min-height:0}
 .sidebar-section-header{display:flex;align-items:center;justify-content:space-between;padding:12px 10px 6px;color:var(--text-tertiary);font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
 .icon-btn{background:none;border:none;color:var(--text-secondary);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,color .15s;flex:none}
@@ -156,17 +161,13 @@ a{color:inherit}
 .kebab-btn{background:none;border:none;color:var(--text-tertiary);cursor:pointer;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .kebab-btn:hover{background:var(--panel-strong);color:var(--text)}
 .kebab-btn svg{width:16px;height:16px}
-.row-swipe{position:relative;border-radius:14px;overflow:hidden}
-.row-swipe.dragging{opacity:.35}
-.row-swipe.drop-target-above{box-shadow:inset 0 2px 0 0 var(--accent)}
-.row-swipe.drop-target-below{box-shadow:inset 0 -2px 0 0 var(--accent)}
-.row-actions{position:absolute;top:0;right:0;bottom:0;display:flex;align-items:stretch;z-index:0}
-.row-action-btn{width:60px;border:none;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;background:#3a3a3d}
-.row-action-btn svg{width:17px;height:17px}
-.row-action-btn.danger{background:#e5484d}
-.row-swipe .song-row{position:relative;z-index:1;background:var(--bg);will-change:transform}
-.row-swipe .song-row:hover{background:#0f0f11}
-.row-swipe .song-row.is-playing{background:#120e1c}
+.collection-row{position:relative;border-radius:14px;overflow:hidden;transition:opacity .15s}
+.collection-row.dragging{opacity:.35}
+.collection-row.drop-target-above{box-shadow:inset 0 2px 0 0 var(--accent)}
+.collection-row.drop-target-below{box-shadow:inset 0 -2px 0 0 var(--accent)}
+.collection-row .song-row{background:var(--bg)}
+.collection-row .song-row:hover{background:#0f0f11}
+.collection-row .song-row.is-playing{background:#120e1c}
 
 /* hero playlist/álbum */
 .playlist-hero{display:flex;gap:26px;align-items:flex-end;padding:12px 0 28px;flex-wrap:wrap}
@@ -345,6 +346,7 @@ a{color:inherit}
   .sidebar{position:fixed;top:0;left:0;bottom:0;width:min(300px,84vw);transform:translateX(-100%);transition:transform .28s cubic-bezier(.32,.72,0,1);padding-top:calc(18px + var(--safe-top));z-index:41}
   .sidebar.open{transform:none}
   .topbar{padding:calc(12px + var(--safe-top)) 16px 10px;gap:10px;background:rgba(0,0,0,.86);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+  .top-nav{display:none}
   .top-brand{display:flex;align-items:center;gap:8px;flex:none}
   .top-brand .brand-mark{width:30px;height:30px}
   .top-brand b{font-size:19px;font-weight:800;letter-spacing:-.03em}
@@ -396,13 +398,6 @@ a{color:inherit}
       <div class="brand-name">Sonora</div>
     </div>
 
-    <div class="nav-group">
-      <button class="nav-item active" data-view-btn="library">
-        <svg class="ic" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>
-        Biblioteca
-      </button>
-    </div>
-
     <div class="sidebar-section">
       <div class="sidebar-section-header">
         <span>Playlists</span>
@@ -436,6 +431,12 @@ a{color:inherit}
   <main class="main">
     <header class="topbar" id="topbar">
       <div class="top-brand"><div class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M9 18V6l10-2v12" stroke="#0b0b0d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="#0b0b0d"/><circle cx="16.5" cy="16" r="2.5" fill="#0b0b0d"/></svg></div></div>
+      <nav class="top-nav">
+        <button class="nav-item active" data-view-btn="library">
+          <svg class="ic" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span>Biblioteca</span>
+        </button>
+      </nav>
       <button class="mobile-menu-btn" id="mobile-menu-btn">
         <svg viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
@@ -1330,15 +1331,7 @@ function renderCollectionRows(container, collection){
       </div>`;
     }
 
-    return `<div class="row-swipe" data-link-id="${item.id}">
-      <div class="row-actions">
-        <button class="row-action-btn" data-swipe-menu="${s.id}" data-link-id="${item.id}">
-          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="19" r="1.8" fill="currentColor"/></svg>
-        </button>
-        <button class="row-action-btn danger" data-swipe-remove="${item.id}">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-      </div>
+    return `<div class="collection-row" data-link-id="${item.id}">
       <div class="song-row ${playing?'is-playing':''}" data-song-id="${s.id}" data-idx="${idx}">
         <div class="row-handle" title="Arrastar para reordenar">
           <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>
@@ -1359,33 +1352,18 @@ function renderCollectionRows(container, collection){
   $$('.song-row', container).forEach(row=>{
     row.addEventListener('click',(e)=>{
       if(e.target.closest('[data-row-menu]') || e.target.closest('.row-handle')) return;
-      const wrap = row.closest('.row-swipe');
-      if(wrap && wrap.classList.contains('swiped-open')){ closeAllSwipes(container); return; }
       const idx = parseInt(row.dataset.idx,10);
       playFromList(list, idx, { type:'collection', kind:collection.kind, id: collection.id });
     });
     const rowMenuBtn = $('[data-row-menu]', row);
     rowMenuBtn?.addEventListener('click', e=>{
       e.stopPropagation();
-      openCollectionRowMenu(collection.kind, collection.id, rowMenuBtn.dataset.linkId || row.closest('.row-swipe').dataset.linkId, rowMenuBtn.dataset.rowMenu, e.currentTarget);
+      openCollectionRowMenu(collection.kind, collection.id, rowMenuBtn.dataset.linkId || row.closest('.collection-row').dataset.linkId, rowMenuBtn.dataset.rowMenu, e.currentTarget);
     });
     if(editable) lazyLoadDuration(row);
   });
 
-  if(editable){
-    $$('.row-swipe', container).forEach(wrap=>{
-      const menuBtn = $('[data-swipe-menu]', wrap);
-      const removeBtn = $('[data-swipe-remove]', wrap);
-      menuBtn?.addEventListener('click', (e)=>{
-        e.stopPropagation();
-        closeAllSwipes(container);
-        openCollectionRowMenu(collection.kind, collection.id, wrap.dataset.linkId, menuBtn.dataset.swipeMenu, menuBtn);
-      });
-      removeBtn?.addEventListener('click', (e)=>{ e.stopPropagation(); removeFromCollection(collection.kind, collection.id, wrap.dataset.linkId); });
-      attachRowSwipe(wrap);
-    });
-    makeSortable(container, collection);
-  }
+  if(editable) makeSortable(container, collection);
 }
 
 function lazyLoadDuration(row){
@@ -1400,81 +1378,21 @@ function lazyLoadDuration(row){
 }
 
 /* ============================================================
-   SWIPE PARA AÇÕES — apenas com edição desbloqueada
-   ============================================================ */
-const SWIPE_ACTION_WIDTH = 120;
-function closeAllSwipes(scope=document){
-  $$('.row-swipe.swiped-open', scope).forEach(w=>{
-    w.classList.remove('swiped-open');
-    const row = $('.song-row', w);
-    if(row) row.style.transform = '';
-  });
-}
-function attachRowSwipe(wrap){
-  if(!canEdit()) return;
-  const row = $('.song-row', wrap);
-  if(!row) return;
-  let startX=0, startY=0, currentX=0, dragging=false, decided=false, isHorizontal=false;
-
-  row.addEventListener('touchstart', (e)=>{
-    if(!canEdit()) return;
-    if(e.target.closest('.row-handle')) return;
-    const t = e.touches[0];
-    startX = t.clientX; startY = t.clientY;
-    currentX = wrap.classList.contains('swiped-open') ? -SWIPE_ACTION_WIDTH : 0;
-    dragging = true; decided = false; isHorizontal = false;
-    row.style.transition = 'none';
-  }, { passive:true });
-
-  row.addEventListener('touchmove', (e)=>{
-    if(!dragging) return;
-    const t = e.touches[0];
-    const dx = t.clientX - startX, dy = t.clientY - startY;
-    if(!decided){
-      if(Math.abs(dx) > 6 || Math.abs(dy) > 6){ decided = true; isHorizontal = Math.abs(dx) > Math.abs(dy); }
-    }
-    if(decided && isHorizontal){
-      if(e.cancelable) e.preventDefault();
-      let next = currentX + dx;
-      next = Math.max(-SWIPE_ACTION_WIDTH-16, Math.min(0, next));
-      row.style.transform = `translateX(${next}px)`;
-    }
-  }, { passive:false });
-
-  row.addEventListener('touchend', ()=>{
-    if(!dragging) return;
-    dragging = false;
-    row.style.transition = '';
-    if(!isHorizontal){ row.style.transform = wrap.classList.contains('swiped-open') ? `translateX(-${SWIPE_ACTION_WIDTH}px)` : ''; return; }
-    const m = row.style.transform.match(/-?\d+(\.\d+)?/);
-    const val = m ? parseFloat(m[0]) : 0;
-    if(val < -SWIPE_ACTION_WIDTH/2){
-      closeAllSwipes(wrap.closest('.song-rows'));
-      wrap.classList.add('swiped-open');
-      row.style.transform = `translateX(-${SWIPE_ACTION_WIDTH}px)`;
-    } else {
-      wrap.classList.remove('swiped-open');
-      row.style.transform = '';
-    }
-  });
-}
-
-/* ============================================================
    DRAG & DROP (reordenar) — apenas com edição desbloqueada
+   Sem swipe lateral: o toque/arraste é só pela alça (.row-handle)
    ============================================================ */
 function makeSortable(container, collection){
   if(!canEdit()) return;
   let dragEl = null, startY = 0, rows = [];
-  function getRows(){ return $$('.row-swipe', container); }
+  function getRows(){ return $$('.collection-row', container); }
 
   function onPointerDown(e){
     if(!canEdit()) return;
     const handle = e.target.closest('.row-handle');
     if(!handle) return;
-    const wrap = handle.closest('.row-swipe');
+    const wrap = handle.closest('.collection-row');
     if(!wrap) return;
     e.preventDefault();
-    closeAllSwipes(container);
     dragEl = wrap; rows = getRows(); startY = e.clientY;
     dragEl.classList.add('dragging');
     document.addEventListener('pointermove', onPointerMove);
@@ -1509,7 +1427,7 @@ function makeSortable(container, collection){
     if(targetRow){
       if(before) container.insertBefore(dragEl, targetRow);
       else container.insertBefore(dragEl, targetRow.nextSibling);
-      const newOrderLinkIds = $$('.row-swipe', container).map(r=>r.dataset.linkId);
+      const newOrderLinkIds = $$('.collection-row', container).map(r=>r.dataset.linkId);
       collection.items.sort((a,b)=> newOrderLinkIds.indexOf(a.id) - newOrderLinkIds.indexOf(b.id));
       persistCollectionOrder(collection.kind, collection.id);
       renderCollectionRows(container, collection);
@@ -1539,7 +1457,6 @@ document.addEventListener('click', (e)=>{
   if(!e.target.closest('#dropdown-menu') && !e.target.closest('[data-menu]') && !e.target.closest('[data-row-menu]') && !e.target.closest('[data-swipe-menu]')){
     closeDropdown();
   }
-  if(!e.target.closest('.row-swipe')) closeAllSwipes();
 });
 function positionDropdown(anchor){
   const r = anchor.getBoundingClientRect();
