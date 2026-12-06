@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Passa — envie arquivos pelo wifi</title>
+<style>
+:root{
+  --bg:#e9eef5; --surface:#ffffff; --ink:#101c33; --muted:#5b6880; --line:#d3dbe8;
+  --accent:#2b50ff; --accent-ink:#ffffff; --ok:#12805c; --err:#c23a3a; --soft:#f2f5fa;
+  --radius:18px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1626; --surface:#17203a; --ink:#e8edf8; --muted:#97a3bd; --line:#2a3656; --accent:#6f89ff; --accent-ink:#0b1226; --ok:#4fd1a1; --err:#ff8d8d; --soft:#1d2845; }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Avenir Next","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  min-height:100vh; padding:max(20px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));
+  display:flex; justify-content:center; line-height:1.45;
+}
+main{width:100%; max-width:560px}
+h1{font-size:26px; letter-spacing:-.02em; margin:8px 0 4px}
+.sub{color:var(--muted); margin:0 0 22px; max-width:46ch}
+.hidden{display:none !important}
+
+/* bilhete com o código */
+.ticket{
+  background:var(--surface); border-radius:var(--radius); padding:22px 22px 20px;
+  position:relative; border:1px solid var(--line);
+}
+.ticket .label{color:var(--muted); font-size:14px; margin:0 0 10px}
+.code{display:flex; gap:8px; align-items:center}
+.code span{
+  flex:1; max-width:62px; height:72px; display:grid; place-items:center;
+  background:var(--soft); border-radius:12px; font-size:38px; font-weight:700;
+  font-variant-numeric:tabular-nums; letter-spacing:-.02em;
+}
+.code.loading span{color:var(--line)}
+.ticket-actions{display:flex; align-items:center; gap:12px; margin-top:14px; flex-wrap:wrap}
+.perf{
+  height:0; border-top:2px dashed var(--line); margin:22px -22px 20px; position:relative;
+}
+.perf::before,.perf::after{
+  content:""; position:absolute; top:-12px; width:22px; height:22px; border-radius:50%;
+  background:var(--bg); border:1px solid var(--line);
+}
+.perf::before{left:-11px; clip-path:inset(0 0 0 50%)}
+.perf::after{right:-11px; clip-path:inset(0 50% 0 0)}
+
+input[type=text]{
+  width:100%; font:inherit; font-size:20px; font-weight:600; letter-spacing:.18em; text-align:center;
+  padding:14px; border-radius:12px; border:2px solid var(--line); background:var(--surface); color:var(--ink);
+}
+input[type=text]:focus{outline:none; border-color:var(--accent)}
+.row{display:flex; gap:10px}
+.row input{flex:1; min-width:0}
+
+button{
+  font:inherit; font-weight:600; cursor:pointer; border:0; border-radius:12px; padding:14px 20px;
+  background:var(--accent); color:var(--accent-ink);
+}
+button:hover{filter:brightness(1.07)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.5; cursor:default}
+button.ghost{background:transparent; color:var(--ink); border:1.5px solid var(--line); padding:10px 14px; font-size:14px}
+button.link{background:none; color:var(--accent); padding:4px 0; font-size:14px}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+
+.msg{margin:12px 0 0; font-size:14px; color:var(--muted); min-height:20px}
+.msg.err{color:var(--err)} .msg.ok{color:var(--ok)}
+.net{display:flex; align-items:center; gap:8px; color:var(--muted); font-size:13px; margin-top:18px}
+.dot{width:9px; height:9px; border-radius:50%; background:var(--line); flex:none}
+.dot.on{background:var(--ok)} .dot.bad{background:var(--err)}
+
+/* conectado */
+.bar{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px;
+}
+.bar strong{display:block; font-size:16px}
+.bar small{color:var(--muted)}
+.drop{
+  margin-top:14px; border:2px dashed var(--line); border-radius:var(--radius); background:var(--surface);
+  padding:34px 18px; text-align:center; transition:border-color .15s, background .15s;
+}
+.drop.over{border-color:var(--accent); background:var(--soft)}
+.drop p{margin:0 0 14px; color:var(--muted)}
+h2{font-size:15px; margin:26px 0 10px}
+.list{display:flex; flex-direction:column; gap:10px}
+.empty{color:var(--muted); font-size:14px; margin:0}
+.item{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px}
+.item .top{display:flex; justify-content:space-between; gap:10px; align-items:baseline}
+.item .name{font-weight:600; word-break:break-all}
+.item .meta{color:var(--muted); font-size:13px; white-space:nowrap}
+.prog{height:6px; border-radius:6px; background:var(--soft); margin-top:10px; overflow:hidden}
+.prog i{display:block; height:100%; width:0; background:var(--accent); transition:width .1s}
+.item.done .prog i{background:var(--ok)}
+.item .actions{margin-top:10px; display:flex; gap:10px; align-items:center}
+.item img,.item video{display:block; max-width:100%; max-height:260px; border-radius:10px; margin-top:10px}
+.item audio{width:100%; margin-top:10px}
+a.dl{
+  display:inline-block; text-decoration:none; background:var(--accent); color:var(--accent-ink);
+  font-weight:600; font-size:14px; padding:9px 14px; border-radius:10px;
+}
+
+/* aprovação */
+.modal{position:fixed; inset:0; background:rgba(8,12,24,.55); display:grid; place-items:center; padding:20px; z-index:10}
+.modal .box{background:var(--surface); border-radius:var(--radius); padding:24px; max-width:380px; width:100%}
+.modal h3{margin:0 0 6px; font-size:20px}
+.modal p{margin:0 0 18px; color:var(--muted)}
+.modal .row button{flex:1}
+.foot{color:var(--muted); font-size:12.5px; margin-top:30px; max-width:52ch}
+@media (max-width:420px){ .code span{height:62px; font-size:32px} }
+@media (prefers-reduced-motion:reduce){ *{transition:none !important} }
+</style>
+</head>
+<body>
+<main>
+  <h1>Passa</h1>
+  <p class="sub">Envie fotos, vídeos, músicas e qualquer arquivo entre dois aparelhos conectados ao mesmo wifi. Nada passa por servidor: o arquivo vai direto de um aparelho para o outro.</p>
+
+  <!-- tela de pareamento -->
+  <section id="pair">
+    <div class="ticket">
+      <p class="label">Seu código neste aparelho</p>
+      <div class="code loading" id="code" aria-live="polite">
+        <span>·</span><span>·</span><span>·</span><span>·</span><span>·</span><span>·</span>
+      </div>
+      <div class="ticket-actions">
+        <button class="ghost" id="copy" disabled>Copiar código</button>
+        <button class="link" id="renew" disabled>Gerar outro</button>
+      </div>
+
+      <div class="perf" aria-hidden="true"></div>
+
+      <p class="label">Ou digite o código do outro aparelho</p>
+      <div class="row">
+        <input type="text" id="remote" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="000000" autocomplete="off" aria-label="Código do outro aparelho">
+        <button id="connect" disabled>Parear</button>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+    </div>
+    <div class="net"><span class="dot" id="dot"></span><span id="netTxt">Iniciando…</span></div>
+  </section>
+
+  <!-- tela conectada -->
+  <section id="live" class="hidden">
+    <div class="bar">
+      <div>
+        <strong id="peerName">Aparelho</strong>
+        <small>Pareado e pronto para enviar</small>
+      </div>
+      <button class="ghost" id="leave">Desconectar</button>
+    </div>
+
+    <div class="drop" id="drop">
+      <p>Arraste arquivos até aqui ou escolha no aparelho</p>
+      <button id="pick">Escolher arquivos</button>
+      <input type="file" id="file" multiple class="hidden">
+    </div>
+
+    <h2>Enviados</h2>
+    <div class="list" id="sent"><p class="empty">Nenhum arquivo enviado ainda.</p></div>
+
+    <h2>Recebidos</h2>
+    <div class="list" id="recv"><p class="empty">Nenhum arquivo recebido ainda.</p></div>
+  </section>
+
+  <p class="foot">Os dois aparelhos precisam estar abertos nesta mesma página e na mesma rede wifi. Mantenha a tela ligada durante envios grandes. Se o pareamento não funcionar, a rede pode bloquear a comunicação entre aparelhos (comum em wifi de visitantes ou públicos).</p>
+</main>
+
+<div class="modal hidden" id="ask" role="dialog" aria-modal="true" aria-labelledby="askTitle">
+  <div class="box">
+    <h3 id="askTitle">Parear com este aparelho?</h3>
+    <p id="askTxt">Um aparelho quer se conectar.</p>
+    <div class="row">
+      <button class="ghost" id="no">Recusar</button>
+      <button id="yes">Aceitar</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const PREFIX = 'passa-';
+  const CHUNK = 16 * 1024;          // tamanho de cada pedaço enviado
+  const BLOCK = 1024 * 1024;        // leitura do arquivo em blocos
+  const BUF_MAX = 1024 * 1024;      // limite do buffer do canal antes de esperar
+
+  let peer = null, conn = null, pending = null, connecting = null, myCode = '', connTimer = null;
+  let wakeLock = null;
+
+  const deviceName = (() => {
+    const ua = navigator.userAgent;
+    let n = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android'
+          : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'Aparelho';
+    return n + ' ' + Math.floor(Math.random() * 90 + 10);
+  })();
+
+  /* ---------- utilidades ---------- */
+  const fmt = b => {
+    if (b < 1024) return b + ' B';
+    const u = ['KB', 'MB', 'GB', 'TB']; let i = -1;
+    do { b /= 1024; i++; } while (b >= 1024 && i < 3);
+    return b.toFixed(b >= 100 ? 0 : 1).replace('.', ',') + ' ' + u[i];
+  };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const genCode = () => String(Math.floor(Math.random() * 1e6)).padStart(6, '0');
+  function say(text, kind) { const m = $('msg'); m.textContent = text || ''; m.className = 'msg' + (kind ? ' ' + kind : ''); }
+  function setNet(text, state) { $('netTxt').textContent = text; $('dot').className = 'dot' + (state ? ' ' + state : ''); }
+  function showCode(code) {
+    const box = $('code'); box.classList.toggle('loading', !code);
+    box.innerHTML = '';
+    (code || '······').split('').forEach(c => { const s = document.createElement('span'); s.textContent = c; box.appendChild(s); });
+  }
+  function show(which) { $('pair').classList.toggle('hidden', which !== 'pair'); $('live').classList.toggle('hidden', which !== 'live'); }
+
+  /* ---------- inicia o aparelho com um código ---------- */
+  function start() {
+    if (peer) { try { peer.destroy(); } catch (e) {} }
+    myCode = genCode(); showCode(null); setNet('Gerando código…');
+    $('copy').disabled = $('renew').disabled = $('connect').disabled = true;
+    // iceServers vazio: só conecta por endereços da rede local (mesmo wifi)
+    peer = new Peer(PREFIX + myCode, { debug: 0, config: { iceServers: [] } });
+    const me = peer;
+
+    peer.on('open', () => {
+      if (me !== peer) return;
+      showCode(myCode); setNet('Pronto. Aguardando pareamento na rede local.', 'on');
+      $('copy').disabled = $('renew').disabled = $('connect').disabled = false;
+    });
+    peer.on('connection', onIncoming);
+    peer.on('disconnected', () => { if (me === peer && !me.destroyed) { setNet('Reconectando…', 'bad'); try { me.reconnect(); } catch (e) {} } });
+    peer.on('error', e => {
+      if (me !== peer) return;
+      if (e.type === 'unavailable-id') { start(); return; }
+      if (e.type === 'peer-unavailable') { say('Código não encontrado. Confira os números e se o outro aparelho está com a página aberta.', 'err'); endConnecting(); return; }
+      if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error' || e.type === 'socket-closed') {
+        setNet('Sem internet para iniciar o pareamento. Verifique o wifi.', 'bad'); return;
+      }
+      say('Erro: ' + e.type, 'err'); endConnecting();
+    });
+  }
+
+  /* ---------- conexão de saída (eu digitei o código do outro) ---------- */
+  function connectTo(code) {
+    if (!/^\d{6}$/.test(code)) { say('Digite os 6 números do código.', 'err'); return; }
+    if (code === myCode) { say('Esse é o código deste aparelho. Digite o do outro.', 'err'); return; }
+    if (connecting) return;
+    say('Conectando…'); $('connect').disabled = true;
+    const c = peer.connect(PREFIX + code, { reliable: true, serialization: 'raw' });
+    connecting = c;
+    connTimer = setTimeout(() => {
+      if (connecting === c && !conn) {
+        say('Não foi possível conectar. Confirme que os dois estão no mesmo wifi e que a rede permite comunicação entre aparelhos.', 'err');
+        try { c.close(); } catch (e) {} endConnecting();
+      }
+    }, 15000);
+    c.on('open', () => { c.send(JSON.stringify({ t: 'hello', name: deviceName })); say('Aguardando o outro aparelho aceitar…'); });
+    c.on('data', d => handle(c, d));
+    c.on('close', () => { if (c === conn) disconnected(); else if (connecting === c) { endConnecting(); } });
+    c.on('error', () => { say('Falha ao conectar. Tente de novo.', 'err'); endConnecting(); });
+  }
+  function endConnecting() { clearTimeout(connTimer); connecting = null; $('connect').disabled = !peer || peer.disconnected; }
+
+  /* ---------- conexão de entrada (alguém digitou o meu código) ---------- */
+  function onIncoming(c) {
+    if (conn || pending) { c.on('open', () => { try { c.send(JSON.stringify({ t: 'busy' })); } catch (e) {} setTimeout(() => c.close(), 300); }); return; }
+    c.on('data', d => handle(c, d));
+    c.on('close', () => {
+      if (c === pending) { pending = null; $('ask').classList.add('hidden'); }
+      else if (c === conn) disconnected();
+    });
+  }
+
+  /* ---------- mensagens ---------- */
+  let inbound = null; // arquivo sendo recebido
+  async function handle(c, d) {
+    if (typeof d === 'string') {
+      let m; try { m = JSON.parse(d); } catch (e) { return; }
+      if (m.t === 'hello' && !conn && !pending) {
+        pending = c; $('askTxt').textContent = m.name + ' quer enviar e receber arquivos com este aparelho.';
+        $('ask').classList.remove('hidden'); $('yes').focus();
+        pending._peerName = m.name;
+      } else if (m.t === 'accept' && c === connecting) {
+        clearTimeout(connTimer); connecting = null; conn = c; goLive(m.name);
+      } else if (m.t === 'reject' && c === connecting) {
+        say('O outro aparelho recusou o pareamento.', 'err'); endConnecting(); try { c.close(); } catch (e) {}
+      } else if (m.t === 'busy' && c === connecting) {
+        say('Esse aparelho já está pareado com outro.', 'err'); endConnecting();
+      } else if (m.t === 'meta' && c === conn) {
+        startReceive(m);
+      } else if (m.t === 'end' && c === conn) {
+        finishReceive(m.id);
+      }
+      return;
+    }
+    if (c !== conn || !inbound) return;
+    const buf = d instanceof Blob ? await d.arrayBuffer() : (d.buffer && !(d instanceof ArrayBuffer) ? d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) : d);
+    inbound.chunks.push(buf); inbound.got += buf.byteLength;
+    inbound.row.set(inbound.got / inbound.size, fmt(inbound.got) + ' de ' + fmt(inbound.size));
+  }
+
+  $('yes').onclick = () => {
+    if (!pending) return;
+    conn = pending; pending = null; $('ask').classList.add('hidden');
+    conn.send(JSON.stringify({ t: 'accept', name: deviceName }));
+    goLive(conn._peerName || 'Aparelho');
+  };
+  $('no').onclick = () => {
+    if (!pending) return;
+    const c = pending; pending = null; $('ask').classList.add('hidden');
+    try { c.send(JSON.stringify({ t: 'reject' })); } catch (e) {}
+    setTimeout(() => c.close(), 300);
+  };
+
+  /* ---------- tela conectada ---------- */
+  async function goLive(name) {
+    $('peerName').textContent = name; show('live');
+    $('sent').innerHTML = '<p class="empty">Nenhum arquivo enviado ainda.</p>';
+    $('recv').innerHTML = '<p class="empty">Nenhum arquivo recebido ainda.</p>';
+    try { if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  }
+  function disconnected() {
+    conn = null; inbound = null; queue.length = 0; sending = false;
+    try { wakeLock && wakeLock.release(); } catch (e) {} wakeLock = null;
+    endConnecting(); show('pair'); say('A conexão com o outro aparelho foi encerrada.');
+  }
+  $('leave').onclick = () => { if (conn) { const c = conn; disconnected(); c.close(); } };
+
+  /* ---------- linhas de transferência ---------- */
+  function makeRow(listEl, name, size) {
+    const empty = listEl.querySelector('.empty'); if (empty) empty.remove();
+    const el = document.createElement('div'); el.className = 'item';
+    el.innerHTML = '<div class="top"><span class="name"></span><span class="meta"></span></div><div class="prog"><i></i></div>';
+    el.querySelector('.name').textContent = name;
+    el.querySelector('.meta').textContent = '0 de ' + fmt(size);
+    listEl.prepend(el);
+    return {
+      el,
+      set(p, text) { el.querySelector('.prog i').style.width = Math.min(100, p * 100) + '%'; el.querySelector('.meta').textContent = text; },
+      done(text) { el.classList.add('done'); el.querySelector('.prog i').style.width = '100%'; el.querySelector('.meta').textContent = text; }
+    };
+  }
+
+  /* ---------- envio ---------- */
+  const queue = []; let sending = false;
+  function enqueue(files) { for (const f of files) queue.push(f); if (!sending) runQueue(); }
+  async function runQueue() {
+    sending = true;
+    while (queue.length && conn && conn.open) {
+      try { await sendFile(queue.shift()); } catch (e) { break; }
+    }
+    sending = false;
+  }
+  async function sendFile(file) {
+    const id = Math.random().toString(36).slice(2);
+    const row = makeRow($('sent'), file.name, file.size);
+    const dc = conn.dataChannel || conn._dc;
+    conn.send(JSON.stringify({ t: 'meta', id, name: file.name, size: file.size, type: file.type || 'application/octet-stream' }));
+    let sent = 0;
+    for (let off = 0; off < file.size; off += BLOCK) {
+      const block = await file.slice(off, off + BLOCK).arrayBuffer();
+      for (let o = 0; o < block.byteLength; o += CHUNK) {
+        if (!conn || !conn.open) throw new Error('closed');
+        while (dc && dc.bufferedAmount > BUF_MAX) await sleep(15);
+        const piece = block.slice(o, o + CHUNK);
+        conn.send(piece); sent += piece.byteLength;
+      }
+      row.set(sent / file.size, fmt(sent) + ' de ' + fmt(file.size));
+    }
+    conn.send(JSON.stringify({ t: 'end', id }));
+    row.done(fmt(file.size) + ' · enviado');
+  }
+
+  /* ---------- recebimento ---------- */
+  function startReceive(m) {
+    inbound = { id: m.id, name: m.name, size: m.size, type: m.type, chunks: [], got: 0, row: makeRow($('recv'), m.name, m.size) };
+  }
+  function finishReceive(id) {
+    if (!inbound || inbound.id !== id) return;
+    const r = inbound; inbound = null;
+    const blob = new Blob(r.chunks, { type: r.type }); r.chunks = [];
+    const url = URL.createObjectURL(blob);
+    r.row.done(fmt(r.size) + ' · recebido');
+    const box = document.createElement('div');
+    if (r.type.startsWith('image/')) { const i = document.createElement('img'); i.src = url; i.alt = r.name; box.appendChild(i); }
+    else if (r.type.startsWith('video/')) { const v = document.createElement('video'); v.src = url; v.controls = true; v.playsInline = true; box.appendChild(v); }
+    else if (r.type.startsWith('audio/')) { const a = document.createElement('audio'); a.src = url; a.controls = true; box.appendChild(a); }
+    const act = document.createElement('div'); act.className = 'actions';
+    const dl = document.createElement('a'); dl.className = 'dl'; dl.href = url; dl.download = r.name; dl.textContent = 'Salvar arquivo';
+    act.appendChild(dl); box.appendChild(act);
+    r.row.el.appendChild(box);
+  }
+
+  /* ---------- eventos da interface ---------- */
+  $('pick').onclick = () => $('file').click();
+  $('file').onchange = e => { enqueue([...e.target.files]); e.target.value = ''; };
+  const drop = $('drop');
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => { if (e.dataTransfer.files.length) enqueue([...e.dataTransfer.files]); });
+
+  $('connect').onclick = () => connectTo($('remote').value.trim());
+  $('remote').addEventListener('input', e => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
+    say('');
+    if (e.target.value.length === 6 && !$('connect').disabled) connectTo(e.target.value);
+  });
+  $('remote').addEventListener('keydown', e => { if (e.key === 'Enter') connectTo($('remote').value.trim()); });
+  $('renew').onclick = () => { say(''); start(); };
+  $('copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(myCode); } catch (e) {
+      const t = document.createElement('textarea'); t.value = myCode; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove();
+    }
+    $('copy').textContent = 'Copiado'; setTimeout(() => $('copy').textContent = 'Copiar código', 1500);
+  };
+  window.addEventListener('beforeunload', e => { if (conn && (sending || inbound)) { e.preventDefault(); e.returnValue = ''; } });
+
+  if (typeof Peer === 'undefined') { setNet('Não foi possível carregar a biblioteca de conexão. Verifique a internet.', 'bad'); }
+  else start();
+})();
+</script>
+</body>
+</html>
