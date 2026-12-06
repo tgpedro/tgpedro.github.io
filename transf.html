@@ -3,183 +3,238 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Passa — envie arquivos pelo wifi</title>
+<meta name="theme-color" content="#070b1c">
+<title>Passa</title>
 <style>
 :root{
-  --bg:#e9eef5; --surface:#ffffff; --ink:#101c33; --muted:#5b6880; --line:#d3dbe8;
-  --accent:#2b50ff; --accent-ink:#ffffff; --ok:#12805c; --err:#c23a3a; --soft:#f2f5fa;
-  --radius:18px;
-  color-scheme: light dark;
+  --bg:#070b1c; --glass:rgba(18,26,56,.62); --line:rgba(120,150,255,.18); --ink:#eaf0ff; --muted:#8b98c0;
+  --a:#35e0ff; --b:#8a5cff; --ok:#3df2a8; --err:#ff7a8a;
+  --grad:linear-gradient(90deg,var(--a),var(--b));
+  --mono:"JetBrains Mono","SF Mono","Cascadia Code",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
 }
-@media (prefers-color-scheme: dark){
-  :root{ --bg:#0f1626; --surface:#17203a; --ink:#e8edf8; --muted:#97a3bd; --line:#2a3656; --accent:#6f89ff; --accent-ink:#0b1226; --ok:#4fd1a1; --err:#ff8d8d; --soft:#1d2845; }
-}
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
 body{
-  background:var(--bg); color:var(--ink);
-  font-family:"Avenir Next","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
-  min-height:100vh; padding:max(20px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));
-  display:flex; justify-content:center; line-height:1.45;
+  background:var(--bg); color:var(--ink); min-height:100vh; overflow-x:hidden;
+  font-family:"Inter","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  padding:max(18px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));
+  display:flex; justify-content:center;
 }
-main{width:100%; max-width:560px}
-h1{font-size:26px; letter-spacing:-.02em; margin:8px 0 4px}
-.sub{color:var(--muted); margin:0 0 22px; max-width:46ch}
+/* fundo animado */
+body::before{
+  content:""; position:fixed; inset:-40%; z-index:-2; pointer-events:none;
+  background:
+    radial-gradient(40% 35% at 25% 30%, rgba(53,224,255,.16), transparent 70%),
+    radial-gradient(40% 40% at 75% 70%, rgba(138,92,255,.20), transparent 70%);
+  animation:drift 18s ease-in-out infinite alternate;
+}
+body::after{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.5;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(70% 60% at 50% 35%,#000,transparent 80%);
+          mask-image:radial-gradient(70% 60% at 50% 35%,#000,transparent 80%);
+  animation:grid 14s linear infinite;
+}
+@keyframes drift{to{transform:translate3d(6%,4%,0) scale(1.1)}}
+@keyframes grid{to{background-position:44px 44px}}
+
+main{width:100%;max-width:520px}
 .hidden{display:none !important}
-
-/* bilhete com o código */
-.ticket{
-  background:var(--surface); border-radius:var(--radius); padding:22px 22px 20px;
-  position:relative; border:1px solid var(--line);
+.glass{
+  background:var(--glass); border:1px solid var(--line); border-radius:22px;
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  box-shadow:0 10px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04);
 }
-.ticket .label{color:var(--muted); font-size:14px; margin:0 0 10px}
-.code{display:flex; gap:8px; align-items:center}
+
+/* topo */
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.02em}
+.logo b{width:28px;height:28px;border-radius:9px;background:var(--grad);display:grid;place-items:center;box-shadow:0 0 18px rgba(53,224,255,.45)}
+.logo b::after{content:"";width:10px;height:10px;border:2.5px solid #07102a;border-radius:50%;border-left-color:transparent;transform:rotate(45deg)}
+.chip{
+  display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;
+  border:1px solid var(--line);background:var(--glass);color:var(--muted);max-width:55%;
+}
+.chip svg{width:16px;height:16px;flex:none;stroke:var(--a)}
+.chip input{
+  all:unset;font-size:14px;font-weight:600;color:var(--ink);min-width:4ch;max-width:22ch;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.chip:focus-within{border-color:var(--a);box-shadow:0 0 0 3px rgba(53,224,255,.15)}
+
+/* palco com radar */
+.stage{position:relative;overflow:hidden;text-align:center;padding:30px 18px 26px}
+.radar{position:absolute;left:50%;top:52%;width:0;height:0;pointer-events:none}
+.radar i{
+  position:absolute;left:-170px;top:-170px;width:340px;height:340px;border-radius:50%;
+  border:1.5px solid var(--a);opacity:0;animation:ping 4.2s cubic-bezier(.2,.6,.3,1) infinite;
+}
+.radar i:nth-child(2){animation-delay:1.4s}.radar i:nth-child(3){animation-delay:2.8s}
+@keyframes ping{0%{transform:scale(.25);opacity:.55}100%{transform:scale(1.5);opacity:0}}
+.cap{margin:0 0 14px;color:var(--muted);font-size:13px;letter-spacing:.02em;position:relative}
+.code{
+  all:unset;cursor:pointer;display:flex;justify-content:center;gap:7px;position:relative;
+}
 .code span{
-  flex:1; max-width:62px; height:72px; display:grid; place-items:center;
-  background:var(--soft); border-radius:12px; font-size:38px; font-weight:700;
-  font-variant-numeric:tabular-nums; letter-spacing:-.02em;
+  width:clamp(40px,12.5vw,56px);height:clamp(54px,16vw,72px);display:grid;place-items:center;
+  font:700 clamp(28px,8.5vw,38px) var(--mono);border-radius:14px;
+  background:rgba(8,14,38,.75);border:1px solid var(--line);
+  box-shadow:0 0 22px rgba(53,224,255,.10), inset 0 0 14px rgba(138,92,255,.10);
+  animation:pop .5s cubic-bezier(.2,1.4,.4,1) both;
 }
-.code.loading span{color:var(--line)}
-.ticket-actions{display:flex; align-items:center; gap:12px; margin-top:14px; flex-wrap:wrap}
-.perf{
-  height:0; border-top:2px dashed var(--line); margin:22px -22px 20px; position:relative;
-}
-.perf::before,.perf::after{
-  content:""; position:absolute; top:-12px; width:22px; height:22px; border-radius:50%;
-  background:var(--bg); border:1px solid var(--line);
-}
-.perf::before{left:-11px; clip-path:inset(0 0 0 50%)}
-.perf::after{right:-11px; clip-path:inset(0 50% 0 0)}
+.code.loading span{color:var(--line);animation:none}
+.code:focus-visible span{border-color:var(--a)}
+@keyframes pop{from{transform:translateY(14px) scale(.7);opacity:0}to{transform:none;opacity:1}}
+.copied{height:18px;margin:12px 0 0;font-size:13px;color:var(--ok);opacity:0;transition:opacity .2s;position:relative}
+.copied.on{opacity:1}
+.renew{all:unset;cursor:pointer;color:var(--muted);font-size:13px;position:relative;padding:4px 8px;border-radius:8px}
+.renew:hover{color:var(--ink)}
 
-input[type=text]{
-  width:100%; font:inherit; font-size:20px; font-weight:600; letter-spacing:.18em; text-align:center;
-  padding:14px; border-radius:12px; border:2px solid var(--line); background:var(--surface); color:var(--ink);
+/* entrar com código */
+.join{margin-top:14px;padding:14px}
+.row{display:flex;gap:10px}
+input.codein{
+  flex:1;min-width:0;font:600 22px var(--mono);letter-spacing:.35em;text-align:center;color:var(--ink);
+  background:rgba(8,14,38,.7);border:1px solid var(--line);border-radius:14px;padding:14px 10px 14px 20px;
 }
-input[type=text]:focus{outline:none; border-color:var(--accent)}
-.row{display:flex; gap:10px}
-.row input{flex:1; min-width:0}
-
-button{
-  font:inherit; font-weight:600; cursor:pointer; border:0; border-radius:12px; padding:14px 20px;
-  background:var(--accent); color:var(--accent-ink);
+input.codein::placeholder{color:#3a4672}
+input.codein:focus{outline:none;border-color:var(--a);box-shadow:0 0 0 3px rgba(53,224,255,.15)}
+button.btn{
+  font:inherit;font-weight:700;border:0;cursor:pointer;color:#06122b;background:var(--grad);
+  padding:0 22px;border-radius:14px;box-shadow:0 0 24px rgba(53,224,255,.28);transition:transform .12s, filter .12s;
 }
-button:hover{filter:brightness(1.07)}
-button:active{transform:translateY(1px)}
-button:disabled{opacity:.5; cursor:default}
-button.ghost{background:transparent; color:var(--ink); border:1.5px solid var(--line); padding:10px 14px; font-size:14px}
-button.link{background:none; color:var(--accent); padding:4px 0; font-size:14px}
-:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
-
-.msg{margin:12px 0 0; font-size:14px; color:var(--muted); min-height:20px}
+button.btn:hover{filter:brightness(1.1)} button.btn:active{transform:scale(.97)}
+button.btn:disabled{opacity:.4;box-shadow:none;cursor:default}
+button.btn.busy{animation:glow 1s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 34px rgba(138,92,255,.7)}}
+.msg{min-height:20px;margin:10px 2px 0;font-size:14px;color:var(--muted)}
 .msg.err{color:var(--err)} .msg.ok{color:var(--ok)}
-.net{display:flex; align-items:center; gap:8px; color:var(--muted); font-size:13px; margin-top:18px}
-.dot{width:9px; height:9px; border-radius:50%; background:var(--line); flex:none}
-.dot.on{background:var(--ok)} .dot.bad{background:var(--err)}
+.net{display:flex;align-items:center;gap:8px;margin:16px 4px 0;font-size:13px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:#34406b;flex:none}
+.dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)} .dot.bad{background:var(--err);box-shadow:0 0 10px var(--err)}
 
 /* conectado */
-.bar{
-  display:flex; align-items:center; justify-content:space-between; gap:12px;
-  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px;
+.link{display:flex;align-items:center;gap:6px;padding:18px 14px}
+.node{width:92px;text-align:center;flex:none}
+.node .ico{
+  width:56px;height:56px;margin:0 auto 8px;border-radius:18px;display:grid;place-items:center;
+  background:rgba(8,14,38,.8);border:1px solid var(--line);box-shadow:0 0 22px rgba(53,224,255,.18);
 }
-.bar strong{display:block; font-size:16px}
-.bar small{color:var(--muted)}
+.node .ico svg{width:26px;height:26px;stroke:var(--a)}
+.node:last-child .ico{box-shadow:0 0 22px rgba(138,92,255,.28)} .node:last-child .ico svg{stroke:var(--b)}
+.node b{display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.beam{flex:1;height:2px;position:relative;margin-bottom:22px;background:var(--grad);border-radius:2px;opacity:.55;animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:1;box-shadow:0 0 14px rgba(53,224,255,.6)}}
+.beam i{position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 12px var(--a),0 0 4px #fff;opacity:0;left:0}
+.beam.tx i,.beam.rx i{animation:run 1.1s linear infinite}
+.beam.rx i{animation-direction:reverse}
+.beam i:nth-child(2){animation-delay:.22s}.beam i:nth-child(3){animation-delay:.44s}.beam i:nth-child(4){animation-delay:.66s}.beam i:nth-child(5){animation-delay:.88s}
+@keyframes run{0%{left:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:calc(100% - 8px);opacity:0}}
+.beam.tx,.beam.rx{opacity:1}
+
 .drop{
-  margin-top:14px; border:2px dashed var(--line); border-radius:var(--radius); background:var(--surface);
-  padding:34px 18px; text-align:center; transition:border-color .15s, background .15s;
+  margin-top:14px;text-align:center;padding:34px 18px;border-radius:22px;cursor:pointer;
+  border:1.5px dashed rgba(120,150,255,.38);background:var(--glass);transition:all .18s;
 }
-.drop.over{border-color:var(--accent); background:var(--soft)}
-.drop p{margin:0 0 14px; color:var(--muted)}
-h2{font-size:15px; margin:26px 0 10px}
-.list{display:flex; flex-direction:column; gap:10px}
-.empty{color:var(--muted); font-size:14px; margin:0}
-.item{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px}
-.item .top{display:flex; justify-content:space-between; gap:10px; align-items:baseline}
-.item .name{font-weight:600; word-break:break-all}
-.item .meta{color:var(--muted); font-size:13px; white-space:nowrap}
-.prog{height:6px; border-radius:6px; background:var(--soft); margin-top:10px; overflow:hidden}
-.prog i{display:block; height:100%; width:0; background:var(--accent); transition:width .1s}
-.item.done .prog i{background:var(--ok)}
-.item .actions{margin-top:10px; display:flex; gap:10px; align-items:center}
-.item img,.item video{display:block; max-width:100%; max-height:260px; border-radius:10px; margin-top:10px}
-.item audio{width:100%; margin-top:10px}
+.drop:hover,.drop.over{border-color:var(--a);background:rgba(53,224,255,.07);box-shadow:0 0 34px rgba(53,224,255,.15)}
+.drop.over{transform:scale(1.015)}
+.drop svg{width:38px;height:38px;stroke:var(--a);margin-bottom:8px;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.drop p{margin:0;font-weight:600}
+.drop small{color:var(--muted)}
+
+h2{font-size:13px;font-weight:600;color:var(--muted);margin:24px 4px 10px}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{padding:12px 14px;border-radius:16px;animation:slide .3s ease both}
+@keyframes slide{from{opacity:0;transform:translateY(10px)}}
+.item .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.item .name{font-weight:600;word-break:break-all;font-size:15px}
+.item .meta{color:var(--muted);font:12px var(--mono);white-space:nowrap}
+.prog{height:5px;border-radius:5px;background:rgba(120,150,255,.14);margin-top:10px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--grad);border-radius:5px;box-shadow:0 0 12px rgba(53,224,255,.7);transition:width .12s linear}
+.item.done .prog i{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.item .meta.fin{color:var(--ok)}
+.item img,.item video{display:block;max-width:100%;max-height:260px;border-radius:12px;margin-top:12px}
+.item audio{width:100%;margin-top:12px}
 a.dl{
-  display:inline-block; text-decoration:none; background:var(--accent); color:var(--accent-ink);
-  font-weight:600; font-size:14px; padding:9px 14px; border-radius:10px;
+  display:inline-block;margin-top:12px;text-decoration:none;font-weight:700;font-size:14px;color:#06122b;
+  background:var(--grad);padding:9px 16px;border-radius:11px;box-shadow:0 0 18px rgba(53,224,255,.25);
 }
+.leave{all:unset;cursor:pointer;display:block;margin:26px auto 0;color:var(--muted);font-size:14px;padding:8px 14px;border-radius:10px}
+.leave:hover{color:var(--err)}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
 
 /* aprovação */
-.modal{position:fixed; inset:0; background:rgba(8,12,24,.55); display:grid; place-items:center; padding:20px; z-index:10}
-.modal .box{background:var(--surface); border-radius:var(--radius); padding:24px; max-width:380px; width:100%}
-.modal h3{margin:0 0 6px; font-size:20px}
-.modal p{margin:0 0 18px; color:var(--muted)}
-.modal .row button{flex:1}
-.foot{color:var(--muted); font-size:12.5px; margin-top:30px; max-width:52ch}
-@media (max-width:420px){ .code span{height:62px; font-size:32px} }
-@media (prefers-reduced-motion:reduce){ *{transition:none !important} }
+.modal{position:fixed;inset:0;background:rgba(3,6,18,.72);display:grid;place-items:center;padding:20px;z-index:10;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.modal .box{max-width:360px;width:100%;padding:26px;text-align:center;animation:pop .35s cubic-bezier(.2,1.3,.4,1)}
+.modal h3{margin:0 0 4px;font-size:20px}
+.modal p{margin:0 0 20px;color:var(--a);font:600 16px var(--mono)}
+.modal button{flex:1;font:inherit;font-weight:700;padding:13px;border-radius:13px;cursor:pointer}
+.modal .no{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.modal .yes{border:0;color:#06122b;background:var(--grad);box-shadow:0 0 22px rgba(53,224,255,.3)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
 </style>
 </head>
 <body>
 <main>
-  <h1>Passa</h1>
-  <p class="sub">Envie fotos, vídeos, músicas e qualquer arquivo entre dois aparelhos conectados ao mesmo wifi. Nada passa por servidor: o arquivo vai direto de um aparelho para o outro.</p>
+  <header>
+    <div class="logo"><b></b>Passa</div>
+    <label class="chip" title="Nome deste aparelho">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/></svg>
+      <input id="name" maxlength="24" spellcheck="false" autocomplete="off" aria-label="Nome deste aparelho">
+    </label>
+  </header>
 
-  <!-- tela de pareamento -->
   <section id="pair">
-    <div class="ticket">
-      <p class="label">Seu código neste aparelho</p>
-      <div class="code loading" id="code" aria-live="polite">
-        <span>·</span><span>·</span><span>·</span><span>·</span><span>·</span><span>·</span>
-      </div>
-      <div class="ticket-actions">
-        <button class="ghost" id="copy" disabled>Copiar código</button>
-        <button class="link" id="renew" disabled>Gerar outro</button>
-      </div>
+    <div class="stage glass">
+      <div class="radar"><i></i><i></i><i></i></div>
+      <p class="cap">Seu código</p>
+      <button class="code loading" id="code" aria-label="Copiar código"></button>
+      <p class="copied" id="copied">Copiado</p>
+      <button class="renew" id="renew" disabled>Gerar outro</button>
+    </div>
 
-      <div class="perf" aria-hidden="true"></div>
-
-      <p class="label">Ou digite o código do outro aparelho</p>
+    <div class="join glass">
       <div class="row">
-        <input type="text" id="remote" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="000000" autocomplete="off" aria-label="Código do outro aparelho">
-        <button id="connect" disabled>Parear</button>
+        <input class="codein" id="remote" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="000000" autocomplete="off" aria-label="Código do outro aparelho">
+        <button class="btn" id="connect" disabled>Parear</button>
       </div>
       <p class="msg" id="msg" role="status"></p>
     </div>
     <div class="net"><span class="dot" id="dot"></span><span id="netTxt">Iniciando…</span></div>
   </section>
 
-  <!-- tela conectada -->
   <section id="live" class="hidden">
-    <div class="bar">
-      <div>
-        <strong id="peerName">Aparelho</strong>
-        <small>Pareado e pronto para enviar</small>
-      </div>
-      <button class="ghost" id="leave">Desconectar</button>
+    <div class="link glass">
+      <div class="node"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/></svg></div><b id="meName">Você</b></div>
+      <div class="beam" id="beam"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="node"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/></svg></div><b id="peerName">Aparelho</b></div>
     </div>
 
-    <div class="drop" id="drop">
-      <p>Arraste arquivos até aqui ou escolha no aparelho</p>
-      <button id="pick">Escolher arquivos</button>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Escolher arquivos">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
+      <p>Enviar arquivos</p>
+      <small>Toque ou arraste aqui</small>
       <input type="file" id="file" multiple class="hidden">
     </div>
 
-    <h2>Enviados</h2>
-    <div class="list" id="sent"><p class="empty">Nenhum arquivo enviado ainda.</p></div>
+    <div id="sentWrap" class="hidden"><h2>Enviados</h2><div class="list" id="sent"></div></div>
+    <div id="recvWrap" class="hidden"><h2>Recebidos</h2><div class="list" id="recv"></div></div>
 
-    <h2>Recebidos</h2>
-    <div class="list" id="recv"><p class="empty">Nenhum arquivo recebido ainda.</p></div>
+    <button class="leave" id="leave">Desconectar</button>
   </section>
-
-  <p class="foot">Os dois aparelhos precisam estar abertos nesta mesma página e na mesma rede wifi. Mantenha a tela ligada durante envios grandes. Se o pareamento não funcionar, a rede pode bloquear a comunicação entre aparelhos (comum em wifi de visitantes ou públicos).</p>
 </main>
 
 <div class="modal hidden" id="ask" role="dialog" aria-modal="true" aria-labelledby="askTitle">
-  <div class="box">
-    <h3 id="askTitle">Parear com este aparelho?</h3>
-    <p id="askTxt">Um aparelho quer se conectar.</p>
+  <div class="box glass">
+    <h3 id="askTitle">Parear com</h3>
+    <p id="askName">Aparelho</p>
     <div class="row">
-      <button class="ghost" id="no">Recusar</button>
-      <button id="yes">Aceitar</button>
+      <button class="no" id="no">Recusar</button>
+      <button class="yes" id="yes">Aceitar</button>
     </div>
   </div>
 </div>
@@ -189,19 +244,40 @@ a.dl{
 (() => {
   const $ = id => document.getElementById(id);
   const PREFIX = 'passa-';
-  const CHUNK = 16 * 1024;          // tamanho de cada pedaço enviado
-  const BLOCK = 1024 * 1024;        // leitura do arquivo em blocos
-  const BUF_MAX = 1024 * 1024;      // limite do buffer do canal antes de esperar
+  const BLOCK = 4 * 1024 * 1024;     // leitura do arquivo em blocos de 4 MB
+  const BUF_HIGH = 8 * 1024 * 1024;  // pausa o envio acima disso
+  const BUF_LOW = 2 * 1024 * 1024;   // retoma abaixo disso
 
-  let peer = null, conn = null, pending = null, connecting = null, myCode = '', connTimer = null;
-  let wakeLock = null;
+  let peer = null, conn = null, pending = null, connecting = null, myCode = '', connTimer = null, wakeLock = null;
+  let inbound = null, sending = false; const queue = [];
 
-  const deviceName = (() => {
-    const ua = navigator.userAgent;
-    let n = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android'
-          : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'Aparelho';
-    return n + ' ' + Math.floor(Math.random() * 90 + 10);
-  })();
+  /* ---------- nome do aparelho ---------- */
+  const nameEl = $('name');
+  const fit = () => { nameEl.style.width = Math.max(4, nameEl.value.length + 1) + 'ch'; };
+  async function detectName() {
+    try { const s = localStorage.getItem('passa-name'); if (s) return s; } catch (e) {}
+    let n = '';
+    try {
+      const u = navigator.userAgentData;
+      if (u && u.getHighEntropyValues) {
+        const h = await u.getHighEntropyValues(['model', 'platform']);
+        if (h.model && h.model.length > 1) n = h.model;
+        else if (h.platform) n = h.platform === 'macOS' ? 'Mac' : h.platform === 'Windows' ? 'PC Windows' : h.platform;
+      }
+    } catch (e) {}
+    if (!n) {
+      const ua = navigator.userAgent;
+      const m = ua.match(/Android[^;)]*;\s*([^;)]+?)\s*(?:Build|\))/);
+      n = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad'
+        : (m && m[1] && m[1] !== 'K') ? m[1] : /Android/.test(ua) ? 'Android'
+        : /Windows/.test(ua) ? 'PC Windows' : /Mac/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'Meu aparelho';
+    }
+    return n;
+  }
+  detectName().then(n => { nameEl.value = n; fit(); });
+  nameEl.addEventListener('input', fit);
+  nameEl.addEventListener('change', () => { try { localStorage.setItem('passa-name', nameEl.value.trim()); } catch (e) {} });
+  const myName = () => nameEl.value.trim() || 'Meu aparelho';
 
   /* ---------- utilidades ---------- */
   const fmt = b => {
@@ -212,64 +288,63 @@ a.dl{
   };
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const genCode = () => String(Math.floor(Math.random() * 1e6)).padStart(6, '0');
-  function say(text, kind) { const m = $('msg'); m.textContent = text || ''; m.className = 'msg' + (kind ? ' ' + kind : ''); }
-  function setNet(text, state) { $('netTxt').textContent = text; $('dot').className = 'dot' + (state ? ' ' + state : ''); }
+  function say(t, k) { const m = $('msg'); m.textContent = t || ''; m.className = 'msg' + (k ? ' ' + k : ''); }
+  function setNet(t, s) { $('netTxt').textContent = t; $('dot').className = 'dot' + (s ? ' ' + s : ''); }
   function showCode(code) {
-    const box = $('code'); box.classList.toggle('loading', !code);
-    box.innerHTML = '';
-    (code || '······').split('').forEach(c => { const s = document.createElement('span'); s.textContent = c; box.appendChild(s); });
+    const box = $('code'); box.classList.toggle('loading', !code); box.innerHTML = '';
+    (code || '······').split('').forEach((c, i) => {
+      const s = document.createElement('span'); s.textContent = c; s.style.animationDelay = (i * 55) + 'ms'; box.appendChild(s);
+    });
   }
-  function show(which) { $('pair').classList.toggle('hidden', which !== 'pair'); $('live').classList.toggle('hidden', which !== 'live'); }
+  function show(w) { $('pair').classList.toggle('hidden', w !== 'pair'); $('live').classList.toggle('hidden', w !== 'live'); }
+  function beam() { const b = $('beam'); b.classList.toggle('tx', sending); b.classList.toggle('rx', !!inbound && !sending); }
 
   /* ---------- inicia o aparelho com um código ---------- */
   function start() {
     if (peer) { try { peer.destroy(); } catch (e) {} }
     myCode = genCode(); showCode(null); setNet('Gerando código…');
-    $('copy').disabled = $('renew').disabled = $('connect').disabled = true;
-    // iceServers vazio: só conecta por endereços da rede local (mesmo wifi)
+    $('renew').disabled = $('connect').disabled = true;
+    // sem servidores de relé: só conecta pela rede local (mesmo wifi)
     peer = new Peer(PREFIX + myCode, { debug: 0, config: { iceServers: [] } });
     const me = peer;
-
     peer.on('open', () => {
       if (me !== peer) return;
-      showCode(myCode); setNet('Pronto. Aguardando pareamento na rede local.', 'on');
-      $('copy').disabled = $('renew').disabled = $('connect').disabled = false;
+      showCode(myCode); setNet('Pronto na rede local', 'on');
+      $('renew').disabled = $('connect').disabled = false;
     });
     peer.on('connection', onIncoming);
     peer.on('disconnected', () => { if (me === peer && !me.destroyed) { setNet('Reconectando…', 'bad'); try { me.reconnect(); } catch (e) {} } });
     peer.on('error', e => {
       if (me !== peer) return;
       if (e.type === 'unavailable-id') { start(); return; }
-      if (e.type === 'peer-unavailable') { say('Código não encontrado. Confira os números e se o outro aparelho está com a página aberta.', 'err'); endConnecting(); return; }
-      if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error' || e.type === 'socket-closed') {
-        setNet('Sem internet para iniciar o pareamento. Verifique o wifi.', 'bad'); return;
-      }
+      if (e.type === 'peer-unavailable') { say('Código não encontrado', 'err'); endConnecting(); return; }
+      if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { setNet('Sem internet', 'bad'); return; }
       say('Erro: ' + e.type, 'err'); endConnecting();
     });
   }
 
-  /* ---------- conexão de saída (eu digitei o código do outro) ---------- */
+  /* ---------- eu digitei o código do outro ---------- */
   function connectTo(code) {
-    if (!/^\d{6}$/.test(code)) { say('Digite os 6 números do código.', 'err'); return; }
-    if (code === myCode) { say('Esse é o código deste aparelho. Digite o do outro.', 'err'); return; }
-    if (connecting) return;
-    say('Conectando…'); $('connect').disabled = true;
+    if (!/^\d{6}$/.test(code)) { say('Digite os 6 números', 'err'); return; }
+    if (code === myCode) { say('Esse é o código deste aparelho', 'err'); return; }
+    if (connecting || !peer) return;
+    say(''); $('connect').disabled = true; $('connect').classList.add('busy');
     const c = peer.connect(PREFIX + code, { reliable: true, serialization: 'raw' });
     connecting = c;
     connTimer = setTimeout(() => {
-      if (connecting === c && !conn) {
-        say('Não foi possível conectar. Confirme que os dois estão no mesmo wifi e que a rede permite comunicação entre aparelhos.', 'err');
-        try { c.close(); } catch (e) {} endConnecting();
-      }
-    }, 15000);
-    c.on('open', () => { c.send(JSON.stringify({ t: 'hello', name: deviceName })); say('Aguardando o outro aparelho aceitar…'); });
+      if (connecting === c && !conn) { say('Não conectou. Mesmo wifi?', 'err'); try { c.close(); } catch (e) {} endConnecting(); }
+    }, 12000);
+    c.on('open', () => { c.send(JSON.stringify({ t: 'hello', name: myName() })); say('Aguardando aceite…'); });
     c.on('data', d => handle(c, d));
-    c.on('close', () => { if (c === conn) disconnected(); else if (connecting === c) { endConnecting(); } });
-    c.on('error', () => { say('Falha ao conectar. Tente de novo.', 'err'); endConnecting(); });
+    c.on('close', () => { if (c === conn) disconnected(); else if (connecting === c) endConnecting(); });
+    c.on('error', () => { say('Falha ao conectar', 'err'); endConnecting(); });
   }
-  function endConnecting() { clearTimeout(connTimer); connecting = null; $('connect').disabled = !peer || peer.disconnected; }
+  function endConnecting() {
+    clearTimeout(connTimer); connecting = null;
+    $('connect').classList.remove('busy'); $('connect').disabled = !peer || peer.disconnected;
+  }
 
-  /* ---------- conexão de entrada (alguém digitou o meu código) ---------- */
+  /* ---------- alguém digitou o meu código ---------- */
   function onIncoming(c) {
     if (conn || pending) { c.on('open', () => { try { c.send(JSON.stringify({ t: 'busy' })); } catch (e) {} setTimeout(() => c.close(), 300); }); return; }
     c.on('data', d => handle(c, d));
@@ -280,37 +355,36 @@ a.dl{
   }
 
   /* ---------- mensagens ---------- */
-  let inbound = null; // arquivo sendo recebido
-  async function handle(c, d) {
+  function handle(c, d) {
     if (typeof d === 'string') {
       let m; try { m = JSON.parse(d); } catch (e) { return; }
       if (m.t === 'hello' && !conn && !pending) {
-        pending = c; $('askTxt').textContent = m.name + ' quer enviar e receber arquivos com este aparelho.';
-        $('ask').classList.remove('hidden'); $('yes').focus();
-        pending._peerName = m.name;
+        pending = c; c._peerName = String(m.name || 'Aparelho').slice(0, 30);
+        $('askName').textContent = c._peerName; $('ask').classList.remove('hidden'); $('yes').focus();
       } else if (m.t === 'accept' && c === connecting) {
-        clearTimeout(connTimer); connecting = null; conn = c; goLive(m.name);
+        clearTimeout(connTimer); connecting = null; conn = c; goLive(String(m.name || 'Aparelho').slice(0, 30));
       } else if (m.t === 'reject' && c === connecting) {
-        say('O outro aparelho recusou o pareamento.', 'err'); endConnecting(); try { c.close(); } catch (e) {}
+        say('Recusado', 'err'); endConnecting(); try { c.close(); } catch (e) {}
       } else if (m.t === 'busy' && c === connecting) {
-        say('Esse aparelho já está pareado com outro.', 'err'); endConnecting();
-      } else if (m.t === 'meta' && c === conn) {
-        startReceive(m);
-      } else if (m.t === 'end' && c === conn) {
-        finishReceive(m.id);
-      }
+        say('Aparelho ocupado', 'err'); endConnecting();
+      } else if (m.t === 'meta' && c === conn) startReceive(m);
+      else if (m.t === 'end' && c === conn) finishReceive(m.id);
       return;
     }
     if (c !== conn || !inbound) return;
-    const buf = d instanceof Blob ? await d.arrayBuffer() : (d.buffer && !(d instanceof ArrayBuffer) ? d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) : d);
+    if (d instanceof Blob) { d.arrayBuffer().then(b => addChunk(b)); return; }
+    addChunk(d instanceof ArrayBuffer ? d : d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength));
+  }
+  function addChunk(buf) {
+    if (!inbound) return;
     inbound.chunks.push(buf); inbound.got += buf.byteLength;
-    inbound.row.set(inbound.got / inbound.size, fmt(inbound.got) + ' de ' + fmt(inbound.size));
+    inbound.row.set(inbound.got, inbound.size);
   }
 
   $('yes').onclick = () => {
     if (!pending) return;
     conn = pending; pending = null; $('ask').classList.add('hidden');
-    conn.send(JSON.stringify({ t: 'accept', name: deviceName }));
+    conn.send(JSON.stringify({ t: 'accept', name: myName() }));
     goLive(conn._peerName || 'Aparelho');
   };
   $('no').onclick = () => {
@@ -322,110 +396,125 @@ a.dl{
 
   /* ---------- tela conectada ---------- */
   async function goLive(name) {
-    $('peerName').textContent = name; show('live');
-    $('sent').innerHTML = '<p class="empty">Nenhum arquivo enviado ainda.</p>';
-    $('recv').innerHTML = '<p class="empty">Nenhum arquivo recebido ainda.</p>';
+    $('peerName').textContent = name; $('meName').textContent = myName(); show('live');
+    $('sent').innerHTML = $('recv').innerHTML = ''; $('sentWrap').classList.add('hidden'); $('recvWrap').classList.add('hidden');
     try { if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
   }
   function disconnected() {
-    conn = null; inbound = null; queue.length = 0; sending = false;
+    conn = null; inbound = null; queue.length = 0; sending = false; beam();
     try { wakeLock && wakeLock.release(); } catch (e) {} wakeLock = null;
-    endConnecting(); show('pair'); say('A conexão com o outro aparelho foi encerrada.');
+    endConnecting(); show('pair'); say('Conexão encerrada');
   }
   $('leave').onclick = () => { if (conn) { const c = conn; disconnected(); c.close(); } };
 
   /* ---------- linhas de transferência ---------- */
-  function makeRow(listEl, name, size) {
-    const empty = listEl.querySelector('.empty'); if (empty) empty.remove();
-    const el = document.createElement('div'); el.className = 'item';
+  function makeRow(listEl, wrapEl, name, size) {
+    wrapEl.classList.remove('hidden');
+    const el = document.createElement('div'); el.className = 'item glass';
     el.innerHTML = '<div class="top"><span class="name"></span><span class="meta"></span></div><div class="prog"><i></i></div>';
     el.querySelector('.name').textContent = name;
-    el.querySelector('.meta').textContent = '0 de ' + fmt(size);
+    const meta = el.querySelector('.meta'), bar = el.querySelector('.prog i');
+    meta.textContent = '0% · ' + fmt(size);
     listEl.prepend(el);
+    const t0 = performance.now(); let last = 0;
     return {
       el,
-      set(p, text) { el.querySelector('.prog i').style.width = Math.min(100, p * 100) + '%'; el.querySelector('.meta').textContent = text; },
-      done(text) { el.classList.add('done'); el.querySelector('.prog i').style.width = '100%'; el.querySelector('.meta').textContent = text; }
+      set(got, total, force) {
+        const now = performance.now(); if (!force && now - last < 100) return; last = now;
+        const sp = got / Math.max(0.001, (now - t0) / 1000);
+        bar.style.width = (got / total * 100) + '%';
+        meta.textContent = Math.floor(got / total * 100) + '% · ' + fmt(sp) + '/s';
+      },
+      done(txt) { el.classList.add('done'); bar.style.width = '100%'; meta.textContent = txt; meta.classList.add('fin'); }
     };
   }
 
   /* ---------- envio ---------- */
-  const queue = []; let sending = false;
   function enqueue(files) { for (const f of files) queue.push(f); if (!sending) runQueue(); }
   async function runQueue() {
-    sending = true;
-    while (queue.length && conn && conn.open) {
-      try { await sendFile(queue.shift()); } catch (e) { break; }
-    }
-    sending = false;
+    sending = true; beam();
+    while (queue.length && conn && conn.open) { try { await sendFile(queue.shift()); } catch (e) { break; } }
+    sending = false; beam();
+  }
+  function drain(dc) {
+    if (!dc || dc.bufferedAmount <= BUF_HIGH) return null;
+    dc.bufferedAmountLowThreshold = BUF_LOW;
+    return new Promise(r => {
+      const h = () => { dc.removeEventListener('bufferedamountlow', h); r(); };
+      dc.addEventListener('bufferedamountlow', h); setTimeout(h, 300);
+    });
   }
   async function sendFile(file) {
     const id = Math.random().toString(36).slice(2);
-    const row = makeRow($('sent'), file.name, file.size);
+    const row = makeRow($('sent'), $('sentWrap'), file.name, file.size);
     const dc = conn.dataChannel || conn._dc;
+    let max = 16384;
+    try { const s = conn.peerConnection.sctp; if (s && s.maxMessageSize) max = Math.max(16384, Math.min(65536, s.maxMessageSize)); } catch (e) {}
     conn.send(JSON.stringify({ t: 'meta', id, name: file.name, size: file.size, type: file.type || 'application/octet-stream' }));
     let sent = 0;
+    let next = file.size ? file.slice(0, BLOCK).arrayBuffer() : null;
     for (let off = 0; off < file.size; off += BLOCK) {
-      const block = await file.slice(off, off + BLOCK).arrayBuffer();
-      for (let o = 0; o < block.byteLength; o += CHUNK) {
+      const block = await next;
+      next = off + BLOCK < file.size ? file.slice(off + BLOCK, off + 2 * BLOCK).arrayBuffer() : null; // lê o próximo enquanto envia
+      for (let o = 0; o < block.byteLength; o += max) {
         if (!conn || !conn.open) throw new Error('closed');
-        while (dc && dc.bufferedAmount > BUF_MAX) await sleep(15);
-        const piece = block.slice(o, o + CHUNK);
+        const w = drain(dc); if (w) await w;
+        const piece = block.slice(o, o + max);
         conn.send(piece); sent += piece.byteLength;
+        row.set(sent, file.size);
       }
-      row.set(sent / file.size, fmt(sent) + ' de ' + fmt(file.size));
     }
     conn.send(JSON.stringify({ t: 'end', id }));
-    row.done(fmt(file.size) + ' · enviado');
+    row.done(fmt(file.size) + ' enviado');
   }
 
   /* ---------- recebimento ---------- */
   function startReceive(m) {
-    inbound = { id: m.id, name: m.name, size: m.size, type: m.type, chunks: [], got: 0, row: makeRow($('recv'), m.name, m.size) };
+    inbound = { id: m.id, name: m.name, size: m.size, type: m.type || '', chunks: [], got: 0, row: makeRow($('recv'), $('recvWrap'), m.name, m.size) };
+    beam();
   }
   function finishReceive(id) {
     if (!inbound || inbound.id !== id) return;
-    const r = inbound; inbound = null;
+    const r = inbound; inbound = null; beam();
     const blob = new Blob(r.chunks, { type: r.type }); r.chunks = [];
     const url = URL.createObjectURL(blob);
-    r.row.done(fmt(r.size) + ' · recebido');
+    r.row.done(fmt(r.size) + ' recebido');
     const box = document.createElement('div');
     if (r.type.startsWith('image/')) { const i = document.createElement('img'); i.src = url; i.alt = r.name; box.appendChild(i); }
     else if (r.type.startsWith('video/')) { const v = document.createElement('video'); v.src = url; v.controls = true; v.playsInline = true; box.appendChild(v); }
     else if (r.type.startsWith('audio/')) { const a = document.createElement('audio'); a.src = url; a.controls = true; box.appendChild(a); }
-    const act = document.createElement('div'); act.className = 'actions';
-    const dl = document.createElement('a'); dl.className = 'dl'; dl.href = url; dl.download = r.name; dl.textContent = 'Salvar arquivo';
-    act.appendChild(dl); box.appendChild(act);
-    r.row.el.appendChild(box);
+    const dl = document.createElement('a'); dl.className = 'dl'; dl.href = url; dl.download = r.name; dl.textContent = 'Salvar';
+    box.appendChild(dl); r.row.el.appendChild(box);
   }
 
-  /* ---------- eventos da interface ---------- */
-  $('pick').onclick = () => $('file').click();
-  $('file').onchange = e => { enqueue([...e.target.files]); e.target.value = ''; };
+  /* ---------- eventos ---------- */
   const drop = $('drop');
+  drop.addEventListener('click', () => $('file').click());
+  drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
+  $('file').onchange = e => { enqueue([...e.target.files]); e.target.value = ''; };
   ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
   drop.addEventListener('drop', e => { if (e.dataTransfer.files.length) enqueue([...e.dataTransfer.files]); });
 
   $('connect').onclick = () => connectTo($('remote').value.trim());
   $('remote').addEventListener('input', e => {
-    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
-    say('');
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); say('');
     if (e.target.value.length === 6 && !$('connect').disabled) connectTo(e.target.value);
   });
   $('remote').addEventListener('keydown', e => { if (e.key === 'Enter') connectTo($('remote').value.trim()); });
   $('renew').onclick = () => { say(''); start(); };
-  $('copy').onclick = async () => {
+  $('code').onclick = async () => {
+    if (!myCode) return;
     try { await navigator.clipboard.writeText(myCode); } catch (e) {
       const t = document.createElement('textarea'); t.value = myCode; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove();
     }
-    $('copy').textContent = 'Copiado'; setTimeout(() => $('copy').textContent = 'Copiar código', 1500);
+    const c = $('copied'); c.classList.add('on'); setTimeout(() => c.classList.remove('on'), 1400);
   };
   window.addEventListener('beforeunload', e => { if (conn && (sending || inbound)) { e.preventDefault(); e.returnValue = ''; } });
 
-  if (typeof Peer === 'undefined') { setNet('Não foi possível carregar a biblioteca de conexão. Verifique a internet.', 'bad'); }
-  else start();
+  showCode(null);
+  if (typeof Peer === 'undefined') setNet('Sem internet', 'bad'); else start();
 })();
 </script>
 </body>
-</html>
+</html>q        
