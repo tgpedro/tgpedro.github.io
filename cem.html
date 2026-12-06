@@ -2,7 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e6db4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lojas Cem">
 <title>Lojas Cem</title>
 <style>
 :root{
@@ -104,6 +108,23 @@ button{font:inherit;cursor:pointer}
   #imp .a4{order:1;position:sticky;top:84px;width:600px;margin:20px 0 56px}
 }
 
+
+.ed .chips2{display:flex;flex-wrap:wrap;gap:8px}
+.ed .cw{display:inline-flex;align-items:center}
+.ed .cw .chip{border-top-right-radius:0;border-bottom-right-radius:0;border-right:0}
+.ed .cw .x{height:36px;width:30px;border:1px solid var(--line);border-left:0;border-radius:0 999px 999px 0;background:#fff;color:#6b7280;font-size:13px}
+.ed .cw .x:hover{color:#000;border-color:#000}
+.ed .fmts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ed .fmt{display:grid;gap:3px;justify-items:center;padding:10px 6px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#000;text-align:center}
+.ed .fmt:hover{border-color:#000}
+.ed .fmt .mv{display:block;width:100%;height:108px}
+.ed .fmt .mv svg{display:block;width:100%;height:100%}
+.ed .fmt b{font:700 14px var(--brand)}
+.ed .fmt small{font-size:12px;color:#6b7280;font-weight:600}
+.ed .fmt[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.ed .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ed details summary{cursor:pointer;font:700 14px var(--brand);color:#374151}
+
 /* folha de crachás */
 .sheet{--u:1cqw;position:relative;width:100%;aspect-ratio:2480/3508;background:#fff;container-type:inline-size;box-shadow:0 1px 2px rgba(0,0,0,.14),0 10px 28px rgba(0,0,0,.10)}
 .tag{position:absolute;width:41.332%;height:9.008%;background:#000}
@@ -129,6 +150,79 @@ input.nm::placeholder{color:#4d4d4d;opacity:1}
 @media (prefers-reduced-motion:no-preference){
   .card,.btn,.ib,.add,.seg button{transition:background-color .15s,border-color .15s,box-shadow .15s,color .15s}
 }
+
+/* ===== passos, botões grandes e celular ===== */
+button,input,textarea,select,summary{touch-action:manipulation}
+body{-webkit-tap-highlight-color:transparent}
+.card .cap{display:grid;gap:2px}
+.card .cap small{font:600 12.5px/1.3 var(--sans);color:#6b7280}
+.stack{display:grid;gap:12px}
+.passo{display:grid;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.passo h3,.pv-t{display:flex;align-items:center;gap:10px;font:700 17px/1.25 var(--brand)}
+.num{display:inline-grid;flex:none;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font:700 14px var(--sans)}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.opt{min-height:50px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#000;font:700 16px var(--brand)}
+.opt:hover{border-color:#000}
+.opt[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.step{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.step .pm{width:50px;height:50px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#000;font:700 26px/1 var(--brand)}
+.step .pm:active{background:#e8eef5}
+.step input{width:76px;height:50px;border:1px solid var(--line);border-radius:10px;background:#fff;text-align:center;font:700 22px var(--brand);color:#000}
+.step input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.seg2{display:flex;flex:1 1 220px;gap:6px}
+.seg2 .opt{flex:1;min-height:50px}
+.pz{border:1px solid var(--line);border-radius:10px;background:#fff}
+.pz>summary{display:flex;align-items:center;min-height:54px;padding:0 14px;font:700 16px var(--brand);cursor:pointer}
+.pz>summary small{margin-left:8px;font:600 12.5px var(--sans);color:#6b7280}
+.pz .in{padding:0 14px 14px}
+.ed.flat{width:auto;margin:0;padding:0;border:0;border-radius:0;background:none}
+.ed details>summary{min-height:44px;display:flex;align-items:center}
+.ed .mais{border-top:1px solid var(--line);padding-top:6px}
+.meu{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px 0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:600}
+.meu span{flex:1}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:60;padding:11px 18px;border-radius:999px;background:#111;color:#fff;font:600 14px var(--sans);white-space:nowrap}
+.pv-t{margin:4px 2px 0}
+.cap2{display:none}
+#lista{display:none}
+#talao:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"e1" "pt" "pv" "e2";gap:12px;width:min(100% - 24px,600px);margin:16px auto 0;padding-bottom:112px}
+#talEd{grid-area:e1}
+#talao .pv-t{grid-area:pt}
+#talao .a4{grid-area:pv;width:100%;margin:0}
+#talEd2{grid-area:e2}
+@media (min-width:1040px){
+  #talao:not([hidden]){grid-template-columns:minmax(340px,440px) 600px;grid-template-areas:"e1 pv" "e2 pv";width:auto;justify-content:center;align-items:start;gap:14px 24px;margin:20px auto 0;padding:0 12px 56px}
+  #talao .pv-t{display:none}
+  #talao .a4{position:sticky;top:84px}
+}
+@media (max-width:700px){
+  .bar{height:56px;padding:0 12px}
+  .ib{width:44px;height:44px;border-radius:8px}
+  [data-tela]:not([data-tela=home]) #marca{display:none}
+  .bar .titulo{margin:0;padding:0;border:0;font-size:19px}
+  #pdf{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;justify-content:center;height:56px;border-radius:12px;font-size:17px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+  #pdf:disabled{box-shadow:none}
+  main:not(#inicio){padding-bottom:104px}
+  .digitando #pdf{display:none}
+  .ed .g2{grid-template-columns:1fr}
+  .ed .ib2{width:44px;height:44px}
+  .ed .bt{height:50px}
+  .ed .fmt .mv{height:92px}
+  .grupo h2{font-size:18px}
+  .thumb{height:168px}
+}
+@media (max-width:820px),(pointer:coarse){
+  #cracha:not([hidden]){display:flex;flex-direction:column}
+  #lista{display:grid;order:1;gap:8px;width:min(100% - 24px,600px);margin:16px auto 0}
+  .cap2{display:block;order:2;width:min(100% - 24px,600px);margin:22px auto 0;font:700 16px var(--brand)}
+  #sheets{order:3;pointer-events:none;margin-top:10px}
+  #mais,.rm{display:none}
+  #lista .nl{display:flex;align-items:center;gap:8px}
+  #lista .n{flex:none;width:26px;text-align:right;color:#6b7280;font:700 14px var(--sans)}
+  #lista input{flex:1;min-width:0;height:52px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#000;font:700 18px var(--mono);text-transform:uppercase}
+  #lista input:focus-visible{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+  #lista .x{flex:none;width:46px;height:52px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#6b7280;font-size:16px}
+  #lista .cont{margin:2px 4px 0;color:#6b7280;font:600 13px var(--sans)}
+}
 </style>
 </head>
 <body>
@@ -145,7 +239,7 @@ input.nm::placeholder{color:#4d4d4d;opacity:1}
   </button>
   <button class="btn" id="pdf" hidden>
     <svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
-    Baixar PDF
+    <span id="pdfTxt">Baixar PDF</span>
   </button>
 </header>
 
@@ -162,6 +256,8 @@ input.nm::placeholder{color:#4d4d4d;opacity:1}
 </main>
 
 <main id="cracha" hidden>
+  <div id="lista"></div>
+  <p class="cap2">Como vai sair</p>
   <div id="sheets"></div>
   <button class="add" id="mais" aria-label="Adicionar página" title="Adicionar página">
     <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
@@ -169,16 +265,10 @@ input.nm::placeholder{color:#4d4d4d;opacity:1}
 </main>
 
 <main id="talao" hidden>
-  <div class="ctl">
-    <span class="rot">Descarte após</span>
-    <input id="tn" type="number" min="1" max="99" step="1" inputmode="numeric" aria-label="Quantidade">
-    <div class="seg" role="group" aria-label="Unidade">
-      <button type="button" data-u="d">Dias</button>
-      <button type="button" data-u="m">Meses</button>
-      <button type="button" data-u="a">Anos</button>
-    </div>
-  </div>
+  <div class="stack" id="talEd"></div>
+  <h2 class="pv-t"><span class="num">3</span>Confira e baixe o PDF</h2>
   <div class="a4" id="prev"></div>
+  <div id="talEd2"></div>
 </main>
 
 <main id="imp" hidden>
@@ -730,30 +820,33 @@ function campoData(c,x0,x1,yl,u){
   a.forEach(s=>c.line(s[0],yl,s[1],yl,{lw:.3}));
   [x0+w1+g/2,x0+2*w1+g+g/2].forEach(xs=>c.line(xs-1.2*u,yl+.2*u,xs+1.2*u,yl-4.4*u,{lw:.38}));
 }
-/* ESCALA ÚNICA DOS TALÕES (em u): etiqueta 4.3 · campos 5.8 · título 8.6
-   barra de título 7.4 · mesmas medidas em todos os modelos */
+/* ESCALA ÚNICA DOS TALÕES (em u): etiqueta 4.3 · campos 5.6 · título 8.6
+   barra de título 7.4 · mesmas medidas em todos os tamanhos */
 const T_ROT=4.3, T_CAMPO=5.6, T_BARRA=7.4, T_COD=8.6;
-function secao(c,X,Y,W,u,lab,body,rot,letra){
-  const p=4.6*u, lw=.3, t=T_CAMPO*u;
+const cabe=(c,txt,x,y,sz,max,o)=>textoC(c,txt,x,y,Math.min(sz,max/Math.max(larg(txt,1),.01)),o);
+function secao(c,X,Y,W,u,lab,body,rot,letra,D){
+  const p=4.6*u, lw=.3;
   c.rect(X,Y,W,lab+body,{stroke:K,lw,r:2*u});
   barraTopo(c,X-lw/2,Y-lw/2,W+lw,lab+lw/2,2*u+lw/2);
-  textoC(c,rot,X+W/2,Y+lab/2,T_ROT*u,{fill:'#fff'});
+  cabe(c,(rot||'').toUpperCase(),X+W/2,Y+lab/2,T_ROT*u,W-8*u,{fill:'#fff'});
+  /* três colunas alinhadas: [DE:/A:  ↳]  [N°/DATA:]  [linha] — reduz se o texto for grande */
+  const avail=W-2*p-24*u, c1=tt=>Math.max(larg(D.de||'',tt),larg(D.a||'',tt),5.2*u)+1.3*u,
+        c2=tt=>Math.max(larg(D.data||'',tt),larg(D.n||'',tt)), need=tt=>c1(tt)+c2(tt)+2.2*u;
+  let t=T_CAMPO*u; if(need(t)>avail) t*=avail/need(t);
   const r1=Y+lab+body*.31, r2=Y+lab+body*.73, b=cy=>cy+CAP*t/2;
-  /* três colunas alinhadas: [DE:/A:  ↳]  [N°/DATA:]  [linha] */
-  const col1=Math.max(larg('DE:',t),larg('A:',t),5.2*u)+1.3*u;
-  const col2=Math.max(larg('DATA:',t),larg('N°',t));
-  const xa=X+p, xb=xa+col1, xl=xb+col2+2.2*u, xr=X+W-p;
-  c.text(letra,xa,b(r1),{size:t}); c.text('N°',xb,b(r1),{size:t});
+  const xa=X+p, xb=xa+c1(t), xl=xb+c2(t)+2.2*u, xr=X+W-p;
+  if(letra) c.text(letra,xa,b(r1),{size:t});
+  if(D.n) c.text(D.n,xb,b(r1),{size:t});
   c.line(xl,b(r1)+.8*u,xr,b(r1)+.8*u,{lw:.3});
   setaCurva(c,xa+.2*u,r2-3.9*u,4.4*u,Math.max(.4,.8*u));
-  c.text('DATA:',xb,b(r2),{size:t});
+  if(D.data) c.text(D.data,xb,b(r2),{size:t});
   campoData(c,xl,xr,b(r2)+.8*u,u);
 }
 function descarte(c,X,Y,W,u,lab,body,txt){
   const lw=.3, h=5.6*u, cl=Math.max(.5,1.15*u);
   c.rect(X,Y,W,lab+body,{stroke:K,lw,r:2*u});
   barraTopo(c,X-lw/2,Y-lw/2,W+lw,lab+lw/2,2*u+lw/2);
-  textoC(c,txt,X+W/2,Y+lab/2,T_ROT*u,{fill:'#fff'});
+  cabe(c,txt,X+W/2,Y+lab/2,T_ROT*u,W-8*u,{fill:'#fff'});
   const cy=Y+lab+body/2, cw=h*.55*1.95, gap=3.6*u, wf=Math.min(50*u,W-2*cw-2*gap-12*u);
   const x=X+(W-(2*cw+2*gap+wf))/2;
   chevrons(c,x,cy,h,cl,1);
@@ -768,45 +861,44 @@ function carimbo(c,cod,x,y,w,h,u,tam,fill){
 /* cabeçalho padrão: código à esquerda, logo à direita */
 function cabecalho(c,cod,X,Y,W,u,h,logoW){
   const lw_=logoW*u, lh=lw_*LOGO_R, hh=h*u;
-  const ts=Math.min(T_COD*u,(W-lw_-10*u-12*u)/larg(cod,1));
+  cod=(cod||'').toUpperCase();
+  const ts=Math.min(T_COD*u,(W-lw_-10*u-12*u)/Math.max(larg(cod,1),.01));
   const sw=Math.max(30*u,larg(cod,ts)+12*u);
   carimbo(c,cod,X,Y,sw,hh,u,ts);
   c.image(c.logo,X+W-lw_,Y+(hh-lh)/2,lw_,lh);
 }
 
-/* talão compacto: cabeçalho + duas folhas empilhadas + descarte */
-function talaoCompacto(c,cod,desc,cx,cy,aw,ah){
-  const REFW=100,HMIN=132.7;
+/* talão pequeno/médio: cabeçalho + duas folhas empilhadas + descarte */
+function talaoCompacto(c,D,cx,cy,aw,ah){
+  const nd=D.dOn!==false, REFW=100, HMIN=nd?132.7:105.3, nG=nd?3:2;
   const u=Math.min(aw/REFW,ah/HMIN), W=REFW*u, H=Math.min(ah,W*1.55);
   const X=cx-W/2, Y=cy-H/2;
-  const extra=Math.max(0,H/u-HMIN), ge=Math.min(7,extra/3), pe=(extra-3*ge)/2;
+  const extra=Math.max(0,H/u-HMIN), ge=Math.min(7,extra/nG), pe=(extra-nG*ge)/2;
   c.rect(X,Y,W,H,{fill:'#fff',stroke:K,lw:.35,r:4*u});
   const ix=X+6*u, Wi=88*u;
   let y=Y+(6+pe)*u;
-  cabecalho(c,cod,ix,y,Wi,u,15,40);
+  cabecalho(c,D.cod,ix,y,Wi,u,15,40);
   y+=(15+5+ge)*u;
-  secao(c,ix,y,Wi,u,T_BARRA*u,27*u,'PRIMEIRA FOLHA','DE:');
+  secao(c,ix,y,Wi,u,T_BARRA*u,27*u,D.t1,D.de,D);
   y+=(34.4+4.5+ge)*u;
-  secao(c,ix,y,Wi,u,T_BARRA*u,27*u,'ÚLTIMA FOLHA','A:');
-  y+=(34.4+5+ge)*u;
-  descarte(c,ix,y,Wi,u,T_BARRA*u,15*u,desc);
+  secao(c,ix,y,Wi,u,T_BARRA*u,27*u,D.t2,D.a,D);
+  if(nd){y+=(34.4+5+ge)*u; descarte(c,ix,y,Wi,u,T_BARRA*u,15*u,descTxt(D))}
 }
 
-/* talão largo: mesmo cabeçalho, duas folhas lado a lado, descarte na largura toda */
-function talaoLargo(c,cod,desc,cx,cy,aw,ah){
-  const REFW=190,HMIN=90.8;
+/* talão grande: mesmo cabeçalho, duas folhas lado a lado, descarte na largura toda */
+function talaoLargo(c,D,cx,cy,aw,ah){
+  const nd=D.dOn!==false, REFW=190, HMIN=nd?90.8:63.4, nG=nd?2:1;
   const u=Math.min(aw/REFW,ah/HMIN), W=REFW*u, H=Math.min(ah,HMIN*u*1.08);
   const X=cx-W/2, Y=cy-H/2;
-  const extra=Math.max(0,H/u-HMIN), ge=Math.min(5,extra/2), pe=(extra-2*ge)/2;
+  const extra=Math.max(0,H/u-HMIN), ge=Math.min(5,extra/nG), pe=(extra-nG*ge)/2;
   c.rect(X,Y,W,H,{fill:'#fff',stroke:K,lw:.35,r:4*u});
   const ix=X+6*u, Wi=178*u, ws=(Wi-8*u)/2;
   let y=Y+(6+pe)*u;
-  cabecalho(c,cod,ix,y,Wi,u,15,46);
+  cabecalho(c,D.cod,ix,y,Wi,u,15,46);
   y+=(15+5+ge)*u;
-  secao(c,ix,y,ws,u,T_BARRA*u,24*u,'PRIMEIRA FOLHA','DE:');
-  secao(c,ix+ws+8*u,y,ws,u,T_BARRA*u,24*u,'ÚLTIMA FOLHA','A:');
-  y+=(31.4+5+ge)*u;
-  descarte(c,ix,y,Wi,u,T_BARRA*u,15*u,desc);
+  secao(c,ix,y,ws,u,T_BARRA*u,24*u,D.t1,D.de,D);
+  secao(c,ix+ws+8*u,y,ws,u,T_BARRA*u,24*u,D.t2,D.a,D);
+  if(nd){y+=(31.4+5+ge)*u; descarte(c,ix,y,Wi,u,T_BARRA*u,15*u,descTxt(D))}
 }
 
 /* folha A4 dividida em partes iguais, cada talão centralizado na sua parte */
@@ -815,63 +907,147 @@ const LAY={
   c4:{cols:2,rows:2,mx:10,my:10,fn:talaoCompacto},
   w3:{cols:1,rows:3,mx:10,my:5, fn:talaoLargo}
 };
-function paginaTalao(c,t,desc){
-  const L=LAY[t.layout], cw=210/L.cols, ch=297/L.rows;
+function paginaTalao(c,D){
+  const L=LAY[D.fmt]||LAY.c4, cw=210/L.cols, ch=297/L.rows;
   const corte={stroke:'#8d8d8d',lw:.2,dash:[1.6,1.4]};
   for(let i=1;i<L.cols;i++) c.line(cw*i,0,cw*i,297,corte);
   for(let j=1;j<L.rows;j++) c.line(0,ch*j,210,ch*j,corte);
   for(let r=0;r<L.rows;r++) for(let k=0;k<L.cols;k++)
-    L.fn(c,t.cod,desc,cw*(k+.5),ch*(r+.5),cw-2*L.mx,ch-2*L.my);
+    L.fn(c,D,cw*(k+.5),ch*(r+.5),cw-2*L.mx,ch-2*L.my);
 }
-function miniatura(t,desc){
-  const L=LAY[t.layout], cw=210/L.cols, ch=297/L.rows, c=svgCanvas(LOGO_BADGE);
-  L.fn(c,t.cod,desc,cw/2,ch/2,cw-2*L.mx,ch-2*L.my);
+function miniatura(D,fmt){
+  const f=fmt||D.fmt, L=LAY[f]||LAY.c4, cw=210/L.cols, ch=297/L.rows, c=svgCanvas(LOGO_BADGE);
+  L.fn(c,Object.assign({},D,{fmt:f}),cw/2,ch/2,cw-2*L.mx,ch-2*L.my);
   return c.svg(cw,ch);
 }
 
 /* =====================================================
-   TALÕES: dados e tela
+   TALÃO: um tipo só. O tamanho, o nome e os textos são editáveis;
+   EAC, Troca, Cancelamento... são só modelos prontos.
    ===================================================== */
-const TALOES=[
-  {id:'eac',nome:'EAC',cod:'EAC',layout:'c9',def:[6,'m']},
-  {id:'troca',nome:'Troca',cod:'TALÃO TROCA',layout:'w3',def:[6,'m']},
-  {id:'cancelamento',nome:'Cancelamento',cod:'TALÃO CANCELAMENTO',layout:'w3',def:[6,'m']},
-  {id:'sa',nome:'SA',cod:'SA',layout:'c4',def:[1,'a']},
-  {id:'mpc',nome:'MPC',cod:'MPC',layout:'c4',def:[1,'a']},
-  {id:'rtp',nome:'RTP',cod:'RTP',layout:'c4',def:[6,'m']},
-  {id:'red',nome:'RED',cod:'RED',layout:'c4',def:[4,'m']}
-];
 const UNI={d:['DIA','DIAS'],m:['MÊS','MESES'],a:['ANO','ANOS']};
-const TKEY='lojascem.tempo.v1';
-let tempo={};
-try{const v=JSON.parse(localStorage.getItem(TKEY));if(v&&typeof v==='object')tempo=v}catch(e){}
-function tAtual(id){
-  const t=TALOES.find(x=>x.id===id), v=tempo[id];
-  if(v&&Number.isInteger(v.n)&&v.n>=1&&v.n<=99&&UNI[v.u]) return v;
-  return {n:t.def[0],u:t.def[1]};
-}
-const descTxt=id=>{const v=tAtual(id);return 'DESCARTE: APÓS '+v.n+' '+UNI[v.u][v.n===1?0:1]};
-function salvarTempo(){try{localStorage.setItem(TKEY,JSON.stringify(tempo))}catch(e){}}
+const FMT=[
+  {id:'w3',nome:'Grande',sub:'3 por folha'},
+  {id:'c4',nome:'Médio',sub:'4 por folha'},
+  {id:'c9',nome:'Pequeno',sub:'9 por folha'}
+];
+const PRESETS=[
+  {id:'eac',nome:'EAC',cod:'EAC',fmt:'c9',n:6,u:'m'},
+  {id:'troca',nome:'Troca',cod:'TALÃO TROCA',fmt:'w3',n:6,u:'m'},
+  {id:'cancelamento',nome:'Cancelamento',cod:'TALÃO CANCELAMENTO',fmt:'w3',n:6,u:'m'},
+  {id:'sa',nome:'SA',cod:'SA',fmt:'c4',n:1,u:'a'},
+  {id:'mpc',nome:'MPC',cod:'MPC',fmt:'c4',n:1,u:'a'},
+  {id:'rtp',nome:'RTP',cod:'RTP',fmt:'c4',n:6,u:'m'},
+  {id:'red',nome:'RED',cod:'RED',fmt:'c4',n:4,u:'m'}
+];
+const clone=o=>JSON.parse(JSON.stringify(o));
+const cfgBase=()=>({preset:null,base:null,cod:'',fmt:'c4',t1:'PRIMEIRA FOLHA',t2:'ÚLTIMA FOLHA',
+  de:'DE:',a:'A:',n:'N°',data:'DATA:',dOn:true,dPre:'DESCARTE: APÓS',dN:6,dU:'m'});
+const cfgDe=p=>Object.assign(cfgBase(),{preset:p.id,base:p.id,cod:p.cod,fmt:p.fmt,dN:p.n,dU:p.u});
+const descTxt=D=>{
+  const pre=(D.dPre||'').trim().toUpperCase(), n=parseInt(D.dN,10);
+  if(!(n>=1)) return pre;
+  return (pre?pre+' ':'')+n+' '+UNI[UNI[D.dU]?D.dU:'m'][n===1?0:1];
+};
+
+const TKEY2='lojascem.talao.v2';
+let TS={cfg:cfgDe(PRESETS[0]),custom:[]};
+try{
+  const v=JSON.parse(localStorage.getItem(TKEY2));
+  if(v&&v.cfg&&LAY[v.cfg.fmt]&&Array.isArray(v.custom))
+    TS={cfg:Object.assign(cfgBase(),v.cfg),custom:v.custom.filter(x=>x&&x.id&&x.cfg&&LAY[x.cfg.fmt])};
+}catch(e){}
+const salvarTS=()=>{try{localStorage.setItem(TKEY2,JSON.stringify(TS))}catch(e){}};
 
 let rotaId='';
 function desenharTalao(){
-  const t=TALOES.find(x=>x.id===rotaId); if(!t) return;
-  const c=svgCanvas(LOGO_BADGE); paginaTalao(c,t,descTxt(t.id));
+  const c=svgCanvas(LOGO_BADGE); paginaTalao(c,TS.cfg);
   $('#prev').innerHTML=c.svg(210,297);
-  const v=tAtual(t.id);
-  if(document.activeElement!==$('#tn')) $('#tn').value=v.n;
-  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.u===v.u)));
 }
-$('#tn').addEventListener('input',e=>{
-  const n=parseInt(e.target.value,10);
-  if(!(n>=1&&n<=99)) return;
-  tempo[rotaId]={n,u:tAtual(rotaId).u}; salvarTempo(); desenharTalao();
-});
-$('#tn').addEventListener('blur',()=>{$('#tn').value=tAtual(rotaId).n});
-document.querySelector('.seg').addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b) return;
-  tempo[rotaId]={n:tAtual(rotaId).n,u:b.dataset.u}; salvarTempo(); desenharTalao();
-});
+let pzAberto=false;
+function montarEditorTalao(){
+  const b1=$('#talEd'), b2=$('#talEd2'), cfg=TS.cfg;
+  b1.replaceChildren(); b2.replaceChildren();
+  const un={d:'Dias',m:'Meses',a:'Anos'};
+  const cust=TS.custom;
+  const modelos=[
+    ...PRESETS.filter(p=>!cust.some(x=>norm(x.cfg.cod)===norm(p.cod))).map(p=>({id:p.id,nome:p.nome,get:()=>cfgDe(p)})),
+    ...cust.map(x=>({id:x.id,nome:x.nome,custom:true,get:()=>{const k=clone(x.cfg);k.preset=x.id;k.base=x.id;return k}}))
+  ];
+  const atualizarFmt=()=>b2.querySelectorAll('.fmt').forEach(b=>{b.querySelector('.mv').innerHTML=miniatura(TS.cfg,b.dataset.f)});
+  const refresca=()=>{desenharTalao(); atualizarFmt()};
+  const mudou=()=>{
+    cfg.preset=null; salvarTS(); agendar(refresca);
+    b1.querySelectorAll('.pre').forEach(b=>b.setAttribute('aria-pressed','false'));
+  };
+  const refazer=()=>{salvarTS(); montarEditorTalao(); desenharTalao()};
+
+  /* passo 1: qual talão */
+  b1.append(el('section',{class:'passo'},
+    el('h3',{},el('span',{class:'num'},'1'),'Qual talão você quer?'),
+    el('div',{class:'opts'},...modelos.map(m=>el('button',{class:'opt pre',type:'button','aria-pressed':String(cfg.preset===m.id),textContent:m.nome,
+      onclick:()=>{TS.cfg=m.get();TS.cfg.preset=m.id;TS.cfg.base=m.id;refazer()}})))));
+
+  /* passo 2: prazo de descarte */
+  if(cfg.dOn!==false){
+    const bump=d=>{
+      const n=Math.max(1,Math.min(99,(parseInt(cfg.dN,10)||0)+d));
+      cfg.dN=n; $('#dN').value=n; mudou();
+    };
+    b1.append(el('section',{class:'passo'},
+      el('h3',{},el('span',{class:'num'},'2'),'Descartar depois de quanto tempo?'),
+      el('div',{class:'step'},
+        el('button',{class:'pm',type:'button','aria-label':'Diminuir',textContent:'−',onclick:()=>bump(-1)}),
+        el('input',{id:'dN',type:'number',min:1,max:99,step:1,inputmode:'numeric','aria-label':'Quantidade',value:cfg.dN,
+          oninput:e=>{cfg.dN=e.target.value===''?'':(parseInt(e.target.value,10)||'');mudou()}}),
+        el('button',{class:'pm',type:'button','aria-label':'Aumentar',textContent:'+',onclick:()=>bump(1)}),
+        el('div',{class:'seg2'},...['d','m','a'].map(u=>el('button',{class:'opt un',type:'button','aria-pressed':String(cfg.dU===u),textContent:un[u],
+          onclick:e=>{cfg.dU=u;b1.querySelectorAll('.un').forEach(b=>b.setAttribute('aria-pressed',String(b===e.currentTarget)));mudou()}}))))));
+  }
+
+  /* personalizar (opcional) */
+  const inner=el('div',{class:'ed flat'});
+  inner.append(el('h3',{},'Tamanho'));
+  const fm=el('div',{class:'fmts'});
+  FMT.forEach(f=>fm.append(el('button',{class:'fmt',type:'button','data-f':f.id,'aria-pressed':String(cfg.fmt===f.id),
+    onclick:()=>{
+      cfg.fmt=f.id; cfg.preset=null; salvarTS();
+      fm.querySelectorAll('.fmt').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===f.id)));
+      b1.querySelectorAll('.pre').forEach(b=>b.setAttribute('aria-pressed','false'));
+      agendar(refresca);
+    }},
+    el('span',{class:'mv',innerHTML:miniatura(cfg,f.id)}),el('b',{textContent:f.nome}),el('small',{textContent:f.sub}))));
+  inner.append(fm);
+  inner.append(lab('Nome do talão (aparece no topo)',el('input',{type:'text',value:cfg.cod,placeholder:'Ex.: EAC',autocapitalize:'characters',oninput:e=>{cfg.cod=e.target.value;mudou()}})));
+  const tx=(k,t)=>lab(t,el('input',{type:'text',value:cfg[k]||'',oninput:e=>{cfg[k]=e.target.value;mudou()}}));
+  inner.append(el('h3',{},'Textos'),
+    el('div',{class:'g2'},tx('t1','Título da 1ª parte'),tx('t2','Título da 2ª parte'),tx('de','Início da 1ª parte'),tx('a','Início da 2ª parte'),tx('n','Campo do número'),tx('data','Campo da data')));
+  inner.append(el('h3',{},'Descarte'),
+    el('label',{class:'ck'},el('input',{type:'checkbox',checked:cfg.dOn!==false,onchange:e=>{cfg.dOn=e.target.checked;salvarTS();refazer()}}),'Mostrar o quadro de descarte'),
+    lab('Texto do descarte',el('input',{type:'text',value:cfg.dPre||'',oninput:e=>{cfg.dPre=e.target.value;mudou()}})));
+  inner.append(el('button',{class:'bt',type:'button',textContent:'+ Salvar como meu modelo',onclick:()=>{
+    const nome=(cfg.cod||'').trim();
+    if(!nome){alert('Escreva o nome do talão primeiro.');return}
+    const ex=TS.custom.find(x=>norm(x.cfg.cod)===norm(nome)), id=ex?ex.id:'u_'+Date.now(), k=clone(cfg);
+    k.preset=id; k.base=id;
+    if(ex){ex.cfg=k;ex.nome=nome}else TS.custom.push({id,nome,cfg:k});
+    TS.cfg=k; refazer(); aviso('Modelo salvo ✓');
+  }}));
+  inner.append(el('button',{class:'bt rst',type:'button',textContent:'Voltar ao modelo original',onclick:()=>{
+    const m=modelos.find(x=>x.id===cfg.base)||modelos[0];
+    TS.cfg=m.get(); TS.cfg.preset=m.id; TS.cfg.base=m.id; refazer();
+  }}));
+  const meus=modelos.filter(m=>m.custom);
+  if(meus.length){
+    inner.append(el('h3',{},'Meus modelos salvos'));
+    meus.forEach(m=>inner.append(el('div',{class:'meu'},el('span',{textContent:m.nome}),
+      el('button',{class:'ib2',type:'button',title:'Apagar este modelo','aria-label':'Apagar '+m.nome,textContent:'✕',onclick:()=>{
+        if(confirm('Apagar o modelo '+m.nome+'?')){TS.custom=TS.custom.filter(z=>z.id!==m.id);if(cfg.preset===m.id)cfg.preset=null;refazer()}
+      }}))));
+  }
+  b2.append(el('details',{class:'pz',open:pzAberto,ontoggle:e=>{pzAberto=e.currentTarget.open}},
+    el('summary',{},'Personalizar',el('small',{},'(opcional)')),el('div',{class:'in'},inner)));
+}
 
 /* =====================================================
    IMPRESSOS EDITÁVEIS (RAMAIS, PRODUTO REF...)
@@ -880,6 +1056,14 @@ document.querySelector('.seg').addEventListener('click',e=>{
    def() dados originais · pagina(c,D) desenho · editor() campos
    de edição · mini() miniatura da tela inicial.
    ===================================================== */
+/* ---- utilidades de tela ---- */
+const _ag=new Set();
+function agendar(fn){ if(_ag.has(fn)) return; _ag.add(fn); requestAnimationFrame(()=>{_ag.delete(fn); fn()}) }
+function aviso(t){
+  const x=el('div',{class:'toast',role:'status',textContent:t}); document.body.append(x); setTimeout(()=>x.remove(),1800);
+}
+document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea')) document.body.classList.add('digitando')});
+document.addEventListener('focusout',()=>document.body.classList.remove('digitando'));
 const U=210/2480;                                   /* mm por unidade */
 const lp=(s,tam,fam)=>larg(s,tam*U,fam)/U;          /* largura em unidades */
 const num=(v,d)=>(v!==''&&v!==null&&Number.isFinite(+v))?+v:d;
@@ -936,21 +1120,23 @@ function paginaRamais(c,D,um){
   for(let r=0;r<n;r++) for(let k=0;k<n;k++) ramTile(c,RAM_X[k],RAM_Y[r],D,L);
 }
 function editorRamais(box,D,mudou,refazer){
-  box.append(lab('Título',el('input',{type:'text',value:D.titulo,oninput:e=>{D.titulo=e.target.value;mudou()}})));
+  box.append(lab('Título da folha',el('input',{type:'text',value:D.titulo,oninput:e=>{D.titulo=e.target.value;mudou()}})));
+  box.append(el('h3',{},'Setores e ramais'));
   D.blocos.forEach((b,i)=>{
     const mv=d=>{const j=i+d,t=D.blocos[i];D.blocos[i]=D.blocos[j];D.blocos[j]=t;refazer()};
     box.append(el('div',{class:'bl'},
       el('div',{class:'lin'},
-        el('input',{type:'text',value:b.t,placeholder:'Setor','aria-label':'Título do bloco',oninput:e=>{b.t=e.target.value;mudou()}}),
+        el('input',{type:'text',value:b.t,placeholder:'Nome do setor (ex.: CAIXA)','aria-label':'Nome do setor',oninput:e=>{b.t=e.target.value;mudou()}}),
         el('button',{class:'ib2',type:'button',title:'Subir',textContent:'↑',disabled:i===0,onclick:()=>mv(-1)}),
         el('button',{class:'ib2',type:'button',title:'Descer',textContent:'↓',disabled:i===D.blocos.length-1,onclick:()=>mv(1)}),
-        el('button',{class:'ib2',type:'button',title:'Remover bloco',textContent:'✕',onclick:()=>{D.blocos.splice(i,1);refazer()}})),
-      el('textarea',{rows:Math.max(2,b.l.length),value:b.l.join('\n'),placeholder:'211 - NOME   (uma linha por ramal)','aria-label':'Linhas do bloco',oninput:e=>{b.l=e.target.value.split('\n');mudou()}}),
-      lab('Largura da etiqueta branca (mm) — vazio = automática',el('input',{type:'number',min:5,max:70,step:.5,placeholder:'auto',value:b.w>0?+(b.w*U).toFixed(1):'',oninput:e=>{const v=parseFloat(e.target.value);b.w=v>0?v/U:null;mudou()}}))
+        el('button',{class:'ib2',type:'button',title:'Apagar este setor',textContent:'✕',onclick:()=>{if(confirm('Apagar o setor '+(b.t||'')+'?')){D.blocos.splice(i,1);refazer()}}})),
+      el('textarea',{rows:Math.max(2,b.l.length),value:b.l.join('\n'),placeholder:'Um ramal por linha\nEx.: 211 - LILIAM','aria-label':'Ramais',oninput:e=>{b.l=e.target.value.split('\n');mudou()}}),
+      el('details',{class:'mais'},el('summary',{},'Ajustar largura da etiqueta branca'),
+        lab('Largura em mm (vazio = automática)',el('input',{type:'number',min:5,max:70,step:.5,inputmode:'decimal',placeholder:'automática',value:b.w>0?+(b.w*U).toFixed(1):'',oninput:e=>{const v=parseFloat(e.target.value);b.w=v>0?v/U:null;mudou()}})))
     ));
   });
-  box.append(el('button',{class:'bt',type:'button',textContent:'+ Adicionar bloco',onclick:()=>{D.blocos.push({t:'NOVO',x:50,w:null,g:40,l:['']});refazer()}}));
-  box.append(el('p',{class:'dica'},'Uma linha por ramal. A palavra SETOR sai pequena, como no original. Se passar do espaço, o tamanho se ajusta sozinho.'));
+  box.append(el('button',{class:'bt',type:'button',textContent:'+ Adicionar setor',onclick:()=>{D.blocos.push({t:'NOVO SETOR',x:50,w:null,g:40,l:['']});refazer()}}));
+  box.append(el('p',{class:'dica'},'Escreva um ramal por linha. A palavra SETOR sai pequena, como no original. Se passar do espaço, o tamanho se ajusta sozinho.'));
 }
 
 /* ---------- PRODUTO REF ---------- */
@@ -1029,34 +1215,36 @@ function paginaRef(c,D,um){
 function editorRef(box,D,mudou,refazer){
   const tx=(t,k)=>lab(t,el('input',{type:'text',value:D[k]||'',oninput:e=>{D[k]=e.target.value;mudou()}}));
   const ta=(t,k,rows)=>lab(t,el('textarea',{rows,value:(D[k]||[]).join('\n'),oninput:e=>{D[k]=e.target.value.split('\n');mudou()}}));
-  box.append(tx('Título do alto','t1'),ta('Opções do alto (uma por linha)','op1',4),el('h3',{},'Campos de preencher'));
+  box.append(tx('Título de cima','t1'),ta('Opções de cima (uma por linha)','op1',4),
+    tx('Título de baixo','t2'),ta('Opções de baixo (uma por linha)','op2',7),tx('Frase final','rod'));
+  const cs=el('div',{class:'ed flat'});
   D.campos.forEach((f,i)=>{
     const mv=d=>{const j=i+d,t=D.campos[i];D.campos[i]=D.campos[j];D.campos[j]=t;refazer()};
-    box.append(el('div',{class:'bl'},
+    cs.append(el('div',{class:'bl'},
       el('div',{class:'lin'},
         el('input',{type:'text',value:f.t,placeholder:'Nome do campo','aria-label':'Nome do campo',oninput:e=>{f.t=e.target.value;mudou()}}),
         el('button',{class:'ib2',type:'button',title:'Subir',textContent:'↑',disabled:i===0,onclick:()=>mv(-1)}),
         el('button',{class:'ib2',type:'button',title:'Descer',textContent:'↓',disabled:i===D.campos.length-1,onclick:()=>mv(1)}),
-        el('button',{class:'ib2',type:'button',title:'Remover campo',textContent:'✕',onclick:()=>{D.campos.splice(i,1);refazer()}})),
+        el('button',{class:'ib2',type:'button',title:'Apagar campo',textContent:'✕',onclick:()=>{D.campos.splice(i,1);refazer()}})),
       el('div',{class:'mini'},
-        lab('Linhas extras embaixo',el('input',{type:'number',min:0,max:6,step:1,value:f.ex,oninput:e=>{
+        lab('Linhas extras embaixo',el('input',{type:'number',min:0,max:6,step:1,inputmode:'numeric',value:f.ex,oninput:e=>{
           const n=Math.max(0,Math.min(6,parseInt(e.target.value,10)||0));
           f.ex=n; f.eg=Array.from({length:n},(_,j)=>(f.eg&&f.eg[j]!=null)?f.eg[j]:REF_R); mudou();
         }})),
         el('label',{class:'ck'},el('input',{type:'checkbox',checked:!!f.inl,onchange:e=>{f.inl=e.target.checked?1:0;mudou()}}),'Linha ao lado do nome'))
     ));
   });
-  box.append(el('button',{class:'bt',type:'button',textContent:'+ Adicionar campo',onclick:()=>{D.campos.push({t:'Novo campo',inl:1,ex:0,g:REF_R,eg:[]});refazer()}}),
-    tx('Título da segunda parte','t2'),ta('Opções (uma por linha)','op2',7),tx('Frase final','rod'),
-    el('p',{class:'dica'},'Cada via sai em A6 exato, com a mesma folga nos quatro lados. Se passar do espaço, o tamanho se ajusta sozinho.'));
+  cs.append(el('button',{class:'bt',type:'button',textContent:'+ Adicionar campo',onclick:()=>{D.campos.push({t:'Novo campo',inl:1,ex:0,g:REF_R,eg:[]});refazer()}}));
+  box.append(el('details',{class:'mais'},el('summary',{},'Campos para preencher (Vendedor, Produto…)'),cs));
+  box.append(el('p',{class:'dica'},'Cada via sai em A6 exato, com a mesma folga nos quatro lados. Se passar do espaço, o tamanho se ajusta sozinho.'));
 }
 
 /* ---------- registro, dados salvos e tela ---------- */
 const IMP=[
-  {id:'ramais',nome:'Ramais',chaves:'telefone ramal ramais caixa crediario gerencial portatil',arq:'ramais-lojas-cem.pdf',
+  {id:'ramais',nome:'Ramais',sub:'Lista de telefones da loja',chaves:'telefone ramal ramais caixa crediario gerencial portatil',arq:'ramais-lojas-cem.pdf',
    logos:['logoRam'],def:RAM_DEF,ok:d=>Array.isArray(d.blocos),pagina:paginaRamais,editor:editorRamais,
    mini(){const c=svgCanvas(null);paginaRamais(c,dadosImp('ramais'),true);return c.svg(210,297,'0 0 62.6 87.7')}},
-  {id:'ref',nome:'Produto REF',chaves:'produto referente defeito troca cancelamento estoque convidado vendedor',arq:'produto-ref-lojas-cem.pdf',
+  {id:'ref',nome:'Produto REF',sub:'Etiqueta de produto',chaves:'produto referente defeito troca cancelamento estoque convidado vendedor',arq:'produto-ref-lojas-cem.pdf',
    logos:['logoRef'],def:REF_DEF,ok:d=>Array.isArray(d.campos)&&Array.isArray(d.op1)&&Array.isArray(d.op2),pagina:paginaRef,editor:editorRef,
    mini(){const c=svgCanvas(null);c.rect(.3,.3,104.4,147.9,{fill:'#fff',stroke:'#d6dae0',lw:.6});paginaRef(c,dadosImp('ref'),true);return c.svg(105,148.5,'0 0 105 148.5')}}
 ];
@@ -1085,7 +1273,7 @@ const lab=(t,ctrl)=>el('label',{},t,ctrl);
 function montarEditorImp(){
   const it=IMP.find(x=>x.id===rotaId); if(!it) return;
   const D=dadosImp(it.id), box=$('#impEd');
-  const mudou=()=>{salvarImp(it.id);desenharImp()};
+  const mudou=()=>{salvarImp(it.id);agendar(desenharImp)};
   const refazer=()=>{salvarImp(it.id);montarEditorImp();desenharImp()};
   box.replaceChildren();
   it.editor(box,D,mudou,refazer);
@@ -1130,15 +1318,15 @@ async function logoBranco(){
 }
 async function baixarTalao(){
   if(!window.jspdf) return;
-  const t=TALOES.find(x=>x.id===rotaId); if(!t) return;
   const btn=$('#pdf'); btn.disabled=true;
   try{
     const logo=await logoBranco();
     const {jsPDF}=window.jspdf;
     const doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
-    paginaTalao(pdfCanvas(doc,logo),t,descTxt(t.id));
-    doc.setProperties({title:'Talao '+t.nome});
-    doc.save('talao-'+t.id+'.pdf');
+    paginaTalao(pdfCanvas(doc,logo),TS.cfg);
+    const nome=norm(TS.cfg.cod||'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'modelo';
+    doc.setProperties({title:'Talao '+(TS.cfg.cod||'')});
+    doc.save('talao-'+nome+'.pdf');
   }finally{btn.disabled=false}
 }
 
@@ -1213,7 +1401,9 @@ function desenhar(){
   atualizarBtn();
 }
 function atualizarBtn(){
-  $('#pdf').disabled = rotaId==='cracha' ? !names.some(s=>s.trim()) : false;
+  const vazio=rotaId==='cracha' && !names.some(s=>s.trim());
+  $('#pdf').disabled=vazio;
+  $('#pdfTxt').textContent=vazio?'Escreva um nome para baixar':'Baixar PDF';
 }
 function foco(i){
   const el=document.querySelector('input.nm[data-i="'+i+'"]');
@@ -1252,8 +1442,50 @@ $('#mais').addEventListener('click',()=>{
 });
 $('#limpar').addEventListener('click',()=>{
   if(names.some(s=>s.trim()) && !confirm('Limpar todos os nomes?')) return;
-  names=ajustar([]); salvar(); desenhar();
+  names=ajustar([]); salvar(); desenhar(); listaN=1; montarLista();
 });
+
+/* ---- crachás no celular: lista simples de nomes ---- */
+let listaN=1;
+function syncFolha(i,v){
+  const e=document.querySelector('#sheets input.nm[data-i="'+i+'"]');
+  if(e){e.value=v; e.style.setProperty('--s',escala(v.trim().length))}
+}
+function contLista(){
+  const c=document.querySelector('#lista .cont'); if(!c) return;
+  const n=names.filter(s=>s.trim()).length, f=names.length/G.PER;
+  c.textContent=n+(n===1?' nome':' nomes')+' · '+f+(f===1?' folha':' folhas');
+}
+function linhaLista(i){
+  const box=$('#lista');
+  const inp=el('input',{type:'text','data-i':i,value:names[i]||'',maxLength:22,placeholder:'Escreva um nome',autocomplete:'off',autocapitalize:'characters','aria-label':'Nome '+(i+1),enterKeyHint:'next'});
+  const row=el('div',{class:'nl'},el('span',{class:'n',textContent:String(i+1)}),inp,
+    el('button',{class:'x',type:'button','aria-label':'Apagar nome',textContent:'✕',onclick:()=>{
+      names.splice(i,1); names=ajustar(names); salvar(); desenhar(); montarLista();
+    }}));
+  inp.addEventListener('input',()=>{
+    const v=inp.value; names[i]=v; salvar(); atualizarBtn(); syncFolha(i,v); contLista();
+    const ult=box.querySelectorAll('.nl').length-1;
+    if(i===ult && v.trim()) abrirLinha(i+1);
+  });
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){e.preventDefault(); if(inp.value.trim()){abrirLinha(i+1);const n=box.querySelector('input[data-i="'+(i+1)+'"]'); n&&n.focus()}}
+  });
+  return row;
+}
+function abrirLinha(i){
+  const box=$('#lista');
+  if(box.querySelector('input[data-i="'+i+'"]')) return;
+  if(i>=names.length){while(names.length<=i) names.push(''); names=ajustar(names); desenhar()}
+  const c=box.querySelector('.cont'); box.insertBefore(linhaLista(i),c); contLista();
+}
+function montarLista(){
+  const box=$('#lista'); box.replaceChildren();
+  let ult=-1; names.forEach((s,i)=>{if(s.trim()) ult=i});
+  const n=Math.min(names.length,Math.max(listaN,ult+2));
+  for(let i=0;i<n;i++) box.append(linhaLista(i));
+  box.append(el('p',{class:'cont'})); contLista();
+}
 
 async function logoNoPreto(){
   const img=new Image(); img.src=LOGO_FULL; await img.decode();
@@ -1303,25 +1535,27 @@ $('#pdf').addEventListener('click',()=>{rotaId==='cracha'?baixarCracha():IMP.som
 /* =====================================================
    INÍCIO E ROTAS
    ===================================================== */
-function cartao(href,miniHTML,nome,topo){
+function cartao(href,miniHTML,nome,topo,sub){
   const a=document.createElement('a'); a.className='card'; a.href=href;
   const t=document.createElement('div'); t.className='thumb'+(topo?' topo':'');
   if(typeof miniHTML==='string') t.innerHTML=miniHTML; else t.append(miniHTML);
-  const c=document.createElement('div'); c.className='cap'; c.textContent=nome;
+  const c=document.createElement('div'); c.className='cap';
+  const nb=document.createElement('b'); nb.textContent=nome; c.append(nb);
+  if(sub){const sm=document.createElement('small'); sm.textContent=sub; c.append(sm)}
   a.append(t,c); return a;
 }
 
 /* ---- tela inicial: tudo vem desta lista. Para adicionar algo novo,
         crie o item e coloque uma entrada aqui (cat = grupo). ---- */
 const CATS=[
-  {id:'ponto',nome:'Cartão ponto'},
+  {id:'ponto',nome:'Talões'},
   {id:'cracha',nome:'Crachás'},
   {id:'imp',nome:'Impressos'}
 ];
 const itensHome=()=>[
-  ...TALOES.map(t=>({cat:'ponto',href:'#'+t.id,nome:t.nome,chaves:'talao cartao ponto descarte '+t.cod,mini:()=>miniatura(t,descTxt(t.id))})),
-  {cat:'cracha',href:'#cracha',nome:'Crachás',chaves:'cracha nomes',mini:()=>folha(0,false),topo:true},
-  ...IMP.map(i=>({cat:'imp',href:'#'+i.id,nome:i.nome,chaves:i.chaves,mini:i.mini}))
+  {cat:'ponto',href:'#talao',sub:'Troca, EAC, SA, MPC, RTP, RED…',nome:'Talão',chaves:'talao taloes cartao ponto troca cancelamento eac sa mpc rtp red descarte '+TS.custom.map(x=>x.nome).join(' '),mini:()=>miniatura(TS.cfg)},
+  {cat:'cracha',href:'#cracha',nome:'Crachás',sub:'Digite os nomes e baixe',chaves:'cracha nomes',mini:()=>folha(0,false),topo:true},
+  ...IMP.map(i=>({cat:'imp',href:'#'+i.id,nome:i.nome,sub:i.sub,chaves:i.chaves,mini:i.mini}))
 ];
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 let fq='', fc='todos';
@@ -1338,13 +1572,14 @@ function montarChips(){
 function montarInicio(){
   const box=$('#grupos'); box.replaceChildren();
   const todos=itensHome();
+  $('.busca').hidden=todos.length<9;      /* busca só aparece quando houver muitos itens */
   CATS.forEach(cat=>{
     const s=document.createElement('section'); s.className='grupo'; s.dataset.cat=cat.id;
     const h=document.createElement('h2'); h.textContent=cat.nome;
     const n=document.createElement('span'); n.className='n'; h.append(n);
     const g=document.createElement('div'); g.className='grade';
     todos.filter(i=>i.cat===cat.id).forEach(i=>{
-      const a=cartao(i.href,i.mini(),i.nome,i.topo);
+      const a=cartao(i.href,i.mini(),i.nome,i.topo,i.sub);
       a.dataset.q=norm(i.nome+' '+(i.chaves||''));
       g.append(a);
     });
@@ -1374,9 +1609,11 @@ $('#q').addEventListener('keydown',e=>{
 });
 
 function rota(){
-  const id=location.hash.slice(1);
-  const tipo=id==='cracha'?'cracha':TALOES.some(t=>t.id===id)?'talao':IMP.some(i=>i.id===id)?'imp':'';
+  let id=location.hash.slice(1);
+  if(PRESETS.some(x=>x.id===id)){TS.cfg=cfgDe(PRESETS.find(x=>x.id===id));salvarTS();history.replaceState(null,'','#talao');id='talao'}
+  const tipo=id==='cracha'?'cracha':id==='talao'?'talao':IMP.some(i=>i.id===id)?'imp':'';
   rotaId=tipo?id:'';
+  document.body.dataset.tela=tipo||'home';
   $('#inicio').hidden=!!tipo;
   $('#cracha').hidden=tipo!=='cracha';
   $('#talao').hidden=tipo!=='talao';
@@ -1385,13 +1622,14 @@ function rota(){
   const tit=$('#titulo');
   tit.hidden=!tipo;
   if(tipo==='cracha') tit.textContent='Crachás';
-  if(tipo==='talao') tit.textContent='Talão '+TALOES.find(t=>t.id===id).nome;
+  if(tipo==='talao') tit.textContent='Talão';
   if(tipo==='imp') tit.textContent=IMP.find(i=>i.id===id).nome;
   document.title=tipo?tit.textContent+' · Lojas Cem':'Lojas Cem';
   atualizarBtn();
-  if(tipo==='talao') desenharTalao();
+  if(tipo==='talao'){montarEditorTalao(); desenharTalao()}
   if(tipo==='imp'){montarEditorImp(); desenharImp()}
   window.scrollTo(0,0);
+  if(tipo==='cracha') montarLista();
   if(tipo==='cracha' && matchMedia('(pointer:fine)').matches){
     const i=names.findIndex(s=>!s.trim());
     foco(i<0?0:i);
@@ -1411,4 +1649,4 @@ desenhar(); rota();
 })();
 </script>
 </body>
-</html>
+</html>    
