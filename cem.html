@@ -126,12 +126,13 @@ button{font:inherit;cursor:pointer}
 .ed details summary{cursor:pointer;font:700 14px var(--brand);color:#374151}
 
 /* folha de crachás */
-.sheet{--u:1cqw;position:relative;width:100%;aspect-ratio:2480/3508;background:#fff;container-type:inline-size;box-shadow:0 1px 2px rgba(0,0,0,.14),0 10px 28px rgba(0,0,0,.10)}
-.tag{position:absolute;width:41.332%;height:9.008%;background:#000}
+.sheet{--u:1cqw;position:relative;width:100%;aspect-ratio:1860/2631;background:#fff;container-type:inline-size;box-shadow:0 1px 2px rgba(0,0,0,.14),0 10px 28px rgba(0,0,0,.10)}
+.tag{position:absolute;width:41.360%;height:9.030%;background:#000}
+.tag.bl{width:41.567%;--bl:calc(.2065*var(--u))}  /* coluna da esquerda: o preto encosta na borda da folha */
 .tag:focus-within{outline:3px solid var(--blue);outline-offset:2px}
-.nm{--fs:calc(5.206*var(--u)*var(--s,1));position:absolute;left:calc(2.863*var(--u));width:calc(35.6*var(--u));top:calc(5.040*var(--u) - .9165*var(--fs));height:calc(1.3*var(--fs));border:0;outline:0;background:none;color:#fff;caret-color:#fff;font:700 var(--fs)/1.3 var(--mono);text-transform:uppercase;white-space:nowrap}
+.nm{--fs:calc(4.408*var(--u)*var(--s,1));position:absolute;left:calc(2.879*var(--u) + var(--bl,0px));width:calc(35.602*var(--u));top:calc(5.194*var(--u) - .9165*var(--fs));height:calc(1.3*var(--fs));border:0;outline:0;background:none;color:#fff;caret-color:#fff;font:700 var(--fs)/1.3 var(--mono);text-transform:uppercase;white-space:nowrap}
 input.nm::placeholder{color:#4d4d4d;opacity:1}
-.lg{position:absolute;left:calc(2.480*var(--u));top:calc(5.101*var(--u));width:calc(15.323*var(--u));height:auto;pointer-events:none;user-select:none}
+.lg{position:absolute;left:calc(2.495*var(--u) + var(--bl,0px));top:calc(5.116*var(--u));width:calc(15.323*var(--u));height:auto;pointer-events:none;user-select:none}
 #sheets{display:grid;gap:28px;width:min(100% - 24px,600px);margin:24px auto 0}
 .page{position:relative}
 .rm{position:absolute;top:-12px;right:-12px;z-index:2;display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;background:#000;color:#fff}
@@ -247,7 +248,7 @@ body{-webkit-tap-highlight-color:transparent}
   <div class="busca"><div class="busca-in">
     <div class="sb">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Buscar (ex.: troca, ramais, crachá)" autocomplete="off" aria-label="Buscar">
+      <input id="q" type="search" placeholder="Buscar (ex.: troca, ramais, cartão ponto)" autocomplete="off" aria-label="Buscar">
     </div>
     <div class="chips" id="chips" role="group" aria-label="Filtrar por tipo"></div>
   </div></div>
@@ -1333,8 +1334,8 @@ async function baixarTalao(){
 /* =====================================================
    CRACHÁS (nomes)
    ===================================================== */
-const G={W:2480,H:3508,TW:1025,TH:316,COLX:[127.5,1305.5],ROW0:117.5,PITCH:(3074.5-117.5)/8,
-  LX:61.5,LY:126.5,LW:380,LH:174.35,NX:71,NB:125,NS:129.11,AV:883,PER:18};
+const G={W:1860,H:2631,TW:769.3,TH:237.57,COLX:[3.84,809.34],ROW0:3.84,PITCH:278.155,
+  LX:46.41,LY:95.16,LW:285,LH:130.5,NX:53.55,NB:96.61,NS:81.9975,AV:662.2,PER:18};
 const CHARS=G.AV/(0.6*G.NS);
 const escala=n=>n>CHARS?CHARS/n:1;
 const KEY='lojascem.cracha.v1';
@@ -1362,6 +1363,7 @@ function folha(p,editavel){
     const x=G.COLX[col], y=G.ROW0+row*G.PITCH;
     const t=document.createElement('div'); t.className='tag';
     t.style.left=(x/G.W*100)+'%'; t.style.top=(y/G.H*100)+'%';
+    if(col===0){t.classList.add('bl'); t.style.left='0%'}
     let n;
     if(editavel){
       n=document.createElement('input');
@@ -1504,7 +1506,7 @@ async function baixarCracha(){
     const logo=await logoNoPreto();
     const {jsPDF}=window.jspdf;
     const doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
-    const k=210/G.W;
+    const kx=210/G.W, ky=297/G.H;
     const paginas=names.length/G.PER;
     let primeira=true;
     for(let p=0;p<paginas;p++){
@@ -1516,17 +1518,18 @@ async function baixarCracha(){
         if(!nome) return;
         const col=j<9?0:1, row=j%9;
         const x=G.COLX[col], y=G.ROW0+row*G.PITCH;
+        const sang=col===0?x:0;                 /* coluna da esquerda: preto até a borda da folha */
         doc.setFillColor(0,0,0);
-        doc.rect(x*k,y*k,G.TW*k,G.TH*k,'F');
-        doc.addImage(logo,'PNG',(x+G.LX)*k,(y+G.LY)*k,G.LW*k,G.LH*k,'logo','FAST');
+        doc.rect((x-sang)*kx,y*ky,(G.TW+sang)*kx,G.TH*ky,'F');
+        doc.addImage(logo,'PNG',(x+G.LX)*kx,(y+G.LY)*ky,G.LW*kx,G.LH*ky,'logo','FAST');
         doc.setFont('courier','bold');
         doc.setTextColor(255,255,255);
-        doc.setFontSize(G.NS*k/0.352778*escala(nome.length));
-        doc.text(nome,(x+G.NX)*k,(y+G.NB)*k);
+        doc.setFontSize(G.NS*kx/0.352778*escala(nome.length));
+        doc.text(nome,(x+G.NX)*kx,(y+G.NB)*ky);
       });
     }
-    doc.setProperties({title:'Crachas Lojas Cem'});
-    doc.save('crachas-lojas-cem.pdf');
+    doc.setProperties({title:'Cartao ponto Lojas Cem'});
+    doc.save('cartao-ponto-lojas-cem.pdf');
   }finally{atualizarBtn()}
 }
 
@@ -1549,12 +1552,12 @@ function cartao(href,miniHTML,nome,topo,sub){
         crie o item e coloque uma entrada aqui (cat = grupo). ---- */
 const CATS=[
   {id:'ponto',nome:'Talões'},
-  {id:'cracha',nome:'Crachás'},
+  {id:'cracha',nome:'Cartão ponto'},
   {id:'imp',nome:'Impressos'}
 ];
 const itensHome=()=>[
   {cat:'ponto',href:'#talao',sub:'Troca, EAC, SA, MPC, RTP, RED…',nome:'Talão',chaves:'talao taloes cartao ponto troca cancelamento eac sa mpc rtp red descarte '+TS.custom.map(x=>x.nome).join(' '),mini:()=>miniatura(TS.cfg)},
-  {cat:'cracha',href:'#cracha',nome:'Crachás',sub:'Digite os nomes e baixe',chaves:'cracha nomes',mini:()=>folha(0,false),topo:true},
+  {cat:'cracha',href:'#cracha',nome:'Cartão ponto',sub:'Digite os nomes e baixe',chaves:'cartao ponto cracha nomes',mini:()=>folha(0,false),topo:true},
   ...IMP.map(i=>({cat:'imp',href:'#'+i.id,nome:i.nome,sub:i.sub,chaves:i.chaves,mini:i.mini}))
 ];
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -1621,7 +1624,7 @@ function rota(){
   $('#voltar').hidden=!tipo; $('#pdf').hidden=!tipo; $('#limpar').hidden=tipo!=='cracha';
   const tit=$('#titulo');
   tit.hidden=!tipo;
-  if(tipo==='cracha') tit.textContent='Crachás';
+  if(tipo==='cracha') tit.textContent='Cartão ponto';
   if(tipo==='talao') tit.textContent='Talão';
   if(tipo==='imp') tit.textContent=IMP.find(i=>i.id===id).nome;
   document.title=tipo?tit.textContent+' · Lojas Cem':'Lojas Cem';
@@ -1649,4 +1652,4 @@ desenhar(); rota();
 })();
 </script>
 </body>
-</html>    
+</html>
