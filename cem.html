@@ -128,11 +128,12 @@ button{font:inherit;cursor:pointer}
 /* folha de crachás */
 .sheet{--u:1cqw;position:relative;width:100%;aspect-ratio:1860/2631;background:#fff;container-type:inline-size;box-shadow:0 1px 2px rgba(0,0,0,.14),0 10px 28px rgba(0,0,0,.10)}
 .tag{position:absolute;width:41.360%;height:9.030%;background:#000}
-.tag.bl{width:41.567%;--bl:calc(.2065*var(--u))}  /* coluna da esquerda: o preto encosta na borda da folha */
+.tag.bl{width:41.567%;--bl:calc(.2065*var(--u))}
+.tag.bt{height:9.176%;--bt:calc(.2065*var(--u))}  /* primeira linha: o preto encosta no topo da folha */  /* coluna da esquerda: o preto encosta na borda da folha */
 .tag:focus-within{outline:3px solid var(--blue);outline-offset:2px}
-.nm{--fs:calc(4.408*var(--u)*var(--s,1));position:absolute;left:calc(2.879*var(--u) + var(--bl,0px));width:calc(35.602*var(--u));top:calc(5.194*var(--u) - .9165*var(--fs));height:calc(1.3*var(--fs));border:0;outline:0;background:none;color:#fff;caret-color:#fff;font:700 var(--fs)/1.3 var(--mono);text-transform:uppercase;white-space:nowrap}
+.nm{--fs:calc(4.408*var(--u)*var(--s,1));position:absolute;left:calc(2.879*var(--u) + var(--bl,0px));width:calc(35.602*var(--u));top:calc(5.194*var(--u) - .9165*var(--fs) + var(--bt,0px));height:calc(1.3*var(--fs));border:0;outline:0;background:none;color:#fff;caret-color:#fff;font:700 var(--fs)/1.3 var(--mono);text-transform:uppercase;white-space:nowrap}
 input.nm::placeholder{color:#4d4d4d;opacity:1}
-.lg{position:absolute;left:calc(2.495*var(--u) + var(--bl,0px));top:calc(5.116*var(--u));width:calc(15.323*var(--u));height:auto;pointer-events:none;user-select:none}
+.lg{position:absolute;left:calc(2.495*var(--u) + var(--bl,0px));top:calc(5.116*var(--u) + var(--bt,0px));width:calc(15.323*var(--u));height:auto;pointer-events:none;user-select:none}
 #sheets{display:grid;gap:28px;width:min(100% - 24px,600px);margin:24px auto 0}
 .page{position:relative}
 .rm{position:absolute;top:-12px;right:-12px;z-index:2;display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;background:#000;color:#fff}
@@ -1364,6 +1365,7 @@ function folha(p,editavel){
     const t=document.createElement('div'); t.className='tag';
     t.style.left=(x/G.W*100)+'%'; t.style.top=(y/G.H*100)+'%';
     if(col===0){t.classList.add('bl'); t.style.left='0%'}
+    if(row===0){t.classList.add('bt'); t.style.top='0%'}
     let n;
     if(editavel){
       n=document.createElement('input');
@@ -1518,9 +1520,9 @@ async function baixarCracha(){
         if(!nome) return;
         const col=j<9?0:1, row=j%9;
         const x=G.COLX[col], y=G.ROW0+row*G.PITCH;
-        const sang=col===0?x:0;                 /* coluna da esquerda: preto até a borda da folha */
+        const sang=col===0?x:0, sangT=row===0?y:0;                 /* coluna da esquerda: preto até a borda da folha */
         doc.setFillColor(0,0,0);
-        doc.rect((x-sang)*kx,y*ky,(G.TW+sang)*kx,G.TH*ky,'F');
+        doc.rect((x-sang)*kx,(y-sangT)*ky,(G.TW+sang)*kx,(G.TH+sangT)*ky,'F');
         doc.addImage(logo,'PNG',(x+G.LX)*kx,(y+G.LY)*ky,G.LW*kx,G.LH*ky,'logo','FAST');
         doc.setFont('courier','bold');
         doc.setTextColor(255,255,255);
