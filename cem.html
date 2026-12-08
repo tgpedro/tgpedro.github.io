@@ -250,7 +250,7 @@ body{-webkit-tap-highlight-color:transparent}
   <div class="busca"><div class="busca-in">
     <div class="sb">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Buscar (ex.: troca, ramais, cartão ponto)" autocomplete="off" aria-label="Buscar">
+      <input id="q" type="search" placeholder="Buscar (ex.: troca, ramais, crachá)" autocomplete="off" aria-label="Buscar">
     </div>
     <div class="chips" id="chips" role="group" aria-label="Filtrar por tipo"></div>
   </div></div>
@@ -1338,13 +1338,23 @@ async function baixarTalao(){
    CRACHÁS (nomes)
    ===================================================== */
 /* Duas versões do cartão ponto. Medidas em unidades do PDF (folha de 1860 x 2631). */
-const L1={id:'cracha',key:'lojascem.cracha.v1',tema:'k',bleed:true,nome:'Cartão ponto preto',arq:'cartao-ponto-lojas-cem.pdf',
+const L1={id:'cracha',key:'lojascem.cracha.v1',tema:'k',cola:true,LINHA:3.54,nome:'Cartão ponto',arq:'cartao-ponto-lojas-cem.pdf',
   W:1860,H:2631,TW:769.3,TH:237.57,ROWS:9,COLX:[3.84,809.34],ROW0:3.84,PITCH:278.155,
   LX:46.41,LY:95.16,LW:285,LH:130.5,NX:53.55,NB:96.61,NS:81.9975,AV:662.2,PER:18};
-const L2={id:'cracha2',key:'lojascem.cracha2.v1',tema:'w',bleed:false,nome:'Cartão ponto branco',arq:'cartao-ponto-branco-lojas-cem.pdf',
+const L2={id:'cracha2',key:'lojascem.cracha2.v1',tema:'w',cola:false,nome:'Crachá',arq:'cracha-lojas-cem.pdf',
   W:1860,H:2631,TW:928.15,TH:376.42,ROWS:7,COLX:[0],ROW0:0,PITCH:376.42,
   LX:73.8,LY:93.1,LW:614.95,LH:282,NX:92.4,NB:135.6,NS:105.17,AV:743.35,PER:7};
 let G=L1, KEY=G.key;
+/* Retângulo de cada cartão. No cartão ponto preto os cartões ficam colados, separados só por uma linha branca fina
+   (LINHA, em unidades do PDF: 3,54 = 0,4 mm); a primeira coluna e a primeira linha vão até a borda da folha. */
+function rectOf(g,col,row,tela){
+  const x=g.COLX[col], y=g.ROW0+row*g.PITCH;
+  if(!g.cola) return {x,y,x0:x,y0:y,w:g.TW,h:g.TH,bx:0,by:0};
+  const hg=(g.PITCH-g.TH)/2, l=tela?0:g.LINHA/2, xm=(g.COLX[0]+g.TW+g.COLX[1])/2;
+  const x0=col===0?0:xm+l, x1=col===0?xm-l:g.COLX[1]+g.TW;
+  const y0=row===0?0:y-hg+l, y1=y+g.TH+hg-(row<g.ROWS-1?l:0);
+  return {x,y,x0,y0,w:x1-x0,h:y1-y0,bx:x-x0,by:y-y0};
+}
 const escala=n=>{const c=G.AV/(0.6*G.NS);return n>c?c/n:1};
 
 function ajustar(a){
@@ -1368,16 +1378,20 @@ function folha(p,editavel,lay){
   const s=document.createElement('div'); s.className='sheet'+(g.tema==='w'?' l2':'');
   s.style.aspectRatio=g.W+'/'+g.H;
   const pc=v=>(v/g.W*100);
-  [['ns',g.NS],['nx',g.NX],['nb',g.NB],['av',g.AV],['lx',g.LX],['ly',g.LY],['lw',g.LW]].forEach(([k,v])=>s.style.setProperty('--'+k,pc(v)));
+  [['ns',g.NS],['nx',g.NX],['nb',g.NB],['av',g.AV],['lx',g.LX],['ly',g.LY],['lw',g.LW],['ln',g.LINHA||0]].forEach(([k,v])=>s.style.setProperty('--'+k,pc(v)));
   for(let j=0;j<g.PER;j++){
     const col=Math.floor(j/g.ROWS), row=j%g.ROWS;
-    const x=g.COLX[col], y=g.ROW0+row*g.PITCH;
-    const bx=g.bleed&&col===0?x:0, by=g.bleed&&row===0?y:0;   /* o preto encosta na borda da folha */
+    const r=rectOf(g,col,row,true);
     const t=document.createElement('div'); t.className='tag';
-    t.style.left=pc(x-bx)+'%'; t.style.top=((y-by)/g.H*100)+'%';
-    t.style.width=pc(g.TW+bx)+'%'; t.style.height=((g.TH+by)/g.H*100)+'%';
-    if(bx) t.style.setProperty('--bl','calc('+pc(bx)+'*var(--u))');
-    if(by) t.style.setProperty('--bt','calc('+pc(by)+'*var(--u))');
+    t.style.left=pc(r.x0)+'%'; t.style.top=(r.y0/g.H*100)+'%';
+    t.style.width=pc(r.w)+'%'; t.style.height=(r.h/g.H*100)+'%';
+    if(g.cola){   /* na tela a linha branca nunca fica menor que 1px, senão os cartões parecem grudados */
+      const ln='max(1px,calc(var(--ln)*var(--u))) solid #fff';
+      if(col===0) t.style.borderRight=ln;
+      if(row<g.ROWS-1) t.style.borderBottom=ln;
+    }
+    if(r.bx) t.style.setProperty('--bl','calc('+pc(r.bx)+'*var(--u))');
+    if(r.by) t.style.setProperty('--bt','calc('+pc(r.by)+'*var(--u))');
     let n;
     if(editavel){
       n=document.createElement('input');
@@ -1544,23 +1558,25 @@ async function baixarCracha(){
         const nome=raw.trim().replace(/\s+/g,' ').toUpperCase();
         if(!nome) return;
         const col=Math.floor(j/G.ROWS), row=j%G.ROWS;
-        const x=G.COLX[col], y=G.ROW0+row*G.PITCH;
+        const r=rectOf(G,col,row), x=r.x, y=r.y;
         if(bw){
-          /* uma linha só por cartão (embaixo e à direita): entre dois cartões nunca fica linha dupla */
-          doc.setDrawColor(0,0,0); doc.setLineWidth(.2);
-          doc.line(x*kx,(y+G.TH)*ky,(x+G.TW)*kx,(y+G.TH)*ky);
-          doc.line((x+G.TW)*kx,y*ky,(x+G.TW)*kx,(y+G.TH)*ky);
           doc.setTextColor(0,0,0);
         }else{
-          const sang=G.bleed&&col===0?x:0, sangT=G.bleed&&row===0?y:0;   /* preto até a borda da folha */
           doc.setFillColor(0,0,0);
-          doc.rect((x-sang)*kx,(y-sangT)*ky,(G.TW+sang)*kx,(G.TH+sangT)*ky,'F');
+          doc.rect(r.x0*kx,r.y0*ky,r.w*kx,r.h*ky,'F');
           doc.setTextColor(255,255,255);
         }
         doc.addImage(logo,'PNG',(x+G.LX)*kx,(y+G.LY)*ky,G.LW*kx,G.LH*ky,'logo','FAST');
         doc.setFont('courier','bold');
         doc.setFontSize(G.NS*kx/0.352778*escala(nome.length));
         doc.text(nome,(x+G.NX)*kx,(y+G.NB)*ky);
+        if(bw){
+          /* cartões colados, uma linha só entre eles (embaixo e à direita de cada um).
+             Vai por último pra imagem do logo não cobrir a linha. */
+          doc.setDrawColor(0,0,0); doc.setLineWidth(.2);
+          doc.line(x*kx,(y+G.TH)*ky,(x+G.TW)*kx,(y+G.TH)*ky);
+          doc.line((x+G.TW)*kx,y*ky,(x+G.TW)*kx,(y+G.TH)*ky);
+        }
       });
     }
     doc.setProperties({title:G.nome+' Lojas Cem'});
@@ -1587,13 +1603,13 @@ function cartao(href,miniHTML,nome,topo,sub){
         crie o item e coloque uma entrada aqui (cat = grupo). ---- */
 const CATS=[
   {id:'ponto',nome:'Talões'},
-  {id:'cracha',nome:'Cartão ponto'},
+  {id:'cracha',nome:'Cartão ponto e crachá'},
   {id:'imp',nome:'Impressos'}
 ];
 const itensHome=()=>[
   {cat:'ponto',href:'#talao',sub:'Troca, EAC, SA, MPC, RTP, RED…',nome:'Talão',chaves:'talao taloes cartao ponto troca cancelamento eac sa mpc rtp red descarte '+TS.custom.map(x=>x.nome).join(' '),mini:()=>miniatura(TS.cfg)},
-  {cat:'cracha',href:'#cracha',nome:'Cartão ponto preto',sub:'18 por folha',chaves:'cartao ponto cracha nomes preto',mini:()=>folha(0,false,L1),topo:true},
-  {cat:'cracha',href:'#cracha2',nome:'Cartão ponto branco',sub:'7 por folha',chaves:'cartao ponto cracha nomes branco',mini:()=>folha(0,false,L2),topo:true},
+  {cat:'cracha',href:'#cracha',nome:'Cartão ponto',sub:'Fundo preto · 18 por folha',chaves:'cartao ponto nomes preto',mini:()=>folha(0,false,L1),topo:true},
+  {cat:'cracha',href:'#cracha2',nome:'Crachá',sub:'Fundo branco · 7 por folha',chaves:'cracha nomes branco',mini:()=>folha(0,false,L2),topo:true},
   ...IMP.map(i=>({cat:'imp',href:'#'+i.id,nome:i.nome,sub:i.sub,chaves:i.chaves,mini:i.mini}))
 ];
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
