@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
 <title>Notas</title>
 <style>
 /* ========== SF PRO FONT (Apple System) ========== */
@@ -26,8 +26,8 @@
     --font-text: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     --font-mono: 'SF Mono', 'Fira Code', 'Fira Mono', 'Roboto Mono', monospace;
 
-    --yellow: #f5a623;
-    --yellow-light: rgba(245, 166, 35, 0.12);
+    --accent: #007aff;
+    --accent-light: rgba(0, 122, 255, 0.12);
     --blue: #007aff;
     --blue-light: rgba(0, 122, 255, 0.08);
     --red: #ff3b30;
@@ -44,13 +44,16 @@
     --glass-border: rgba(255, 255, 255, 0.45);
     --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
     --glass-hover: rgba(255, 255, 255, 0.85);
-    --glass-active: rgba(245, 166, 35, 0.18);
+    --glass-active: rgba(0, 122, 255, 0.14);
 
-    --radius: 14px;
-    --radius-sm: 10px;
-    --radius-xs: 8px;
+    --radius: 18px;
+    --radius-sm: 14px;
+    --radius-xs: 11px;
+    --app-h: 100vh;
     --transition: 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
+
+@supports (height: 100dvh) { :root { --app-h: 100dvh; } }
 
 /* Dark theme */
 .dark {
@@ -58,7 +61,8 @@
     --glass-border: rgba(255, 255, 255, 0.06);
     --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
     --glass-hover: rgba(30, 30, 30, 0.9);
-    --glass-active: rgba(245, 166, 35, 0.15);
+    --glass-active: rgba(10, 132, 255, 0.22);
+    --accent: #0a84ff;
     --gray-6: #0a0a0a;
     --gray-5: #141414;
     --gray-4: #1e1e1e;
@@ -90,8 +94,8 @@ body {
 /* ========== APP ========== */
 .app {
     display: flex;
-    height: 100vh;
-    width: 100vw;
+    height: var(--app-h);
+    width: 100%;
     overflow: hidden;
 }
 
@@ -218,7 +222,7 @@ body {
 .nav-item:hover { background: var(--glass-hover); }
 .nav-item.active {
     background: var(--glass-active);
-    color: var(--yellow);
+    color: var(--accent);
 }
 .nav-item svg { width: 18px; height: 18px; margin-right: 10px; flex-shrink: 0; }
 .nav-item .count {
@@ -329,8 +333,8 @@ body {
 .note-item-date { font-size: 11px; color: var(--gray-2); }
 .note-item-tag {
     font-size: 10px;
-    padding: 1px 6px;
-    border-radius: 6px;
+    padding: 1px 7px;
+    border-radius: 8px;
     background: rgba(142, 142, 147, 0.15);
     color: var(--gray-2);
 }
@@ -339,7 +343,7 @@ body {
     top: 10px;
     right: 14px;
     width: 14px; height: 14px;
-    color: var(--yellow);
+    color: var(--accent);
 }
 
 /* ========== EDITOR ========== */
@@ -386,7 +390,7 @@ body {
     background: rgba(0,0,0,0.75);
     color: #fff;
     font-size: 10px;
-    border-radius: 4px;
+    border-radius: 6px;
     white-space: nowrap;
     z-index: 200;
     pointer-events: none;
@@ -424,7 +428,18 @@ body {
     line-height: 1.65;
     color: var(--gray-1);
     min-height: 0;
+    -webkit-user-select: text;
+    user-select: text;
+    caret-color: var(--accent);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
 }
+.editor-body img { max-width: 100%; height: auto; border-radius: var(--radius-xs); }
+.editor-body.hl-mode, .editor-body.hl-mode * { cursor: text; }
+.editor-body.hl-mode ::selection { background: var(--hl, rgba(0,122,255,0.35)); }
+.editor-title, .search-input, .modal-input { caret-color: var(--accent); }
 .editor-body::-webkit-scrollbar { width: 4px; }
 .editor-body::-webkit-scrollbar-thumb { background: var(--gray-4); border-radius: 2px; }
 
@@ -449,7 +464,7 @@ body {
 .editor-body code {
     background: rgba(142,142,147,0.12);
     padding: 1px 5px;
-    border-radius: 4px;
+    border-radius: 6px;
     font-size: 13px;
     font-family: var(--font-mono);
 }
@@ -483,6 +498,8 @@ body {
     color: var(--gray-2);
 }
 
+.editor-toolbar, .editor-title, .editor-meta, .attachments, .editor-footer { flex-shrink: 0; }
+
 /* ========== EMPTY STATE ========== */
 .empty-state {
     display: flex;
@@ -495,6 +512,8 @@ body {
 .empty-state svg { width: 56px; height: 56px; opacity: 0.25; margin-bottom: 16px; }
 .empty-state h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; color: var(--gray-1); }
 .empty-state p { font-size: 13px; max-width: 260px; text-align: center; line-height: 1.5; }
+
+@media (hover: none) { .toolbar-btn[title]:hover::after { display: none; } }
 
 /* ========== ATTACHMENTS ========== */
 .attachments {
@@ -695,7 +714,7 @@ body {
     display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0;
 }
 .gradient-preset {
-    width: 36px; height: 36px; border-radius: 8px; border: 2px solid transparent;
+    width: 36px; height: 36px; border-radius: 11px; border: 2px solid transparent;
     cursor: pointer; transition: all 0.15s ease; flex-shrink: 0;
 }
 .gradient-preset:hover, .gradient-preset.active {
@@ -706,7 +725,7 @@ body {
 .color-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
 .color-row label { font-size: 12px; color: var(--gray-1); min-width: 90px; }
 .color-row input[type="color"] {
-    width: 32px; height: 28px; border: none; border-radius: 6px; cursor: pointer; background: none; padding: 0;
+    width: 32px; height: 28px; border: none; border-radius: 9px; cursor: pointer; background: none; padding: 0;
 }
 .color-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
 .color-row input[type="color"]::-webkit-color-swatch { border: none; border-radius: 4px; }
@@ -722,7 +741,7 @@ body {
 .shortcuts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
 .sc-item { display: flex; align-items: center; justify-content: space-between; padding: 5px 8px; font-size: 12px; color: var(--gray-1); }
 .sc-keys { display: flex; gap: 3px; }
-.sc-key { padding: 2px 7px; background: rgba(142,142,147,0.15); border-radius: 4px; font-size: 10px; font-family: var(--font-mono); font-weight: 500; color: var(--gray-1); }
+.sc-key { padding: 2px 7px; background: rgba(142,142,147,0.15); border-radius: 6px; font-size: 10px; font-family: var(--font-mono); font-weight: 500; color: var(--gray-1); }
 
 /* ========== COLOR PICKER POPUP ========== */
 .color-picker-wrap {
@@ -742,6 +761,9 @@ body {
 }
 .color-swatch:hover { transform: scale(1.2); border-color: var(--gray-1); }
 .color-swatch.active { border-color: var(--blue); }
+.color-swatch.eraser { display: flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; color: var(--gray-2); border-color: var(--gray-4); background: transparent; }
+.color-picker-hint { font-size: 11px; line-height: 1.4; color: var(--gray-2); margin-top: 10px; max-width: 230px; }
+.color-picker-off { width: 100%; margin-top: 10px; }
 .custom-color-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .custom-color-row label { font-size: 11px; color: var(--gray-2); }
 .custom-color-row input[type="color"] {
@@ -758,6 +780,9 @@ body {
 @media (max-width: 850px) {
     .sidebar { position: fixed; left: 0; top: 0; height: 100%; z-index: 50; box-shadow: var(--glass-shadow); }
     .notes-panel { width: 100%; min-width: 0; }
+    .notes-header-btns .toolbar-btn[title="Ocultar"] { display: none; }
+    .toolbar-btn { width: 34px; height: 34px; }
+    .editor-body, .search-input, .modal-input, #tagInput { font-size: 16px !important; }
 }
 </style>
 </head>
@@ -802,7 +827,7 @@ body {
 <!-- ===== NOTES LIST ===== -->
 <div class="notes-panel" id="notesPanel">
     <div class="notes-header">
-        <button class="toolbar-btn" onclick="toggleSidebar()" title="Menu">
+        <button class="toolbar-btn" id="menuBtn" onclick="toggleSidebar()" title="Menu">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
         <h2 id="panelTitle">Todas as Notas</h2>
@@ -896,7 +921,7 @@ body {
                 <button class="toolbar-btn" onclick="insertTable()" title="Tabela">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
                 </button>
-                <button class="toolbar-btn" onclick="highlightText()" title="Destacar">
+                <button class="toolbar-btn" id="hlBtn" onclick="highlightText()" title="Destacar (grifar)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                 </button>
                 <div class="dropdown">
@@ -989,6 +1014,8 @@ body {
 </div>
 </div>
 
+<!-- COLOR PICKER -->
+<div class="color-picker-wrap" id="colorPicker"></div>
 <!-- MODAL -->
 <div class="modal-overlay" id="modalOverlay"><div class="modal-box" id="modalBox"></div></div>
 <!-- CONTEXT MENU -->
@@ -1044,8 +1071,18 @@ function init() {
     render();
     applyTheme();
     shortcuts();
+    setupEditorEvents();
+    try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch(e) {}
+    if (isMobile()) document.getElementById('sidebar').classList.add('hidden');
+    if (window.visualViewport) {
+        const vv = window.visualViewport;
+        const fit = () => { if (vv.scale <= 1.01) document.documentElement.style.setProperty('--app-h', vv.height + 'px'); };
+        vv.addEventListener('resize', () => { fit(); window.scrollTo(0, 0); });
+        fit();
+    }
     setInterval(() => { if (S.sel) saveNote(); }, 30000);
 }
+function isMobile(){return window.matchMedia('(max-width: 850px)').matches;}
 
 function load() {
     try { const d = JSON.parse(localStorage.getItem('ios-notes')); if(d){S.notes=d.notes||[];S.folders=d.folders||S.folders;S.dark=d.dark||false;} } catch(e){}
@@ -1057,14 +1094,17 @@ function createNote() {
     const n = {id:uid(),title:'',body:'',html:'',created:Date.now(),modified:Date.now(),pinned:false,deleted:false,folder:'all',tags:[],atts:[]};
     S.notes.unshift(n); S.sel=n.id; S.filter='all'; S.folder=null;
     persist(); render(); showEditor();
+    if(isMobile())document.getElementById('notesPanel').classList.add('hidden');
     setTimeout(()=>document.getElementById('noteTitle').focus(),50);
     toast('Nova nota criada','success');
 }
 function saveNote() {
     if(!S.sel) return;
     const n=byId(S.sel); if(!n||n.deleted) return;
-    n.title=document.getElementById('noteTitle').value;
-    n.html=document.getElementById('noteBody').innerHTML;
+    const t=document.getElementById('noteTitle').value, h=document.getElementById('noteBody').innerHTML;
+    if(n.title===t&&n.html===h) return;
+    n.title=t;
+    n.html=h;
     n.body=document.getElementById('noteBody').innerText;
     n.modified=Date.now();
     persist(); updateMeta();
@@ -1093,12 +1133,13 @@ function duplicateNote(){
 function showEditor(){
     const empty=document.getElementById('emptyState');
     const view=document.getElementById('editorView');
-    if(!S.sel){empty.style.display='flex';view.style.display='none';return;}
+    if(!S.sel){empty.style.display='flex';view.style.display='none';if(isMobile())document.getElementById('notesPanel').classList.remove('hidden');return;}
     const n=byId(S.sel);
     if(!n){S.sel=null;empty.style.display='flex';view.style.display='none';return;}
     empty.style.display='none';view.style.display='flex';
     document.getElementById('noteTitle').value=n.title||'';
     document.getElementById('noteBody').innerHTML=n.html||'';
+    savedRange=null;hlLast='';
     updateMeta();countWords();renderAtts();updatePin();renderFolderDD();renderTagDD();
 }
 function updateMeta(){
@@ -1109,7 +1150,11 @@ function updateMeta(){
 }
 function countWords(){const t=document.getElementById('noteBody').innerText;const w=t.trim()?t.trim().split(/\s+/).length:0;document.getElementById('wordCount').textContent=`${w} palavra${w!==1?'s':''}`;}
 function onTitleChange(){saveNote();renderNotes();}
-function onBodyChange(){saveNote();renderNotes();countWords();}
+function onBodyChange(){
+    const b=document.getElementById('noteBody');
+    if(/^(<br>|<div><br><\/div>|<p><br><\/p>)$/i.test(b.innerHTML.trim()))b.innerHTML='';
+    saveNote();renderNotes();countWords();
+}
 
 // ===== FORMATTING =====
 function fmt(cmd,v=null){focusEditor();document.execCommand(cmd,false,v);onBodyChange();}
@@ -1121,8 +1166,9 @@ function insertCode(){
     focusEditor();document.execCommand('insertHTML',false,`<pre><code>${esc(txt)}</code></pre><p><br></p>`);onBodyChange();
 }
 function insertLink(){
+    const picked=window.getSelection().toString();
     const url=prompt('URL do link:');if(!url)return;
-    focusEditor();const txt=window.getSelection().toString()||url;
+    focusEditor();const txt=picked||window.getSelection().toString()||url;
     document.execCommand('insertHTML',false,`<a href="${esc(url)}" target="_blank">${esc(txt)}</a>`);onBodyChange();
 }
 function insertHR(){focusEditor();document.execCommand('insertHTML',false,'<hr><p><br></p>');onBodyChange();}
@@ -1140,32 +1186,151 @@ function insertTable(){
     h+='</tbody></table><p><br></p>';
     focusEditor();document.execCommand('insertHTML',false,h);onBodyChange();
 }
-const HIGHLIGHT_COLORS=['#ffff00','#ff9900','#00ff00','#00ffff','#ff99ff','#99ff99','#ff6666','#66ccff','#cc99ff','#ff66b2','#ffffff','#000000'];
+// ----- Marca-texto (grifar) -----
+const HIGHLIGHT_COLORS=[
+    {c:'rgba(0,122,255,0.35)',n:'Azul'},
+    {c:'rgba(255,204,0,0.45)',n:'Amarelo'},
+    {c:'rgba(52,199,89,0.38)',n:'Verde'},
+    {c:'rgba(255,149,0,0.40)',n:'Laranja'},
+    {c:'rgba(255,59,48,0.32)',n:'Vermelho'},
+    {c:'rgba(255,45,85,0.30)',n:'Rosa'},
+    {c:'rgba(175,82,222,0.35)',n:'Roxo'},
+    {c:'rgba(90,200,250,0.42)',n:'Ciano'}
+];
+let hlColor=HIGHLIGHT_COLORS[0].c;
+let hlMode=false,hlTimer=null,hlLast='',hlIgnoreUntil=0,lastPtr='mouse',downInBody=false,savedRange=null;
+
+function bodyEl(){return document.getElementById('noteBody');}
+function hexToRgba(hex,a){const m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);if(!m)return hex;return `rgba(${parseInt(m[1],16)},${parseInt(m[2],16)},${parseInt(m[3],16)},${a})`;}
+
+// seleção atual dentro do editor (só se tiver texto selecionado)
+function selInEditor(){
+    const sel=window.getSelection();
+    if(!sel||!sel.rangeCount)return null;
+    const r=sel.getRangeAt(0);
+    if(r.collapsed||!bodyEl().contains(r.commonAncestorContainer))return null;
+    return r;
+}
+function restoreSel(){
+    if(!savedRange||!bodyEl().contains(savedRange.commonAncestorContainer))return false;
+    const sel=window.getSelection();sel.removeAllRanges();sel.addRange(savedRange);return true;
+}
+function focusEditor(){
+    const b=bodyEl();
+    if(document.activeElement===b||b.contains(document.activeElement))return;
+    b.focus({preventScroll:true});restoreSel();
+}
+
+function applyHL(color){
+    focusEditor();
+    document.execCommand('styleWithCSS',false,true);
+    document.execCommand('hiliteColor',false,color);
+}
+function setHLColor(c){
+    hlColor=c;
+    bodyEl().style.setProperty('--hl',c==='transparent'?'rgba(142,142,147,0.3)':c);
+}
+function updateHLUI(){
+    const b=document.getElementById('hlBtn');if(b)b.classList.toggle('active',hlMode);
+    bodyEl().classList.toggle('hl-mode',hlMode);
+}
+function closePicker(){document.getElementById('colorPicker').classList.remove('open');}
+
+// escolheu uma cor: grifa o que está selecionado; sem seleção, liga o modo "arrastar para grifar"
+function pickHL(c){
+    setHLColor(c);
+    let r=selInEditor();
+    if(!r&&savedRange&&!savedRange.collapsed&&restoreSel())r=selInEditor();
+    if(r){
+        applyHL(c);
+        window.getSelection().collapseToEnd();
+        hlLast='';
+        onBodyChange();
+    }else if(!hlMode){
+        hlMode=true;
+        toast('Marca-texto ligado: selecione ou arraste sobre o texto','info');
+    }
+    updateHLUI();closePicker();
+}
+
+// modo marca-texto: grifa assim que a seleção termina
+function modeHL(collapse){
+    if(!hlMode)return;
+    const r=selInEditor();if(!r)return;
+    const key=r.toString()+'|'+hlColor;
+    if(key===hlLast)return;
+    hlLast=key;
+    applyHL(hlColor);
+    hlIgnoreUntil=Date.now()+700;
+    if(collapse){window.getSelection().collapseToEnd();hlLast='';}
+    onBodyChange();
+}
+function setupEditorEvents(){
+    const b=bodyEl();
+    b.addEventListener('pointerdown',e=>{lastPtr=e.pointerType||'mouse';downInBody=true;});
+    document.addEventListener('pointerup',e=>{
+        if(downInBody&&hlMode&&(e.pointerType||'mouse')!=='touch')setTimeout(()=>modeHL(true),0);
+        downInBody=false;
+    });
+    document.addEventListener('pointercancel',()=>{downInBody=false;});
+    document.addEventListener('selectionchange',()=>{
+        const sel=window.getSelection();
+        if(sel&&sel.rangeCount){
+            const r=sel.getRangeAt(0);
+            if(b.contains(r.commonAncestorContainer)){
+                savedRange=r.cloneRange();
+                if(r.collapsed)hlLast='';
+            }
+        }
+        // no toque: espera a seleção (e as alças de arrastar) assentar e então grifa
+        if(hlMode&&lastPtr==='touch'&&Date.now()>hlIgnoreUntil){
+            clearTimeout(hlTimer);hlTimer=setTimeout(()=>modeHL(false),650);
+        }
+    });
+    // botões da barra não roubam o foco/seleção do texto
+    document.addEventListener('mousedown',e=>{
+        if(e.target.closest('input'))return;
+        if(e.target.closest('.editor-toolbar .toolbar-btn, .editor-toolbar .dropdown-item, #colorPicker'))e.preventDefault();
+    });
+}
+
 function highlightText(){
     const wrap=document.getElementById('colorPicker');
-    if(wrap.classList.contains('open')){wrap.classList.remove('open');return;}
+    if(wrap.classList.contains('open')){closePicker();return;}
+    closeDD();
     wrap.innerHTML='';
     const title=document.createElement('div');title.className='color-picker-title';title.textContent='Cor de destaque';wrap.appendChild(title);
     const swatchWrap=document.createElement('div');swatchWrap.className='color-swatches';
-    HIGHLIGHT_COLORS.forEach(c=>{
-        const s=document.createElement('div');s.className='color-swatch';s.style.background=c;
-        if(c==='#ffffff')s.style.border='2px solid var(--gray-4)';
-        s.onclick=()=>{focusEditor();document.execCommand('hiliteColor',false,c);onBodyChange();wrap.classList.remove('open');};
+    HIGHLIGHT_COLORS.forEach(o=>{
+        const s=document.createElement('div');s.className='color-swatch'+(o.c===hlColor?' active':'');
+        s.style.background=o.c;s.title=o.n;
+        s.onclick=()=>pickHL(o.c);
         swatchWrap.appendChild(s);
     });
+    const er=document.createElement('div');er.className='color-swatch eraser'+(hlColor==='transparent'?' active':'');
+    er.title='Remover grifo';er.textContent='\u00d7';er.onclick=()=>pickHL('transparent');
+    swatchWrap.appendChild(er);
     wrap.appendChild(swatchWrap);
     const row=document.createElement('div');row.className='custom-color-row';
     row.innerHTML='<label>Personalizada:</label>';
-    const cp=document.createElement('input');cp.type='color';cp.value='#ffff00';
-    cp.addEventListener('input',()=>{focusEditor();document.execCommand('hiliteColor',false,cp.value);onBodyChange();});
+    const cp=document.createElement('input');cp.type='color';cp.value='#007aff';
+    cp.addEventListener('change',()=>pickHL(hexToRgba(cp.value,0.4)));
     row.appendChild(cp);wrap.appendChild(row);
+    const hint=document.createElement('div');hint.className='color-picker-hint';
+    hint.textContent=hlMode?'Marca-texto ligado: selecione ou arraste sobre o texto para grifar.':'Com texto selecionado, a cor grifa na hora. Sem seleção, liga o modo de arrastar para grifar.';
+    wrap.appendChild(hint);
+    if(hlMode){
+        const off=document.createElement('button');off.className='m-btn m-btn-secondary color-picker-off';off.textContent='Desligar marca-texto';
+        off.onclick=()=>{hlMode=false;updateHLUI();closePicker();toast('Marca-texto desligado','info');};
+        wrap.appendChild(off);
+    }
     wrap.classList.add('open');
 }
-function focusEditor(){document.getElementById('noteBody').focus();}
 
 // Checklist checkbox
 document.addEventListener('change',function(e){
     if(e.target.type==='checkbox'&&e.target.closest('.checklist-item')){
+        e.target.toggleAttribute('checked',e.target.checked);
         e.target.closest('.checklist-item').classList.toggle('done',e.target.checked);
         onBodyChange();
     }
@@ -1253,20 +1418,22 @@ function getFiltered(){
 }
 
 function selectNote(id){S.sel=id;renderNotes();showEditor();
-    const np=document.getElementById('notesPanel');if(np.classList.contains('hidden'))toggleNotesPanel();
+    const np=document.getElementById('notesPanel');
+    if(isMobile())np.classList.add('hidden');
+    else if(np.classList.contains('hidden'))toggleNotesPanel();
 }
 
-function setFilter(f){S.filter=f;S.folder=null;S.tag=null;
+function setFilter(f){S.filter=f;S.folder=null;S.tag=null;if(isMobile())document.getElementById('sidebar').classList.add('hidden');
     const titles={all:'Todas as Notas',pinned:'Fixadas',recent:'Recentes',trash:'Lixeira'};
     document.getElementById('panelTitle').textContent=titles[f]||'Notas';
     render();
 }
-function setFolder(id){S.filter='all';S.folder=S.folder===id?null:id;S.tag=null;
+function setFolder(id){S.filter='all';S.folder=S.folder===id?null:id;S.tag=null;if(isMobile())document.getElementById('sidebar').classList.add('hidden');
     const f=S.folders.find(x=>x.id===id);
     document.getElementById('panelTitle').textContent=S.folder?f.name:'Todas as Notas';
     render();
 }
-function setTag(t){S.tag=S.tag===t?null:t;S.folder=null;
+function setTag(t){S.tag=S.tag===t?null:t;S.folder=null;if(isMobile())document.getElementById('sidebar').classList.add('hidden');
     document.getElementById('panelTitle').textContent=S.tag?'#'+t:'Todas as Notas';
     render();
 }
@@ -1495,11 +1662,11 @@ function shortcuts(){
         if(mod&&e.key==='e'&&S.sel){e.preventDefault();exportTxt();}
         if(mod&&e.key==='d'){e.preventDefault();toggleTheme();}
         if(mod&&e.key==='\\'){e.preventDefault();toggleSidebar();}
-        if(e.key==='Escape'){closeModal();closeDD();}
+        if(e.key==='Escape'){closeModal();closeDD();closePicker();}
         if(e.key==='Delete'&&!editing()){if(S.sel){const n=byId(S.sel);if(n&&n.deleted)deleteNote(S.sel,true);else if(n)toTrash();}}
     });
 }
-function editing(){const a=document.activeElement;return a?.id==='noteBody'||a?.id==='noteTitle'||a?.tagName==='INPUT';}
+function editing(){const a=document.activeElement;return !!a&&(a.isContentEditable||a.tagName==='INPUT'||a.tagName==='TEXTAREA');}
 
 // ===== UTILS =====
 function esc(t){if(!t)return'';const d=document.createElement('div');d.textContent=t;return d.innerHTML;}
@@ -1509,7 +1676,11 @@ function fmtDate(ts){const d=new Date(ts),now=new Date(),diff=now-d;
     return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
 }
 
-document.addEventListener('click',e=>{if(!e.target.closest('.dropdown')&&!e.target.closest('.ctx-menu'))closeDD();});
+document.addEventListener('click',e=>{
+    if(!e.target.closest('.dropdown')&&!e.target.closest('.ctx-menu'))closeDD();
+    if(!e.target.closest('#colorPicker')&&!e.target.closest('#hlBtn'))closePicker();
+    if(isMobile()&&!e.target.closest('#sidebar')&&!e.target.closest('#menuBtn'))document.getElementById('sidebar').classList.add('hidden');
+});
 
 init();
 </script>
