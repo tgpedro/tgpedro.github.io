@@ -2,7 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#f2f2f7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Notas">
 <title>Notas</title>
 <style>
 /* ========== SF PRO FONT (Apple System) ========== */
@@ -556,9 +560,11 @@ body {
 /* ========== DROPDOWN ========== */
 .dropdown { position: relative; }
 .dropdown-menu {
-    position: absolute;
-    top: calc(100% + 4px);
-    right: 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    max-height: 70vh;
+    overflow-y: auto;
     background: var(--glass-bg);
     backdrop-filter: blur(30px) saturate(180%);
     -webkit-backdrop-filter: blur(30px) saturate(180%);
@@ -784,6 +790,49 @@ body {
     .toolbar-btn { width: 34px; height: 34px; }
     .editor-body, .search-input, .modal-input, #tagInput { font-size: 16px !important; }
 }
+
+/* ========== BARRA DE FORMATAÇÃO / MOBILE ========== */
+.format-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; padding: 6px 14px; border-bottom: 0.5px solid var(--glass-border); flex-shrink: 0; }
+.format-bar .toolbar-btn { width: 32px; height: 32px; }
+.format-bar .dropdown { display: inline-flex; }
+.toolbar-btn.on { background: var(--accent-light); color: var(--accent); }
+.toolbar-btn.active.on { background: var(--blue); color: #fff; }
+.mob-only { display: none !important; }
+.new-note-btn.danger { background: var(--red); }
+.new-note-btn.danger:hover { background: #e0332a; }
+.m-btn-danger { background: var(--red); color: #fff; }
+.m-btn-danger:hover { background: #e0332a; }
+.note-item, #navFolders .nav-item { -webkit-touch-callout: none; }
+.notes-list { padding-bottom: env(safe-area-inset-bottom); }
+
+@media (max-width: 850px) {
+    .mob-only { display: inline-flex !important; }
+    .desk-only { display: none !important; }
+    .app { padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+    .editor-toolbar { flex-wrap: nowrap; padding: 6px 8px; min-height: 48px; }
+    .editor-toolbar .toolbar-btn { width: 40px; height: 40px; }
+    .editor-toolbar .toolbar-btn svg { width: 19px; height: 19px; }
+    .format-bar {
+        order: 10; flex-wrap: nowrap; overflow-x: auto; gap: 0;
+        border-bottom: none; border-top: 0.5px solid var(--glass-border);
+        padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+        background: var(--glass-bg);
+        scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .format-bar::-webkit-scrollbar { display: none; }
+    .format-bar .toolbar-btn { width: 42px; height: 42px; }
+    .format-bar .toolbar-btn svg { width: 20px; height: 20px; }
+    .format-bar .toolbar-sep { flex-shrink: 0; margin: 0 6px; }
+    body.kb .format-bar { padding-bottom: 4px; }
+    .editor-footer { order: 9; padding: 4px 16px; }
+    .editor-title { padding: 14px 16px 0; }
+    .editor-meta { padding: 4px 16px 0; }
+    .attachments { padding: 6px 16px; }
+    .editor-body { padding: 12px 16px; }
+    .toast-wrap { bottom: auto; top: calc(10px + env(safe-area-inset-top)); left: 12px; right: 12px; }
+    .nav-item { padding: 11px 10px; }
+    .note-item { padding: 12px 18px; }
+}
 </style>
 </head>
 <body>
@@ -850,6 +899,10 @@ body {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         Nova Nota
     </button>
+    <button class="new-note-btn danger" id="emptyTrashBtn" onclick="confirmEmptyTrash()" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+        Esvaziar lixeira
+    </button>
     <div class="notes-list" id="notesList"></div>
 </div>
 
@@ -863,80 +916,8 @@ body {
     <div id="editorView" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
         <div class="editor-toolbar">
             <div class="toolbar-group">
-                <button class="toolbar-btn" onclick="showNotes()" title="Mostrar lista">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
-                </button>
-                <div class="toolbar-sep"></div>
-                <button class="toolbar-btn" onclick="fmt('bold')" title="Negrito (⌘B)"><b style="font-size:13px;">B</b></button>
-                <button class="toolbar-btn" onclick="fmt('italic')" title="Itálico (⌘I)"><i style="font-size:13px;">I</i></button>
-                <button class="toolbar-btn" onclick="fmt('underline')" title="Sublinhado (⌘U)"><u style="font-size:13px;">U</u></button>
-                <button class="toolbar-btn" onclick="fmt('strikeThrough')" title="Tachado"><s style="font-size:13px;">S</s></button>
-                <div class="toolbar-sep"></div>
-                <div class="dropdown">
-                    <button class="toolbar-btn" onclick="dd('ddHead')" title="Título">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
-                    </button>
-                    <div class="dropdown-menu" id="ddHead">
-                        <div class="dropdown-item" onclick="fmtBlock('h1')">Título</div>
-                        <div class="dropdown-item" onclick="fmtBlock('h2')">Subtítulo</div>
-                        <div class="dropdown-item" onclick="fmtBlock('h3')">Sub-subtítulo</div>
-                        <div class="dropdown-item" onclick="fmtBlock('p')">Corpo</div>
-                    </div>
-                </div>
-                <div class="dropdown">
-                    <button class="toolbar-btn" onclick="dd('ddAlign')" title="Alinhar">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg>
-                    </button>
-                    <div class="dropdown-menu" id="ddAlign">
-                        <div class="dropdown-item" onclick="fmt('justifyLeft')">Esquerda</div>
-                        <div class="dropdown-item" onclick="fmt('justifyCenter')">Centro</div>
-                        <div class="dropdown-item" onclick="fmt('justifyRight')">Direita</div>
-                        <div class="dropdown-item" onclick="fmt('justifyFull')">Justificado</div>
-                    </div>
-                </div>
-                <div class="toolbar-sep"></div>
-                <button class="toolbar-btn" onclick="fmt('insertUnorderedList')" title="Lista">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>
-                </button>
-                <button class="toolbar-btn" onclick="fmt('insertOrderedList')" title="Lista numerada">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><text x="4" y="8" font-size="7" fill="currentColor" stroke="none">1</text><text x="4" y="14" font-size="7" fill="currentColor" stroke="none">2</text><text x="4" y="20" font-size="7" fill="currentColor" stroke="none">3</text></svg>
-                </button>
-                <button class="toolbar-btn" onclick="insertChecklist()" title="Checklist">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-                </button>
-                <div class="toolbar-sep"></div>
-                <button class="toolbar-btn" onclick="fmtQuote()" title="Citação">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V21z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3z"/></svg>
-                </button>
-                <button class="toolbar-btn" onclick="insertCode()" title="Código">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                </button>
-                <button class="toolbar-btn" onclick="insertLink()" title="Link">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                </button>
-                <button class="toolbar-btn" onclick="insertHR()" title="Separador">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="12" x2="20" y2="12"/></svg>
-                </button>
-                <div class="toolbar-sep"></div>
-                <button class="toolbar-btn" onclick="insertTable()" title="Tabela">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
-                </button>
-                <button class="toolbar-btn" id="hlBtn" onclick="highlightText()" title="Destacar (grifar)">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                </button>
-                <div class="dropdown">
-                    <button class="toolbar-btn" onclick="dd('ddSize')" title="Tamanho">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16" stroke-width="3"/></svg>
-                    </button>
-                    <div class="dropdown-menu" id="ddSize">
-                        <div class="dropdown-item" onclick="fmtSize('1')">Muito pequeno</div>
-                        <div class="dropdown-item" onclick="fmtSize('2')">Pequeno</div>
-                        <div class="dropdown-item" onclick="fmtSize('3')">Normal</div>
-                        <div class="dropdown-item" onclick="fmtSize('4')">Médio</div>
-                        <div class="dropdown-item" onclick="fmtSize('5')">Grande</div>
-                        <div class="dropdown-item" onclick="fmtSize('6')">Muito grande</div>
-                    </div>
-                </div>
+                <button class="toolbar-btn mob-only" onclick="showNotes()" title="Voltar" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+                <button class="toolbar-btn desk-only" onclick="showNotes()" title="Mostrar lista" aria-label="Mostrar lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg></button>
             </div>
             <div class="toolbar-group">
                 <div class="dropdown">
@@ -1001,6 +982,54 @@ body {
                     </div>
                 </div>
             </div>
+
+        </div>
+        <div class="format-bar" id="formatBar">
+            <button class="toolbar-btn" onclick="fmt('undo')" title="Desfazer" aria-label="Desfazer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></button>
+            <button class="toolbar-btn" onclick="fmt('redo')" title="Refazer" aria-label="Refazer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
+            <div class="toolbar-sep"></div>
+            <button class="toolbar-btn" data-cmd="bold" onclick="fmt('bold')" title="Negrito (⌘B)" aria-label="Negrito (⌘B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h8a4 4 0 0 1 0 8H6z"/><path d="M6 12h9a4 4 0 0 1 0 8H6z"/></svg></button>
+            <button class="toolbar-btn" data-cmd="italic" onclick="fmt('italic')" title="Itálico (⌘I)" aria-label="Itálico (⌘I)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg></button>
+            <button class="toolbar-btn" data-cmd="underline" onclick="fmt('underline')" title="Sublinhado (⌘U)" aria-label="Sublinhado (⌘U)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v7a6 6 0 0 0 12 0V3"/><line x1="4" y1="21" x2="20" y2="21"/></svg></button>
+            <button class="toolbar-btn" data-cmd="strikeThrough" onclick="fmt('strikeThrough')" title="Tachado" aria-label="Tachado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5.5c-.7-1.3-2.2-2-4-2-2.5 0-4 1.2-4 3 0 1.5 1 2.3 2.5 2.8"/><path d="M8 18.5c.8 1.2 2.3 2 4.2 2 2.7 0 4.3-1.2 4.3-3.2 0-1.2-.6-2-1.6-2.6"/><line x1="4" y1="12" x2="20" y2="12"/></svg></button>
+            <button class="toolbar-btn" id="hlBtn" onclick="highlightText()" title="Grifar (marca-texto)" aria-label="Grifar (marca-texto)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button>
+            <div class="toolbar-sep"></div>
+            <div class="dropdown"><button class="toolbar-btn" onclick="dd('ddHead')" title="Título" aria-label="Título"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16"/><path d="M18 4v16"/><path d="M6 12h12"/></svg></button>
+<div class="dropdown-menu" id="ddHead">
+                        <div class="dropdown-item" onclick="fmtBlock('h1')">Título</div>
+                        <div class="dropdown-item" onclick="fmtBlock('h2')">Subtítulo</div>
+                        <div class="dropdown-item" onclick="fmtBlock('h3')">Sub-subtítulo</div>
+                        <div class="dropdown-item" onclick="fmtBlock('p')">Corpo</div>
+                    </div>
+</div>
+            <div class="dropdown"><button class="toolbar-btn" onclick="dd('ddSize')" title="Tamanho" aria-label="Tamanho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l5-14 5 14"/><path d="M5 15h6"/><path d="M15 20l3-8 3 8"/><path d="M16 18h4"/></svg></button>
+<div class="dropdown-menu" id="ddSize">
+                        <div class="dropdown-item" onclick="fmtSize('1')">Muito pequeno</div>
+                        <div class="dropdown-item" onclick="fmtSize('2')">Pequeno</div>
+                        <div class="dropdown-item" onclick="fmtSize('3')">Normal</div>
+                        <div class="dropdown-item" onclick="fmtSize('4')">Médio</div>
+                        <div class="dropdown-item" onclick="fmtSize('5')">Grande</div>
+                        <div class="dropdown-item" onclick="fmtSize('6')">Muito grande</div>
+                    </div>
+</div>
+            <div class="dropdown"><button class="toolbar-btn" onclick="dd('ddAlign')" title="Alinhar" aria-label="Alinhar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg></button>
+<div class="dropdown-menu" id="ddAlign">
+                        <div class="dropdown-item" onclick="fmt('justifyLeft')">Esquerda</div>
+                        <div class="dropdown-item" onclick="fmt('justifyCenter')">Centro</div>
+                        <div class="dropdown-item" onclick="fmt('justifyRight')">Direita</div>
+                        <div class="dropdown-item" onclick="fmt('justifyFull')">Justificado</div>
+                    </div>
+</div>
+            <div class="toolbar-sep"></div>
+            <button class="toolbar-btn" data-cmd="insertUnorderedList" onclick="fmt('insertUnorderedList')" title="Lista" aria-label="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="9" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg></button>
+            <button class="toolbar-btn" data-cmd="insertOrderedList" onclick="fmt('insertOrderedList')" title="Lista numerada" aria-label="Lista numerada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 5.5L5.5 5v4"/><path d="M3.8 13.5a1.2 1.2 0 1 1 2 .9L3.8 16.5h2.4"/></svg></button>
+            <button class="toolbar-btn" onclick="insertChecklist()" title="Checklist" aria-label="Checklist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></button>
+            <div class="toolbar-sep"></div>
+            <button class="toolbar-btn" onclick="fmtQuote()" title="Citação" aria-label="Citação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V21z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3z"/></svg></button>
+            <button class="toolbar-btn" onclick="insertCode()" title="Código" aria-label="Código"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></button>
+            <button class="toolbar-btn" onclick="insertLink()" title="Link" aria-label="Link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
+            <button class="toolbar-btn" onclick="insertTable()" title="Tabela" aria-label="Tabela"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg></button>
+            <button class="toolbar-btn" onclick="insertHR()" title="Separador" aria-label="Separador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="20" y2="12"/></svg></button>
         </div>
         <input type="text" class="editor-title" id="noteTitle" placeholder="Título" oninput="onTitleChange()">
         <div class="editor-meta" id="noteMeta"></div>
@@ -1072,11 +1101,16 @@ function init() {
     applyTheme();
     shortcuts();
     setupEditorEvents();
+    setupLongPress();
+    document.querySelectorAll('.dropdown-menu').forEach(m=>{m._btn=m.parentElement.querySelector('.toolbar-btn');document.body.appendChild(m);});
     try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch(e) {}
     if (isMobile()) document.getElementById('sidebar').classList.add('hidden');
     if (window.visualViewport) {
         const vv = window.visualViewport;
-        const fit = () => { if (vv.scale <= 1.01) document.documentElement.style.setProperty('--app-h', vv.height + 'px'); };
+        const fit = () => {
+            if (vv.scale <= 1.01) document.documentElement.style.setProperty('--app-h', vv.height + 'px');
+            document.body.classList.toggle('kb', window.innerHeight - vv.height > 120);
+        };
         vv.addEventListener('resize', () => { fit(); window.scrollTo(0, 0); });
         fit();
     }
@@ -1157,7 +1191,13 @@ function onBodyChange(){
 }
 
 // ===== FORMATTING =====
-function fmt(cmd,v=null){focusEditor();document.execCommand(cmd,false,v);onBodyChange();}
+function fmt(cmd,v=null){focusEditor();document.execCommand(cmd,false,v);onBodyChange();updateFmtState();}
+function updateFmtState(){
+    document.querySelectorAll('#formatBar [data-cmd]').forEach(b=>{
+        let on=false;try{on=document.queryCommandState(b.dataset.cmd);}catch(e){}
+        b.classList.toggle('on',on);
+    });
+}
 function fmtBlock(tag){focusEditor();document.execCommand('formatBlock',false,`<${tag}>`);onBodyChange();closeDD();}
 function fmtSize(s){focusEditor();document.execCommand('fontSize',false,s);onBodyChange();closeDD();}
 function fmtQuote(){focusEditor();document.execCommand('formatBlock',false,'<blockquote>');onBodyChange();}
@@ -1280,6 +1320,7 @@ function setupEditorEvents(){
             if(b.contains(r.commonAncestorContainer)){
                 savedRange=r.cloneRange();
                 if(r.collapsed)hlLast='';
+                updateFmtState();
             }
         }
         // no toque: espera a seleção (e as alças de arrastar) assentar e então grifa
@@ -1290,7 +1331,7 @@ function setupEditorEvents(){
     // botões da barra não roubam o foco/seleção do texto
     document.addEventListener('mousedown',e=>{
         if(e.target.closest('input'))return;
-        if(e.target.closest('.editor-toolbar .toolbar-btn, .editor-toolbar .dropdown-item, #colorPicker'))e.preventDefault();
+        if(e.target.closest('.editor-toolbar .toolbar-btn, .format-bar .toolbar-btn, .dropdown-item, #colorPicker'))e.preventDefault();
     });
 }
 
@@ -1325,6 +1366,7 @@ function highlightText(){
         wrap.appendChild(off);
     }
     wrap.classList.add('open');
+    placeFloating(wrap,document.getElementById('hlBtn'));
 }
 
 // Checklist checkbox
@@ -1378,6 +1420,8 @@ function renderNav(){
 
 function renderNotes(){
     const list=document.getElementById('notesList');
+    const et=document.getElementById('emptyTrashBtn');
+    if(et)et.style.display=(S.filter==='trash'&&S.notes.some(n=>n.deleted))?'flex':'none';
     let notes=getFiltered();
     if(S.qNotes){const q=S.qNotes.toLowerCase();notes=notes.filter(n=>(n.title||'').toLowerCase().includes(q)||(n.body||'').toLowerCase().includes(q));}
     notes.sort((a,b)=>{
@@ -1500,6 +1544,18 @@ function deletePerm(){
     deleteNote(S.sel,true);closeDD();
 }
 
+function confirmEmptyTrash(){
+    const n=S.notes.filter(x=>x.deleted).length;if(!n)return;
+    modal(`<h3>Esvaziar lixeira?</h3><p style="text-align:center;font-size:13px;line-height:1.5;color:var(--gray-2);margin:-4px 0 16px;">${n} nota${n!==1?'s serão excluídas':' será excluída'} permanentemente. Essa ação não pode ser desfeita.</p><div class="modal-btns"><button class="m-btn m-btn-secondary" onclick="closeModal()">Cancelar</button><button class="m-btn m-btn-danger" onclick="emptyTrash()">Esvaziar</button></div>`);
+}
+function emptyTrash(){
+    const n=S.notes.filter(x=>x.deleted).length;
+    S.notes=S.notes.filter(x=>!x.deleted);
+    if(!byId(S.sel))S.sel=null;
+    persist();closeModal();render();showEditor();
+    toast(n?`Lixeira esvaziada (${n})`:'Lixeira vazia','info');
+}
+
 // ===== SORT =====
 function cycleSort(){
     const order=['modified','created','title'];
@@ -1599,8 +1655,53 @@ function showNotes(){toggleNotesPanel();}
 function dd(id){
     const m=document.getElementById(id);
     const open=m.classList.contains('open');
-    closeDD();
-    if(!open){m.classList.add('open');if(id==='ddTag')renderTagDD();if(id==='ddFolder')renderFolderDD();}
+    closeDD();closePicker();
+    if(!open){
+        if(id==='ddTag')renderTagDD();
+        if(id==='ddFolder')renderFolderDD();
+        m.classList.add('open');
+        placeFloating(m,m._btn);
+    }
+}
+// posiciona um menu flutuante junto de um botão, sem sair da tela
+function placeFloating(el,anchor){
+    if(!anchor)return;
+    const pad=8,vw=window.innerWidth;
+    const vh=Math.min(window.innerHeight,window.visualViewport?window.visualViewport.height:window.innerHeight);
+    const r=anchor.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
+    let left=(r.left+r.width/2>vw/2)?r.right-w:r.left;
+    left=Math.max(pad,Math.min(left,vw-w-pad));
+    let top=r.bottom+4;
+    if(top+h>vh-pad)top=r.top-h-4;
+    top=Math.max(pad,top);
+    el.style.transform='none';el.style.right='auto';el.style.bottom='auto';
+    el.style.left=left+'px';el.style.top=top+'px';
+}
+function placeCtx(m,x,y){
+    const pad=8,w=m.offsetWidth,h=m.offsetHeight;
+    m.style.left=Math.max(pad,Math.min(x,window.innerWidth-w-pad))+'px';
+    m.style.top=Math.max(pad,Math.min(y,window.innerHeight-h-pad))+'px';
+}
+// segurar o dedo numa nota/pasta abre o menu (equivale ao clique direito)
+function setupLongPress(){
+    let t=null,fired=false,sx=0,sy=0;
+    document.addEventListener('touchstart',e=>{
+        const it=e.target.closest('.note-item, #navFolders .nav-item');
+        if(!it||e.touches.length!==1)return;
+        const p=e.touches[0];sx=p.clientX;sy=p.clientY;fired=false;
+        clearTimeout(t);
+        t=setTimeout(()=>{
+            fired=true;
+            try{if(navigator.vibrate)navigator.vibrate(15);}catch(_){}
+            it.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:sx,clientY:sy}));
+        },450);
+    },{passive:true});
+    document.addEventListener('touchmove',e=>{
+        if(!t)return;const p=e.touches[0];
+        if(Math.abs(p.clientX-sx)>10||Math.abs(p.clientY-sy)>10){clearTimeout(t);t=null;}
+    },{passive:true});
+    document.addEventListener('touchend',e=>{clearTimeout(t);t=null;if(fired){e.preventDefault();fired=false;}},{passive:false});
+    document.addEventListener('touchcancel',()=>{clearTimeout(t);t=null;fired=false;});
 }
 function closeDD(){document.querySelectorAll('.dropdown-menu').forEach(m=>m.classList.remove('open'));document.getElementById('ctxMenu').classList.remove('open');}
 
@@ -1614,14 +1715,14 @@ function noteCtx(e,id){
         ${isT?`<div class="dropdown-item" onclick="restore('${id}');closeDD()">Restaurar</div><div class="dropdown-item danger" onclick="deleteNote('${id}',true);closeDD()">Excluir permanentemente</div>`
         :`<div class="dropdown-item" onclick="dupById('${id}');closeDD()">Duplicar</div><div class="dropdown-item danger" onclick="deleteNote('${id}');closeDD()">Mover para lixeira</div>`}
     `;
-    m.style.left=e.clientX+'px';m.style.top=e.clientY+'px';m.classList.add('open');
+    m.classList.add('open');placeCtx(m,e.clientX,e.clientY);
     setTimeout(()=>document.addEventListener('click',closeDD,{once:true}),10);
 }
 function folderCtx(e,id){
     e.preventDefault();e.stopPropagation();
     const m=document.getElementById('ctxMenu');
     m.innerHTML=`<div class="dropdown-item" onclick="renameFolder('${id}');closeDD()">Renomear</div><div class="dropdown-item danger" onclick="delFolder('${id}');closeDD()">Excluir pasta</div>`;
-    m.style.left=e.clientX+'px';m.style.top=e.clientY+'px';m.classList.add('open');
+    m.classList.add('open');placeCtx(m,e.clientX,e.clientY);
     setTimeout(()=>document.addEventListener('click',closeDD,{once:true}),10);
 }
 function pinById(id){const n=byId(id);if(!n)return;n.pinned=!n.pinned;n.modified=Date.now();persist();render();if(S.sel===id)updatePin();}
@@ -1677,7 +1778,7 @@ function fmtDate(ts){const d=new Date(ts),now=new Date(),diff=now-d;
 }
 
 document.addEventListener('click',e=>{
-    if(!e.target.closest('.dropdown')&&!e.target.closest('.ctx-menu'))closeDD();
+    if(!e.target.closest('.dropdown')&&!e.target.closest('.dropdown-menu')&&!e.target.closest('.ctx-menu'))closeDD();
     if(!e.target.closest('#colorPicker')&&!e.target.closest('#hlBtn'))closePicker();
     if(isMobile()&&!e.target.closest('#sidebar')&&!e.target.closest('#menuBtn'))document.getElementById('sidebar').classList.add('hidden');
 });
