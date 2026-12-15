@@ -3200,7 +3200,7 @@ async function abrirStory(tipo,k,mus){
     if(!abas.some(a=>a[0]===tab))tab=abas[0][0];
     const tb=ov.querySelector("#sttabs");
     tb.style.display=abas.length>1?"":"none";
-    tb.innerHTML=abas.map(([id,n])=>`<button class="stt ${id===tab?"on":""}" data-tab="${id}">${n}</button>`).join("");
+    tb.innerHTML=abas.map(([id,n])=>`<button class="stt ${id===tab?"on":""}" data-sttab="${id}">${n}</button>`).join("");
     const sb=ov.querySelector("#stbody"),st=sb.scrollTop;
     sb.innerHTML=corpo();sb.scrollTop=st;
     renderThumbs();
@@ -3217,7 +3217,7 @@ async function abrirStory(tipo,k,mus){
     const t=e.target;
     const vb=t.closest("[data-vs]");
     if(vb){const vs=mus.versos,sel=new Set(o.letra.split("\n")),x=vs[+vb.dataset.vs];sel.has(x)?sel.delete(x):sel.add(x);o.letra=[...new Set(vs.filter(l=>sel.has(l)))].slice(0,6).join("\n");pintar();desenhar();return}
-    const bt=t.closest("[data-tab]");if(bt){tab=bt.dataset.tab;pintar();return}
+    const bt=t.closest("[data-sttab]");if(bt){tab=bt.dataset.sttab;pintar();return}
     const md=t.closest("[data-md]");
     if(md){o.mode=md.dataset.md;if(o.mode==="let"&&!o.letra.trim())tab="texto";pintar();desenhar();return}
     const sl=t.closest("[data-sl]");
