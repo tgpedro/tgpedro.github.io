@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="format-detection" content="telephone=no">
 <title>Sonora</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Pinyon+Script&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235AC8FA'/%3E%3Cstop offset='1' stop-color='%230A84FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='url(%23g)'/%3E%3Cpath d='M40 30 L68 24 V60' stroke='white' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='36' cy='64' r='10' fill='white'/%3E%3Ccircle cx='64' cy='58' r='10' fill='white'/%3E%3C/svg%3E">
 <style>
@@ -271,6 +272,39 @@ html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}::selection{
 #rem-tv.open b{animation:pulse 3s ease-in-out infinite}@keyframes pulse{50%{opacity:.7;transform:scale(.99)}}
 #lx.tv{cursor:none}#rem-mini.off span{color:#ff9f0a;opacity:1}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* ===== THE ERAS ===== */
+#eras{position:fixed;inset:0;z-index:90;display:none;overflow-y:auto;background:#09080d;color:#fff;font-family:'Inter',system-ui,sans-serif;scroll-behavior:smooth}
+#eras.open{display:block;animation:lxin .6s cubic-bezier(.22,1,.36,1)}
+body.eras-open .player-bar,body.eras-open #rem-mini{z-index:130!important}
+.er-x{position:fixed;top:calc(var(--st,0px) + 14px);left:14px;z-index:5;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.45);backdrop-filter:blur(12px)}
+.er-sky{position:absolute;inset:0;height:100vh;pointer-events:none;overflow:hidden}
+.er-star{position:absolute;color:#fff;opacity:0;animation:twk 4s ease-in-out infinite}@keyframes twk{50%{opacity:.95;transform:scale(1.25) rotate(20deg)}}
+.er-hero{position:relative;text-align:center;padding:calc(var(--st,0px) + 9vh) 20px 34px;background:radial-gradient(ellipse 80% 70% at 50% 0%,#2d1b4e 0%,#14101f 55%,#09080d 100%)}
+.er-hero::before{content:"";position:absolute;inset:0;background:conic-gradient(from 200deg at 50% 0%,#ff9ad555,#ffd98a44,#8ff0d444,#8fb8ff55,#d59bff55,#ff9ad555);filter:blur(60px);opacity:.55;animation:holo 14s linear infinite}
+@keyframes holo{to{filter:blur(60px) hue-rotate(360deg)}}
+.er-hero>*{position:relative}
+.er-orn{letter-spacing:.5em;font-size:12px;opacity:.7}
+.er-the{font-family:'Cormorant Garamond',serif;font-weight:700;letter-spacing:.9em;margin:18px -.9em 0 0;font-size:clamp(14px,2.4vw,22px)}
+.er-logo{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:clamp(84px,22vw,240px);line-height:.92;letter-spacing:.06em;margin:0;padding:0 0 0 .06em;
+  background:linear-gradient(100deg,#ffd0e8 0%,#fff2c9 22%,#bff5e6 42%,#bcd2ff 62%,#e2c2ff 82%,#ffd0e8 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s ease-in-out infinite alternate;filter:drop-shadow(0 6px 30px rgba(220,170,255,.35))}
+@keyframes shine{to{background-position:100% 0}}
+.er-tour{font-family:'Pinyon Script',cursive;font-size:clamp(36px,8vw,84px);margin-top:-.15em;color:#fff;text-shadow:0 0 30px rgba(255,200,240,.6)}
+.er-line{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 10px;max-width:420px}.er-line i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#fff8)}.er-line i:last-child{transform:scaleX(-1)}
+.er-stats{opacity:.65;font-size:14px;letter-spacing:.12em;text-transform:uppercase;margin:0}
+.er-nav{position:sticky;top:0;z-index:4;display:flex;gap:8px;overflow-x:auto;padding:12px 16px;background:rgba(9,8,13,.8);backdrop-filter:blur(16px);scrollbar-width:none}
+.er-nav button{display:flex;align-items:center;gap:7px;flex:none;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.08);font-size:13px;font-weight:600}.er-nav i{width:10px;height:10px;border-radius:50%}
+.er-list{max-width:820px;margin:0 auto;padding:0 16px 190px}
+.er-list section{margin-top:34px;padding:26px 16px 12px;border-radius:26px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 38%,#09080d),transparent 70%);scroll-margin-top:70px}
+.er-list h2{font-family:'Cormorant Garamond',serif;font-size:clamp(34px,7vw,60px);font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:0;line-height:1;color:color-mix(in srgb,var(--c) 40%,#fff)}
+.er-sub{font-family:'Pinyon Script',cursive;font-size:24px;opacity:.8;margin:4px 0 12px}
+.er-row{display:grid;grid-template-columns:44px 26px 1fr auto;grid-template-areas:"i n t e" "i n a e";align-items:center;column-gap:12px;width:100%;text-align:left;padding:8px;border-radius:14px}
+.er-row img{grid-area:i;width:44px;height:44px;border-radius:8px;object-fit:cover;background:rgba(255,255,255,.1)}.er-n{grid-area:n;opacity:.45;font-size:12px;text-align:center}
+.er-row b{grid-area:t;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.er-row small{grid-area:a;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.er-row em{grid-area:e;font-style:normal;opacity:0;color:color-mix(in srgb,var(--c) 40%,#fff)}
+@media(hover:hover){.er-row:hover{background:rgba(255,255,255,.08)}.er-row:hover em{opacity:1}}
+.er-row.now{background:color-mix(in srgb,var(--c) 32%,transparent)}.er-row.now em{opacity:1;animation:pulse 1.4s infinite}
+.er-foot{text-align:center;font-family:'Pinyon Script',cursive;font-size:26px;opacity:.6;padding:0 0 150px}
+.er-top{display:grid;place-items:center;padding:0 12px}
 </style>
 </head>
 <body>
@@ -3451,6 +3485,51 @@ remModal.onclick = e=>{
 }
 const remQ = new URLSearchParams(location.search);
 if(remQ.has('tv')) window.addEventListener('load', ()=>{ remModal.classList.add('open'); });
+
+
+/* ===== PÁGINA "THE ERAS" (original, inspirada na estética da turnê) ===== */
+const ERAS_ORDER = ['Lover','Fearless','Evermore','Reputation','Speak Now','Red','Folklore','1989','The Tortured Poets Department','Midnights','Debut','The Life of a Showgirl'];
+const erasEl = document.createElement('div'); erasEl.id = 'eras';
+erasEl.innerHTML = `<button class="er-x" aria-label="Fechar">✕</button><div class="er-sky"></div>
+<header class="er-hero"><div class="er-orn">✦ &nbsp; ✧ &nbsp; ✦</div><div class="er-the">THE</div><h1 class="er-logo">ERAS</h1><div class="er-tour">Setlist</div><div class="er-line"><i></i><span>✦</span><i></i></div><p class="er-stats"></p></header>
+<nav class="er-nav"></nav><main class="er-list"></main><footer class="er-foot">Feito por fãs, para ouvir de olhos fechados ✦</footer>`;
+document.body.appendChild(erasEl);
+for(let i=0;i<26;i++){ const s=document.createElement('span'); s.className='er-star'; s.textContent=i%3?'✦':'✧'; s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;font-size:${8+Math.random()*14}px;animation-delay:${Math.random()*5}s;animation-duration:${3+Math.random()*4}s`; $('.er-sky',erasEl).appendChild(s); }
+let erasTimer = 0;
+async function erasOpen(){
+  const map = {}; LX.cache.forEach((r,id)=>{ if(r.era) map[id]=r.era; });
+  try{ const { data } = await supabase.from('lyrics').select('song_id,era'); (data||[]).forEach(r=>{ if(r.era) map[r.song_id]=r.era; }); }catch(e){}
+  const groups = new Map(); ERAS_ORDER.forEach(n=>groups.set(n,[]));
+  groups.set('Sem era',[]);
+  songs.forEach(s=>{ const e = map[String(s.id)]; (groups.get(groups.has(e)?e:'Sem era')).push(s); });
+  const flat = []; groups.forEach(l=>flat.push(...l));
+  const used = [...groups].filter(([,l])=>l.length);
+  $('.er-stats',erasEl).textContent = songs.length+' músicas · '+used.filter(([n])=>n!=='Sem era').length+' eras';
+  $('.er-nav',erasEl).innerHTML = used.map(([n])=>{ const c=(LX_ERAS.find(e=>e[0]===n)||[])[1]||'#8e8e93'; return `<button data-go="${esc(n)}"><i style="background:${c}"></i>${esc(n==='The Tortured Poets Department'?'TTPD':n)}</button>`; }).join('');
+  $('.er-list',erasEl).innerHTML = used.map(([n,l])=>{ const c=(LX_ERAS.find(e=>e[0]===n)||[])[1]||'#8e8e93';
+    return `<section id="er-${esc(n.replace(/\W/g,''))}" style="--c:${c}"><h2>${esc(n)}</h2><div class="er-sub">${l.length} ${l.length===1?'música':'músicas'}</div>`+
+      l.map(s=>`<button class="er-row" data-id="${esc(String(s.id))}"><img src="${esc(s.cover_url||'')}" alt="" loading="lazy"><span class="er-n">${flat.indexOf(s)+1}</span><b>${esc(s.title)}</b><small>${esc(s.artist||'')}</small><em>♪</em></button>`).join('')+`</section>`; }).join('');
+  erasEl._flat = flat;
+  document.body.classList.add('eras-open'); erasEl.classList.add('open'); erasEl.scrollTop = 0;
+  clearInterval(erasTimer);
+  erasTimer = setInterval(()=>{ const id = String((REM.mode==='ctl'?REM.song:queue[queueIndex])?.id||''); erasEl.querySelectorAll('.er-row').forEach(r=>r.classList.toggle('now', r.dataset.id===id)); }, 400);
+}
+function erasClose(){ erasEl.classList.remove('open'); document.body.classList.remove('eras-open'); clearInterval(erasTimer); }
+erasEl.addEventListener('click', e=>{
+  if(e.target.closest('.er-x')) return erasClose();
+  const g = e.target.closest('[data-go]'); if(g) return $('#er-'+g.dataset.go.replace(/\W/g,''),erasEl)?.scrollIntoView({behavior:'smooth',block:'start'});
+  const r = e.target.closest('.er-row'); if(!r) return;
+  const flat = erasEl._flat; playFromList(flat, flat.findIndex(s=>String(s.id)===r.dataset.id), 'eras');
+});
+window.addEventListener('keydown', e=>{ if(e.key==='Escape' && erasEl.classList.contains('open') && !lxRoot.classList.contains('open')){ e.stopImmediatePropagation(); erasClose(); } }, true);
+{
+  const star = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>';
+  const nav = document.createElement('button'); nav.className='nav-item'; nav.innerHTML = star+'<span>The Eras</span>'; nav.onclick = erasOpen;
+  $('.sidebar-footer').before(nav);
+  const top = document.createElement('button'); top.className='btn er-top'; top.innerHTML = star; top.title='The Eras'; top.setAttribute('aria-label','The Eras'); top.onclick = erasOpen;
+  $('.topbar-spacer').after(top);
+  if(new URLSearchParams(location.search).has('eras')) window.addEventListener('load', ()=>setTimeout(erasOpen,600));
+}
 
 (function init(){
   syncAddButtonVisibility();
