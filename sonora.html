@@ -252,6 +252,25 @@ body:not(.is-playing) .np-bg i{animation-play-state:paused}
 #rem-modal input{height:48px;border:0;border-radius:12px;background:#3a3a3f;color:#fff;text-align:center;font-size:20px;letter-spacing:.2em}#rem-modal .lx-go{background:var(--ac)}
 .lx-rem{display:none;align-items:center;gap:10px;margin-bottom:6px;font-size:12px}#lx.ctl .lx-rem{display:flex}.lx-rem #lx-seek{flex:1}.lx-rem #lx-vol{width:80px}
 #lx.tv header button,#lx.tv footer{display:none}#lx.tv .lx-scroll{max-width:1200px}#lx.tv .lx-line{font-size:clamp(34px,5vw,64px)}
+
+/* ===== POLIMENTO ===== */
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}::selection{background:rgba(10,132,255,.45)}
+:where(.btn,.ctrl-btn,.icon-btn,.np-icon,.song-card,#lx button,#rem-mini button,#rem-modal button,#lx-adm button,#stv button){transition:transform .18s cubic-bezier(.3,1.5,.5,1),background-color .2s,opacity .2s,box-shadow .2s}
+:where(.btn,.ctrl-btn,.icon-btn,.np-icon,#lx button,#rem-mini button,#rem-modal button,#lx-adm button,#stv button):active{transform:scale(.93)}
+@media(hover:hover){#lx header button:hover,.lx-tools button:hover,#rem-mini button:hover{background:rgba(255,255,255,.28)}.lx-ctl button:hover{transform:scale(1.12)}.lx-eras button:hover{transform:scale(1.2);opacity:1}.song-card:hover{transform:translateY(-3px)}}
+:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:8px}
+#lx.open{animation:lxin .5s cubic-bezier(.22,1,.36,1)}@keyframes lxin{from{opacity:0;transform:translateY(24px) scale(.985)}}
+#lx header,#lx footer{animation:fade .6s .15s backwards}
+.lx-line.on{text-shadow:0 0 38px rgba(255,255,255,.18)}
+.lx-scroll{overscroll-behavior:contain}
+.lx-ctl button{width:56px;height:56px;border-radius:50%;display:grid;place-items:center}.lx-ctl [data-a=play]{background:#fff;color:#000;font-size:26px}
+.lx-rem input[type=range],#lx-adm input{accent-color:#fff}
+#rem-mini.open{animation:remin .4s cubic-bezier(.22,1,.36,1)}@keyframes remin{from{opacity:0;transform:translate(-50%,20px)}}
+#rem-modal.open>div,#lx-adm.open>div{animation:pop .3s cubic-bezier(.22,1,.36,1)}@keyframes pop{from{opacity:0;transform:scale(.93) translateY(10px)}}
+#rem-modal.open,#lx-adm.open{backdrop-filter:blur(8px)}
+#rem-tv.open b{animation:pulse 3s ease-in-out infinite}@keyframes pulse{50%{opacity:.7;transform:scale(.99)}}
+#lx.tv{cursor:none}#rem-mini.off span{color:#ff9f0a;opacity:1}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -2423,6 +2442,8 @@ function lxTick(){
   if(!lxRoot.classList.contains('open')) return;
   LX.raf = requestAnimationFrame(lxTick);
   if(!LX.els.length) return;
+  const pl = REM.mode==='ctl' ? !!REM.st?.playing : isPlaying;
+  if(pl!==LX.pl){ LX.pl=pl; $('[data-a=play]',lxRoot).textContent = pl?'⏸︎':'▶︎'; }
   const t = lxNow() - (LX.data.shift||0);
   let i = -1; while(i+1 < LX.els.length && LX.els[i+1].s <= t+.15) i++;
   if(i !== LX.cur){
@@ -3315,7 +3336,7 @@ function lxSeek(t){
   if(REM.mode==='ctl'){ remSend({t:'seek', pos:t}); if(!REM.st?.playing) remSend({t:'toggle'}); }
   else { audio.currentTime = t; if(!isPlaying) togglePlay(); }
 }
-function remSend(m){ REM.ch?.send({ type:'broadcast', event:'m', payload:m }); }
+function remSend(m){ if(m.t!=='hello') navigator.vibrate?.(8); REM.ch?.send({ type:'broadcast', event:'m', payload:m }); }
 function remOpen(code, onMsg){
   return new Promise(res=>{
     REM.ch = supabase.channel('sonora-'+code, { config:{ broadcast:{ self:false } } });
@@ -3323,7 +3344,7 @@ function remOpen(code, onMsg){
   });
 }
 function remClose(){
-  clearInterval(REM.timer); if(REM.ch){ try{ supabase.removeChannel(REM.ch); }catch(e){} }
+  clearInterval(REM.timer); try{ REM.wl?.release(); }catch(e){} document.removeEventListener('visibilitychange', REM.vis); if(REM.ch){ try{ supabase.removeChannel(REM.ch); }catch(e){} }
   REM.ch=null; REM.mode=null; REM.st=null; REM.song=null;
   lxRoot.classList.remove('ctl','tv'); rem$mini.classList.remove('open'); remTv.classList.remove('open'); remBadge.classList.remove('open');
 }
@@ -3349,6 +3370,8 @@ async function remStartReceiver(){
   });
   if(!ok){ remClose(); return showToast('Não consegui conectar ao tempo real do Supabase.','error'); }
   REM.timer = setInterval(push, 1000);
+  const wake = async()=>{ try{ REM.wl = await navigator.wakeLock?.request('screen'); }catch(e){} };
+  wake(); document.addEventListener('visibilitychange', REM.vis = ()=>{ if(document.visibilityState==='visible' && REM.mode==='rcv') wake(); });
   $('b', remTv).textContent = REM.code; remBadge.textContent = 'Código '+REM.code;
   remTv.classList.add('open'); remBadge.classList.add('open'); remModal.classList.remove('open');
 }
@@ -3382,6 +3405,9 @@ function remMiniUI(){
 }
 function remTickUI(){
   const st = REM.st; if(!st) return;
+  const off = performance.now()-REM.at > 5000;
+  rem$mini.classList.toggle('off', off);
+  if(off){ $('span',rem$mini).textContent='Sem sinal da TV…'; remSend({t:'hello'}); } else $('span',rem$mini).textContent='Controlando '+REM.code;
   const pos = remPos(), pct = st.dur ? Math.min(1,pos/st.dur) : 0;
   $('[data-a=pp]',rem$mini).textContent = st.playing ? '⏸︎' : '▶︎';
   $('[data-a=play]',lxRoot).textContent = st.playing ? '⏸︎' : '▶︎';
@@ -3411,6 +3437,7 @@ remModal.innerHTML = `<div><h3>Conectar aparelhos</h3>
 <button class="btn lx-go" data-a="ctl">Controlar outro aparelho</button>
 <button class="btn" data-a="x">Fechar</button></div>`;
 document.body.append(remTv, remBadge, rem$mini, remModal);
+$('#rem-in',remModal).addEventListener('keydown',e=>{ if(e.key==='Enter') $('[data-a=ctl]',remModal).click(); });
 remModal.onclick = e=>{
   const a = e.target.dataset.a;
   if(a==='x'||e.target===remModal) remModal.classList.remove('open');
