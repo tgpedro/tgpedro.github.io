@@ -2153,6 +2153,8 @@ create policy lyrics_all on public.lyrics for all to anon, authenticated using (
 grant select, insert, update, delete on public.lyrics to anon, authenticated;`;
 const LX = { cache:new Map(), jobs:new Map(), chain:Promise.resolve(), song:null, data:null, els:[], cur:-2, raf:0, userScroll:0, noTable:false, showTr:localStorage.getItem('sonora_tr')!=='0' };
 const lxKey = () => localStorage.getItem('sonora_groq_key') || '';
+const lxEl = () => localStorage.getItem('sonora_eleven_key') || '';
+const lxStt = () => lxEl() || lxKey();
 const lxSleep = ms => new Promise(r=>setTimeout(r,ms));
 const lxNorm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const lxClean = s => String(s||'').replace(/\.(mp3|m4a|wav|flac|ogg)$/i,'').replace(/[([][^)\]]*(official|video|audio|lyric|letra|feat|ft\.|remaster|clipe)[^)\]]*[)\]]/gi,'').replace(/\s(feat|ft)\.? .*$/i,'').trim();
@@ -2212,6 +2214,9 @@ async function lxWhisper(song){
   /* descarta "alucinações" comuns em trechos só instrumentais */
   const bad = (res.segments||[]).filter(s=>(s.no_speech_prob>.6 && s.avg_logprob<-.8) || s.compression_ratio>2.8);
   const words = (res.words||[]).filter(w=>{ const m=(w.start+w.end)/2; return !bad.some(s=>m>=s.start && m<=s.end); });
+  return { lines:lxLines(words), source:'whisper' };
+}
+function lxLines(words){
   const lines = []; let cur = [];
   const flush = () => {
     if(!cur.length) return;
@@ -2228,7 +2233,45 @@ async function lxWhisper(song){
     cur.push([+w.start.toFixed(2), +w.end.toFixed(2), word]);
   });
   flush();
-  return { lines, source:'whisper' };
+  return lines;
+}
+/* ElevenLabs Scribe: ouve o link do áudio e devolve o tempo de cada palavra */
+async function lxScribe(song){
+  const send = async blob => {
+    const f = new FormData();
+    f.append('model_id','scribe_v2'); f.append('timestamps_granularity','word'); f.append('tag_audio_events','true');
+    if(blob) f.append('file', blob, 'audio.mp3'); else f.append('cloud_storage_url', song.audio_url);
+    const r = await fetch('https://api.elevenlabs.io/v1/speech-to-text', { method:'POST', headers:{ 'xi-api-key':lxEl() }, body:f });
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok){ const err = new Error('ElevenLabs '+r.status+': '+(j.detail?.message || JSON.stringify(j.detail||j))); err.status=r.status; throw err; }
+    return j;
+  };
+  let res;
+  try{ res = await send(); }
+  catch(e){ if(e.status!==400 && e.status!==422) throw e; res = await send(await (await fetch(song.audio_url)).blob()); }
+  const words = (res.words||[]).filter(w=>w.type==='word').map(w=>({ word:w.text, start:w.start, end:w.end }));
+  return { lines:lxLines(words), source:'scribe' };
+}
+/* corrige o TEXTO com a letra oficial; os TEMPOS continuam os do show */
+async function lxFix(row, song){
+  let ref;
+  try{
+    const r = await fetch('https://lrclib.net/api/search?'+new URLSearchParams({ q:(lxClean(song.title)+' '+lxClean(song.artist)).trim() }));
+    const title = lxNorm(lxClean(song.title)), artist = lxNorm(lxClean(song.artist));
+    const hit = (await r.json()).find(x=>x.plainLyrics && lxNorm(x.trackName).includes(title) && lxNorm(x.artistName).includes(artist));
+    ref = hit?.plainLyrics.split('\n').map(l=>l.trim()).filter(Boolean);
+  }catch(e){ return; }
+  if(!ref) return;
+  const grams = s => { s=lxNorm(s).replace(/ /g,''); const g=new Set(); for(let i=0;i<s.length-1;i++) g.add(s.slice(i,i+2)); return g; };
+  const cand = [...ref, ...ref.slice(1).map((l,i)=>ref[i]+' '+l)].map(t=>({ t, g:grams(t) }));
+  row.lines.forEach(l=>{
+    const a = grams(l.t); let best=null, score=.62;
+    cand.forEach(c=>{ let n=0; a.forEach(x=>{ if(c.g.has(x)) n++; }); const d=2*n/(a.size+c.g.size||1); if(d>score){ score=d; best=c.t; } });
+    if(!best) return;
+    const parts = best.split(/\s+/);
+    if(l.w && l.w.length===parts.length) l.w = l.w.map((w,i)=>[w[0],w[1],parts[i]]); else delete l.w;
+    l.t = best;
+  });
 }
 
 /* ---------- 3) Tradução ---------- */
@@ -2257,7 +2300,11 @@ function lxGenerate(song, { force=false }={}){
     if(done) return row;
     if(!row){
       row = null;
-      if(lxKey() && canEdit()){ lxStatus('Ouvindo “'+song.title+'”…'); row = await lxWhisper(song); }
+      if(lxStt() && canEdit()){
+        lxStatus('Ouvindo “'+song.title+'”…');
+        row = lxEl() ? await lxScribe(song) : await lxWhisper(song);
+        await lxFix(row, song);
+      }
       if(!row) return null;
       if(!row.lines.length) row.source = 'none';
     }
@@ -2276,14 +2323,14 @@ function lxGenerate(song, { force=false }={}){
   return job;
 }
 async function lxAll(){
-  if(!canEdit() || !lxKey() || LX.running) return;
+  if(!canEdit() || !lxStt() || LX.running) return;
   LX.running = true;
   let n = 0;
   for(const s of [...songs]){
     lxStatus(++n+' de '+songs.length+': '+s.title);
     try{
       await lxGenerate(s);
-    }catch(e){ if(e.status===401){ showToast('Chave da Groq inválida.','error'); break; } }
+    }catch(e){ if(e.status===401){ showToast('Chave inválida: '+e.message,'error'); break; } }
     if(LX.noTable) break;
   }
   LX.running = false;
@@ -2311,7 +2358,7 @@ function lxStatus(text){
 function lxRender(){
   const d = LX.data; LX.cur = -2; LX.els = [];
   lxRoot.classList.toggle('no-tr', !LX.showTr);
-  if(!d || !d.lines.length) return lxMessage(d ? 'Essa música parece ser instrumental.' : 'Letra ainda não disponível.');
+  if(!d || !d.lines.length) return lxMessage(d ? 'Nenhuma voz cantada foi detectada.' : !canEdit() ? 'Letra ainda não gerada. Desbloqueie a edição no computador.' : !lxStt() ? 'Falta a chave. Abra “Letras automáticas” na barra lateral.' : 'A letra não foi gerada. Use o teste no painel para ver o erro.');
   lxBox.innerHTML = '';
   const add = (s,e,line) => {
     const el = document.createElement('div');
@@ -2384,7 +2431,7 @@ lxRoot.addEventListener('click', async e=>{
     showToast('Ajuste: '+LX.data.shift+'s'); await lxSave(LX.song, LX.data);
   }
   if(a==='redo'){
-    if(!lxKey()) return lxAdmin();
+    if(!lxStt()) return lxAdmin();
     const song = LX.song; LX.data = null;
     const job = lxGenerate(song,{force:true}); lxMessage('Ouvindo a música…');
     try{ const row = await job; if(LX.song===song){ LX.data=row; lxRender(); } }catch(err){ lxMessage(err.message); }
@@ -2407,18 +2454,28 @@ const lxAdm = document.createElement('div');
 lxAdm.id = 'lx-adm';
 lxAdm.innerHTML = `<div><h3>Letras automáticas</h3>
 <p>1. Copie o SQL e rode uma vez no SQL Editor do Supabase.</p><button class="btn" data-a="sql">Copiar SQL</button>
-<p>2. Cole sua chave da Groq (console.groq.com/keys). Ela fica só neste navegador.</p><input type="password" placeholder="gsk_..." autocomplete="off">
-<p id="lx-status"></p><button class="btn lx-go" data-a="go">Salvar e gerar letras</button> <button class="btn" data-a="x">Fechar</button></div>`;
+<p>2. Chave da ElevenLabs (ouve o show)</p><input type="password" id="lx-el" placeholder="ElevenLabs" autocomplete="off"><p>3. Chave da Groq (tradução)</p><input type="password" id="lx-gq" placeholder="gsk_..." autocomplete="off">
+<p id="lx-status"></p><button class="btn lx-go" data-a="test">Testar a música que está tocando</button> <button class="btn" data-a="go">Gerar todas</button> <button class="btn" data-a="x">Fechar</button></div>`;
 document.body.appendChild(lxAdm);
-function lxAdmin(){ $('input',lxAdm).value = lxKey(); lxAdm.classList.add('open'); }
-lxAdm.addEventListener('click', e=>{
+function lxAdmin(){ $('#lx-el').value = lxEl(); $('#lx-gq').value = lxKey(); lxAdm.classList.add('open'); }
+lxAdm.addEventListener('input', ()=>{ /* salva assim que digita */
+  localStorage.setItem('sonora_eleven_key', $('#lx-el').value.trim());
+  localStorage.setItem('sonora_groq_key', $('#lx-gq').value.trim());
+});
+lxAdm.addEventListener('click', async e=>{
   const a = e.target.dataset.a;
   if(a==='x') lxAdm.classList.remove('open');
   if(a==='sql') navigator.clipboard.writeText(LX_SQL).then(()=>showToast('SQL copiado.'));
-  if(a==='go'){
-    const k = $('input',lxAdm).value.trim();
-    if(!k) return showToast('Cole a chave primeiro.','error');
-    localStorage.setItem('sonora_groq_key', k); LX.noTable=false; LX.cache.clear(); lxAll();
+  if((a==='go'||a==='test') && !lxStt()) return lxStatus('Cole uma chave primeiro.');
+  if(a==='go'){ LX.noTable=false; LX.cache.clear(); lxAll(); }
+  if(a==='test'){
+    const s = queue[queueIndex];
+    if(!s) return lxStatus('Toque uma música e volte aqui.');
+    LX.noTable=false;
+    try{
+      const row = await lxGenerate(s,{force:true});
+      lxStatus('Funcionou: '+(row?.lines.length||0)+' linhas.'+(LX.noTable?' Mas não salvou: falta rodar o SQL.':''));
+    }catch(err){ lxStatus('ERRO: '+err.message); }
   }
 });
 const lxAdmBtn = document.createElement('button');
