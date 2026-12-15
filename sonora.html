@@ -181,6 +181,25 @@ body.has-track #player-bar{animation:pop .55s cubic-bezier(.34,1.56,.64,1)}
 .modal-backdrop.open{animation:fade .25s}.modal-backdrop.open .modal{animation:sheet .5s cubic-bezier(.22,1,.36,1)}
 .dropdown.open{animation:pop .22s cubic-bezier(.34,1.56,.64,1);transform-origin:top right}
 .toast{animation:up .4s cubic-bezier(.34,1.56,.64,1)}
+
+@property --c1{syntax:'<color>';inherits:true;initial-value:rgb(10,132,255)}
+@property --c2{syntax:'<color>';inherits:true;initial-value:rgb(90,200,250)}
+@property --c3{syntax:'<color>';inherits:true;initial-value:rgb(60,70,210)}
+#player-bar{background:rgba(20,20,24,.3);transition:--c1 1.4s ease,--c2 1.4s ease,--c3 1.4s ease}
+.mp-bg{position:absolute;inset:0;overflow:hidden;border-radius:inherit;z-index:0;pointer-events:none}
+.mp-bg i{position:absolute;border-radius:50%;filter:blur(22px);opacity:.95;will-change:transform}
+.mp-bg i:nth-child(1){left:-10%;top:-70%;width:55%;height:240%;background:var(--c1);animation:d1 7s ease-in-out infinite alternate}
+.mp-bg i:nth-child(2){left:28%;top:-90%;width:50%;height:260%;background:var(--c2);animation:d2 9s ease-in-out infinite alternate}
+.mp-bg i:nth-child(3){left:58%;top:-60%;width:55%;height:230%;background:var(--c3);animation:d3 8s ease-in-out infinite alternate}
+.mp-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.3))}
+@keyframes d1{to{transform:translate(45%,18%) scale(1.25)}}
+@keyframes d2{to{transform:translate(-40%,-14%) scale(1.3)}}
+@keyframes d3{to{transform:translate(-55%,22%) scale(1.15)}}
+body:not(.is-playing) .mp-bg i{animation-play-state:paused}
+#player-bar>*:not(.mp-bg),#player-bar button{position:relative;z-index:1}
+#player-bar .player-artist{color:rgba(255,255,255,.78)}
+@keyframes bump{40%{transform:scale(1.05)}}
+body.has-track #player-bar.bump{animation:bump .45s cubic-bezier(.34,1.56,.64,1)}
 </style>
 </head>
 <body>
@@ -249,6 +268,7 @@ body.has-track #player-bar{animation:pop .55s cubic-bezier(.34,1.56,.64,1)}
 
   <!-- ===================== PLAYER BAR ===================== -->
   <footer class="player-bar" id="player-bar">
+    <div class="mp-bg"><i></i><i></i><i></i></div>
     <div class="player-bar-progress-track"><div class="player-bar-progress-fill" id="player-bar-progress"></div></div>
     <div class="player-track" id="player-track-open">
       <div class="player-cover" id="player-cover"><img id="player-cover-img" alt=""></div>
@@ -1747,6 +1767,7 @@ function updatePlayButtonState(){
 function updateNowPlayingUI(song){
   document.body.classList.add('has-track');
   syncFav(song);
+  applyPalette(song.cover_url);
   { const a=$('#np-art-img'); a.style.animation='none'; void a.offsetWidth; a.style.animation='fade .5s'; }
   const cover = song.cover_url || '';
   $('#player-title').textContent = song.title;
@@ -1850,9 +1871,9 @@ $('#np-btn-shuffle').addEventListener('click', ()=>{ shuffleOn=!shuffleOn; build
 $('#np-btn-repeat').addEventListener('click', ()=> $('#btn-repeat').click());
 
 const npEl = document.getElementById('now-playing');
-$('#btn-expand').addEventListener('click', ()=>{ if(!queue[queueIndex]) return; npEl.classList.add('open'); renderQueueList(); });
-$('#player-track-open').addEventListener('click', ()=>{ if(!queue[queueIndex]) return; npEl.classList.add('open'); renderQueueList(); });
-$('#btn-collapse').addEventListener('click', ()=>{ if(isMobileView()) genieMinimize(); else npEl.classList.remove('open'); });
+$('#btn-expand').addEventListener('click', openNP);
+$('#player-track-open').addEventListener('click', openNP);
+$('#btn-collapse').addEventListener('click', genieMinimize);
 
 let favs=new Set(JSON.parse(localStorage.getItem('sonora_favs')||'[]'));
 function favSongs(){ return songs.filter(s=>favs.has(s.id)); }
@@ -1899,12 +1920,34 @@ function renderView(){
   c.classList.remove('enter'); void c.offsetWidth; c.classList.add('enter');
 }
 
-/* Fechar o "Tocando agora": a tela acompanha o dedo; ao soltar, desce até o mini player ou volta com mola */
+/* Tocando agora: abre saindo da foto do mini player e fecha entrando nela */
+function npSet(p){
+  if(p<=0){ npEl.style.transform=''; npEl.style.borderRadius=''; npEl.style.opacity=''; return; }
+  const cv=$('#player-cover').getBoundingClientRect(), W=innerWidth, H=innerHeight;
+  if(!cv.width){ npEl.style.transform=`translateY(${p*105}%)`; return; }
+  const tx=cv.left+cv.width/2-W/2, ty=cv.top+cv.height/2-H/2, sx=cv.width/W, sy=cv.height/H;
+  npEl.style.transform=`translate(${tx*p}px,${ty*p}px) scale(${1+(sx-1)*p},${1+(sy-1)*p})`;
+  npEl.style.borderRadius=Math.min(190,40+150*p*p)+'px';
+  npEl.style.opacity=String(1-Math.max(0,(p-.6)/.4));
+}
+function openNP(){
+  if(!queue[queueIndex]) return;
+  renderQueueList();
+  if(npEl.classList.contains('open')) return;
+  npEl.style.transition='none'; npSet(1); npEl.classList.add('open'); void npEl.offsetHeight;
+  npEl.style.transition='transform .55s cubic-bezier(.32,.72,0,1),border-radius .55s,opacity .3s .1s';
+  npSet(0);
+  setTimeout(()=>{ npEl.style.transition=''; },620);
+}
 function genieMinimize(){
   npEl.classList.remove('dragging');
-  npEl.style.transition='transform .5s cubic-bezier(.32,.72,0,1)';
-  npEl.style.transform='translateY(105%)';
-  setTimeout(()=>{ npEl.classList.remove('open'); npEl.style.transition=''; npEl.style.transform=''; npEl.style.borderRadius=''; },500);
+  npEl.style.transition='transform .5s cubic-bezier(.32,.72,0,1),border-radius .5s,opacity .45s ease-in';
+  npSet(1);
+  const bar=$('#player-bar');
+  setTimeout(()=>{
+    npEl.style.transition='none'; npEl.classList.remove('open'); npSet(0); void npEl.offsetHeight; npEl.style.transition='';
+    bar.classList.add('bump'); setTimeout(()=>bar.classList.remove('bump'),500);
+  },500);
 }
 (function(){
   const body=$('.np-body',npEl);
@@ -1923,17 +1966,49 @@ function genieMinimize(){
     }
     if(e.cancelable) e.preventDefault();
     const dt=e.timeStamp-lastT; if(dt>0) vel=(t.clientY-lastY)/dt; lastY=t.clientY; lastT=e.timeStamp;
-    npEl.style.transform=`translateY(${Math.max(0,dy)}px)`;
-    npEl.style.borderRadius=Math.min(38,dy/4)+'px';
+    npSet(Math.min(1,Math.max(0,dy)/380));
   },{passive:false});
   const end=()=>{
     if(!track) return; track=false; if(!drag) return; drag=false;
     npEl.classList.remove('dragging'); void npEl.offsetHeight;
-    if(dy>150||vel>0.6) genieMinimize();
-    else { npEl.style.transition='transform .6s cubic-bezier(.34,1.56,.64,1), border-radius .6s'; npEl.style.transform=''; npEl.style.borderRadius=''; setTimeout(()=>npEl.style.transition='',620); }
+    if(dy>120||vel>0.6) genieMinimize();
+    else { npEl.style.transition='transform .55s cubic-bezier(.34,1.56,.64,1),border-radius .5s,opacity .3s'; npSet(0); setTimeout(()=>{ npEl.style.transition=''; },600); }
   };
   npEl.addEventListener('touchend',end); npEl.addEventListener('touchcancel',end);
 })();
+
+/* Paleta da capa -> cores do fundo animado do mini player */
+const palCache={}, PAL_DEF=[[10,132,255],[90,200,250],[60,70,210]];
+function palette(url,cb){
+  if(palCache[url]) return cb(palCache[url]);
+  const im=new Image(); im.crossOrigin='anonymous';
+  im.onload=()=>{
+    try{
+      const N=20,k=document.createElement('canvas'); k.width=k.height=N;
+      const x=k.getContext('2d'); x.drawImage(im,0,0,N,N);
+      const d=x.getImageData(0,0,N,N).data, B={};
+      for(let i=0;i<d.length;i+=4){
+        const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+        if(mx<30||mn>235) continue;
+        const key=(r>>5)+','+(g>>5)+','+(b>>5), o=B[key]||(B[key]={r:0,g:0,b:0,n:0,s:0});
+        o.r+=r;o.g+=g;o.b+=b;o.n++;o.s+=(mx-mn);
+      }
+      const L=Object.values(B).map(o=>({c:[o.r/o.n,o.g/o.n,o.b/o.n].map(Math.round),w:o.n*(1+o.s/o.n/60)})).sort((a,b)=>b.w-a.w);
+      const out=[];
+      for(const o of L){ if(out.every(p=>Math.abs(p[0]-o.c[0])+Math.abs(p[1]-o.c[1])+Math.abs(p[2]-o.c[2])>90)) out.push(o.c); if(out.length===3) break; }
+      if(!out.length) throw new Error('vazio');
+      while(out.length<3) out.push(out[out.length-1]);
+      const res=out.map(c=>{ const f=Math.max(1,175/Math.max(...c)); return c.map(v=>Math.min(255,Math.round(v*f))); });
+      palCache[url]=res; cb(res);
+    }catch(e){ cb(PAL_DEF); }
+  };
+  im.onerror=()=>cb(PAL_DEF); im.src=url;
+}
+function applyPalette(url){
+  const bar=$('#player-bar'), set=p=>p.forEach((c,i)=>bar.style.setProperty('--c'+(i+1),`rgb(${c})`));
+  if(!url) return set(PAL_DEF);
+  palette(url,set);
+}
 
 /* Mini player: arrastar para cima abre, para os lados troca de música */
 (function(){
@@ -1943,7 +2018,7 @@ function genieMinimize(){
   bar.addEventListener('touchend',()=>{
     if(!on) return; on=false;
     bar.style.transition='transform .45s cubic-bezier(.34,1.56,.64,1)'; bar.style.transform='';
-    if(dy<-35&&Math.abs(dy)>Math.abs(dx)){ if(queue[queueIndex]){ npEl.classList.add('open'); renderQueueList(); } }
+    if(dy<-35&&Math.abs(dy)>Math.abs(dx)){ openNP(); }
     else if(dx<-60) playNext(); else if(dx>60) playPrev();
     setTimeout(()=>bar.style.transition='',460);
   });
@@ -1955,7 +2030,7 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Space'){ e.preventDefault(); e.target.blur?.(); togglePlay(); }
   else if(e.key==='ArrowRight'){ if(e.shiftKey) playNext(); else if(audio.duration) audio.currentTime=Math.min(audio.duration,audio.currentTime+10); }
   else if(e.key==='ArrowLeft'){ if(e.shiftKey) playPrev(); else audio.currentTime=Math.max(0,audio.currentTime-10); }
-  else if(e.key==='Escape'&&npEl.classList.contains('open')){ if(isMobileView()) genieMinimize(); else npEl.classList.remove('open'); }
+  else if(e.key==='Escape'&&npEl.classList.contains('open')) genieMinimize();
 });
 
 function renderQueueList(){
