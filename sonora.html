@@ -236,6 +236,10 @@ body:not(.is-playing) .np-bg i{animation-play-state:paused}
 #stv .stvs button.on{background:#fff;color:#000}
 #stv .stvs{max-height:none;overflow:visible}#stv .stvs button small{display:block;font-size:12px;font-weight:600;opacity:.65;margin-top:2px}
 #stv .stbody:has(#stlt){height:calc(var(--vh,100vh)*.45)}@media(min-width:900px){#stv .stbody:has(#stlt){height:auto}}
+#lx{background:var(--lx-bg,#17171a);transition:background .6s}
+.lx-eras{display:none;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}#lx.editor .lx-eras{display:flex}
+.lx-eras button{width:24px;height:24px;border-radius:50%;border:2px solid transparent;font-size:13px;line-height:1;opacity:.85}.lx-eras button.on{border-color:#fff;opacity:1;transform:scale(1.15)}
+.lx-eras .none{background:rgba(255,255,255,.16)}
 </style>
 </head>
 <body>
@@ -2160,8 +2164,11 @@ const LX_SQL = `create table if not exists public.lyrics (
 alter table public.lyrics enable row level security;
 drop policy if exists lyrics_all on public.lyrics;
 create policy lyrics_all on public.lyrics for all to anon, authenticated using (true) with check (true);
-grant select, insert, update, delete on public.lyrics to anon, authenticated;`;
+grant select, insert, update, delete on public.lyrics to anon, authenticated;
+alter table public.lyrics add column if not exists era text;`;
 const LX = { cache:new Map(), jobs:new Map(), chain:Promise.resolve(), song:null, data:null, els:[], cur:-2, raf:0, userScroll:0, noTable:false, showTr:localStorage.getItem('sonora_tr')!=='0' };
+const LX_ERAS = [['Debut','#2ea58b'],['Fearless','#d4a64a'],['Speak Now','#7b4a9e'],['Red','#a4262c'],['1989','#6fb7d6'],['Reputation','#3a3a3d'],['Lover','#f0a0c4'],['Folklore','#9a9a94'],['Evermore','#8a5a2b'],['Midnights','#26336f'],['The Tortured Poets Department','#cdbfa8'],['The Life of a Showgirl','#e8742c']];
+const lxApplyEra = id => { const c = (LX_ERAS.find(e=>e[0]===id)||[])[1]; lxRoot.style.setProperty('--lx-bg', c ? `color-mix(in srgb, ${c} 42%, #000)` : '#17171a'); lxRoot.querySelectorAll('.lx-eras button').forEach(b=>b.classList.toggle('on', b.dataset.era===(id||''))); };
 const lxKey = () => localStorage.getItem('sonora_groq_key') || '';
 const lxEl = () => localStorage.getItem('sonora_eleven_key') || '';
 const lxStt = () => lxEl() || lxKey();
@@ -2182,7 +2189,11 @@ async function lxSave(song, row){
   row = { ...row, song_id:String(song.id), audio_url:song.audio_url, updated_at:new Date().toISOString() };
   LX.cache.set(row.song_id, row);
   if(!canEdit()) return;
-  const { error } = await supabase.from('lyrics').upsert(row);
+  let { error } = await supabase.from('lyrics').upsert(row);
+  if(error && 'era' in row){
+    const { era, ...sem } = row; ({ error } = await supabase.from('lyrics').upsert(sem));
+    if(!error){ showToast('Copie o SQL atualizado em “Letras automáticas” e rode de novo para salvar a era.','error'); return; }
+  }
   if(error){ LX.noTable = true; showToast('Letra gerada, mas não foi salva. Rode o SQL no Supabase.','error'); }
 }
 
@@ -2318,7 +2329,7 @@ function lxGenerate(song, { force=false }={}){
       if(!row) return null;
       if(!row.lines.length) row.source = 'none';
     }
-    row = { lines:row.lines.map(l=>({ ...l })), source:row.source, lang:row.lang||null, shift:row.shift||0 };
+    row = { lines:row.lines.map(l=>({ ...l })), era:LX.cache.get(id)?.era||null, source:row.source, lang:row.lang||null, shift:row.shift||0 };
     if(row.lines.length && lxKey() && canEdit()){
       lxStatus('Traduzindo “'+song.title+'”…');
       try{ await lxTranslate(row, song); }catch(e){ console.warn(e); showToast('Tradução falhou: '+e.message,'error'); }
@@ -2350,11 +2361,11 @@ async function lxAll(){
 /* ---------- tela ---------- */
 const lxRoot = document.createElement('div');
 lxRoot.id = 'lx';
-lxRoot.innerHTML = `<div class="lx-bg"><img alt=""></div>
+lxRoot.innerHTML = `
 <header><img class="lx-cv" alt=""><div class="lx-meta"><b></b><span></span></div>
 <button data-a="tr">Tradução</button><button data-a="x" aria-label="Fechar">✕</button></header>
 <div class="lx-scroll"></div>
-<footer><div class="lx-tools"><button data-a="m">−0,2s</button><button data-a="p">+0,2s</button><button data-a="redo">Refazer ouvindo o áudio</button></div>
+<footer><div class="lx-eras">${LX_ERAS.map(([n,c])=>`<button data-era="${n}" title="${n}" style="background:${c}"></button>`).join('')}<button data-era="" title="Sem era" class="none">×</button></div><div class="lx-tools"><button data-a="m">−0,2s</button><button data-a="p">+0,2s</button><button data-a="redo">Refazer ouvindo o áudio</button></div>
 <div class="lx-ctl"><button data-a="prev" aria-label="Anterior">⏮︎</button><button data-a="play" aria-label="Tocar ou pausar">⏯︎</button><button data-a="next" aria-label="Próxima">⏭︎</button></div></footer>`;
 document.body.appendChild(lxRoot);
 const lxBox = $('.lx-scroll', lxRoot);
@@ -2411,16 +2422,16 @@ function lxTick(){
 }
 async function lxSong(song){
   LX.song = song; LX.data = null;
-  $('.lx-bg img',lxRoot).src = $('.lx-cv',lxRoot).src = song.cover_url || '';
+  $('.lx-cv',lxRoot).src = song.cover_url || ''; lxApplyEra(null);
   $('.lx-meta b',lxRoot).textContent = song.title;
   $('.lx-meta span',lxRoot).textContent = song.artist || '';
   if(!lxRoot.classList.contains('open')){ if(canEdit()) lxGenerate(song).catch(()=>{}); return; }
   lxMessage('Carregando letra…'); lxBox.scrollTop = 0;
   try{
     let row = await lxGet(song);
-    if(row && LX.song===song){ LX.data=row; lxRender(); }
+    if(row && LX.song===song){ LX.data=row; lxApplyEra(row.era); lxRender(); }
     row = await lxGenerate(song);
-    if(LX.song===song){ LX.data=row; lxRender(); }
+    if(LX.song===song){ LX.data=row; lxApplyEra(row?.era); lxRender(); }
   }catch(e){ if(LX.song===song && !LX.data) lxMessage(e.message); }
 }
 function lxOpen(){
@@ -2430,6 +2441,11 @@ function lxOpen(){
 }
 function lxClose(){ lxRoot.classList.remove('open'); cancelAnimationFrame(LX.raf); }
 lxRoot.addEventListener('click', async e=>{
+  const era = e.target.closest('[data-era]');
+  if(era){
+    if(!LX.data) return showToast('Espere a letra carregar para escolher a era.');
+    LX.data.era = era.dataset.era || null; lxApplyEra(LX.data.era); await lxSave(LX.song, LX.data); return;
+  }
   const a = e.target.closest('button')?.dataset.a; if(!a) return;
   if(a==='x') lxClose();
   if(a==='play') togglePlay();
