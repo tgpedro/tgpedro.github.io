@@ -240,6 +240,18 @@ body:not(.is-playing) .np-bg i{animation-play-state:paused}
 .lx-eras{display:none;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}#lx.editor .lx-eras{display:flex}
 .lx-eras button{width:24px;height:24px;border-radius:50%;border:2px solid transparent;font-size:13px;line-height:1;opacity:.85}.lx-eras button.on{border-color:#fff;opacity:1;transform:scale(1.15)}
 .lx-eras .none{background:rgba(255,255,255,.16)}
+#rem-tv{position:fixed;inset:0;z-index:155;display:none;place-items:center;text-align:center;background:#0b0b0d}#rem-tv.open{display:grid}
+#rem-tv p{font-size:clamp(16px,2.2vw,26px);opacity:.75;max-width:760px;margin:0 auto}#rem-tv b{display:block;font-size:clamp(64px,14vw,180px);letter-spacing:.14em;margin:.2em 0;font-variant-numeric:tabular-nums}
+#rem-badge{position:fixed;right:16px;bottom:12px;z-index:156;display:none;font-size:13px;opacity:.5}#rem-badge.open{display:block}
+#rem-mini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sb,0px) + 76px);z-index:140;width:min(480px,calc(100% - 20px));display:none;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:rgba(40,40,44,.94);backdrop-filter:blur(20px);cursor:pointer}
+#rem-mini.open{display:flex}@media(min-width:861px){#rem-mini{bottom:16px}}
+#rem-mini img{width:40px;height:40px;border-radius:8px;object-fit:cover;background:#333}#rem-mini div{flex:1;min-width:0;display:grid}#rem-mini div>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rem-mini span{font-size:12px;opacity:.6}
+#rem-mini button{padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.14);font-size:15px}
+#rem-modal{position:fixed;inset:0;z-index:250;display:none;place-items:center;background:rgba(0,0,0,.65)}#rem-modal.open{display:grid}
+#rem-modal>div{width:min(400px,calc(100% - 24px));padding:22px;border-radius:24px;background:#26262a;display:grid;gap:10px;font-size:14px}#rem-modal p{opacity:.65;margin:0 0 8px}
+#rem-modal input{height:48px;border:0;border-radius:12px;background:#3a3a3f;color:#fff;text-align:center;font-size:20px;letter-spacing:.2em}#rem-modal .lx-go{background:var(--ac)}
+.lx-rem{display:none;align-items:center;gap:10px;margin-bottom:6px;font-size:12px}#lx.ctl .lx-rem{display:flex}.lx-rem #lx-seek{flex:1}.lx-rem #lx-vol{width:80px}
+#lx.tv header button,#lx.tv footer{display:none}#lx.tv .lx-scroll{max-width:1200px}#lx.tv .lx-line{font-size:clamp(34px,5vw,64px)}
 </style>
 </head>
 <body>
@@ -1583,6 +1595,7 @@ function buildShuffleOrder(){
   }
 }
 function playFromList(list, startIndex, context){
+  if(REM.mode==='ctl'){ remSend({t:'play', ids:list.map(s=>s.id), i:startIndex}); if(!lxRoot.classList.contains('open')) setTimeout(()=>REM.song&&lxOpen(),400); return; }
   queue = list.slice();
   queueIndex = startIndex;
   queueContext = context;
@@ -1714,6 +1727,7 @@ attachAudioListeners(audio);
 attachAudioListeners(nextAudio);
 
 function togglePlay(){
+  if(REM.mode==='ctl') return remSend({t:'toggle'});
   if(!queue[queueIndex]) return;
   if(isLoadingTrack) return;
   unlockAudio();
@@ -1733,12 +1747,14 @@ function stopPlayback(){
   updatePlayButtonState();
 }
 function playNext(){
+  if(REM.mode==='ctl') return remSend({t:'next'});
   const idx = nextIndex();
   if(idx === -1){ isPlaying=false; updatePlayButtonState(); return; }
   queueIndex = idx;
   loadAndPlayCurrent();
 }
 function playPrev(){
+  if(REM.mode==='ctl') return remSend({t:'prev'});
   if(audio.currentTime > 3){ audio.currentTime = 0; return; }
   const idx = prevIndexOf();
   if(idx === -1) return;
@@ -2366,7 +2382,7 @@ lxRoot.innerHTML = `
 <button data-a="tr">Tradução</button><button data-a="x" aria-label="Fechar">✕</button></header>
 <div class="lx-scroll"></div>
 <footer><div class="lx-eras">${LX_ERAS.map(([n,c])=>`<button data-era="${n}" title="${n}" style="background:${c}"></button>`).join('')}<button data-era="" title="Sem era" class="none">×</button></div><div class="lx-tools"><button data-a="m">−0,2s</button><button data-a="p">+0,2s</button><button data-a="redo">Refazer ouvindo o áudio</button></div>
-<div class="lx-ctl"><button data-a="prev" aria-label="Anterior">⏮︎</button><button data-a="play" aria-label="Tocar ou pausar">⏯︎</button><button data-a="next" aria-label="Próxima">⏭︎</button></div></footer>`;
+<div class="lx-rem"><input type="range" id="lx-seek" min="0" max="1000" value="0" aria-label="Posição"><span id="lx-time">0:00</span><input type="range" id="lx-vol" min="0" max="100" value="80" aria-label="Volume"><button data-a="trtv" style="padding:6px 10px;border-radius:14px;background:rgba(255,255,255,.16)">Tradução na TV</button></div><div class="lx-ctl"><button data-a="prev" aria-label="Anterior">⏮︎</button><button data-a="play" aria-label="Tocar ou pausar">⏯︎</button><button data-a="next" aria-label="Próxima">⏭︎</button></div></footer>`;
 document.body.appendChild(lxRoot);
 const lxBox = $('.lx-scroll', lxRoot);
 ['wheel','touchmove','pointerdown'].forEach(ev=>lxBox.addEventListener(ev, ()=>LX.userScroll=performance.now(), {passive:true}));
@@ -2397,7 +2413,7 @@ function lxRender(){
       el.appendChild(main);
       [['lx-r',line.r],['lx-tr',line.tr]].forEach(([c,v])=>{ if(v){ const x=document.createElement('div'); x.className=c; x.textContent=v; el.appendChild(x); } });
     } else el.innerHTML = '<i></i><i></i><i></i>';
-    el.onclick = ()=>{ audio.currentTime = Math.max(0, s + (d.shift||0)); LX.userScroll = 0; if(!isPlaying) togglePlay(); };
+    el.onclick = ()=>{ lxSeek(Math.max(0, s + (d.shift||0))); LX.userScroll = 0; };
     lxBox.appendChild(el); LX.els.push(item);
   };
   let last = 0;
@@ -2407,7 +2423,7 @@ function lxTick(){
   if(!lxRoot.classList.contains('open')) return;
   LX.raf = requestAnimationFrame(lxTick);
   if(!LX.els.length) return;
-  const t = audio.currentTime - (LX.data.shift||0);
+  const t = lxNow() - (LX.data.shift||0);
   let i = -1; while(i+1 < LX.els.length && LX.els[i+1].s <= t+.15) i++;
   if(i !== LX.cur){
     LX.cur = i;
@@ -2425,6 +2441,7 @@ async function lxSong(song){
   $('.lx-cv',lxRoot).src = song.cover_url || ''; lxApplyEra(null);
   $('.lx-meta b',lxRoot).textContent = song.title;
   $('.lx-meta span',lxRoot).textContent = song.artist || '';
+  if(REM.mode==='rcv'){ lxRoot.classList.add('open','tv'); cancelAnimationFrame(LX.raf); lxTick(); }
   if(!lxRoot.classList.contains('open')){ if(canEdit()) lxGenerate(song).catch(()=>{}); return; }
   lxMessage('Carregando letra…'); lxBox.scrollTop = 0;
   try{
@@ -2435,7 +2452,7 @@ async function lxSong(song){
   }catch(e){ if(LX.song===song && !LX.data) lxMessage(e.message); }
 }
 function lxOpen(){
-  const s = queue[queueIndex]; if(!s) return;
+  const s = REM.mode==='ctl' ? REM.song : queue[queueIndex]; if(!s) return;
   lxRoot.classList.add('open'); lxRoot.classList.toggle('editor', canEdit());
   lxSong(s); cancelAnimationFrame(LX.raf); lxTick();
 }
@@ -2447,6 +2464,7 @@ lxRoot.addEventListener('click', async e=>{
     LX.data.era = era.dataset.era || null; lxApplyEra(LX.data.era); await lxSave(LX.song, LX.data); return;
   }
   const a = e.target.closest('button')?.dataset.a; if(!a) return;
+  if(a==='trtv') return remSend({t:'tr'});
   if(a==='x') lxClose();
   if(a==='play') togglePlay();
   if(a==='next') playNext();
@@ -3263,12 +3281,12 @@ async function abrirStory(tipo,k,mus){
 
 
 return async (fromLyrics)=>{
-  const s=queue[queueIndex]; if(!s) return;
+  const s=REM.mode==='ctl'?REM.song:queue[queueIndex]; if(!s) return;
   await lxGet(s).catch(()=>{});
   const k=String(s.id); S.meta[k]={t:s.title,a:s.artist||'',id:s.id};
   const d=(LX.song&&LX.song.id===s.id&&LX.data)||LX.cache.get(k);
   const lines=d?.lines||[];
-  const t=audio.currentTime-(d?.shift||0);
+  const t=lxNow()-(d?.shift||0);
   const cur=[...lines].reverse().find(l=>l.s<=t+.15)||lines[0];
   abrirStory('resenha',k,{t:s.title,ms:0,versos:[...new Set(lines.map(l=>l.t))],map:Object.fromEntries(lines.filter(l=>l.tr).map(l=>[l.t,l.tr])),letra:fromLyrics?(cur?.t||''):null}).then(()=>{
     const ov=document.getElementById('stv');
@@ -3287,6 +3305,125 @@ return async (fromLyrics)=>{
   mk('lx-bar-btn',$('#btn-expand').parentElement,$('#btn-expand'),false);
   mk('st-ly',$('[data-a=x]',lxRoot).parentElement,$('[data-a=x]',lxRoot),true);
 }
+
+
+/* ===== CONTROLE REMOTO (estilo Spotify Connect) ===== */
+const REM = { mode:null, ch:null, code:'', st:null, at:0, song:null, drag:false, timer:0 };
+function lxNow(){ return REM.mode==='ctl' ? remPos() : audio.currentTime; }
+function remPos(){ const s=REM.st; return s ? s.pos + (s.playing ? (performance.now()-REM.at)/1000 : 0) : 0; }
+function lxSeek(t){
+  if(REM.mode==='ctl'){ remSend({t:'seek', pos:t}); if(!REM.st?.playing) remSend({t:'toggle'}); }
+  else { audio.currentTime = t; if(!isPlaying) togglePlay(); }
+}
+function remSend(m){ REM.ch?.send({ type:'broadcast', event:'m', payload:m }); }
+function remOpen(code, onMsg){
+  return new Promise(res=>{
+    REM.ch = supabase.channel('sonora-'+code, { config:{ broadcast:{ self:false } } });
+    REM.ch.on('broadcast', { event:'m' }, ({ payload })=>onMsg(payload)).subscribe(s=>{ if(s==='SUBSCRIBED') res(true); if(s==='CHANNEL_ERROR'||s==='TIMED_OUT') res(false); });
+  });
+}
+function remClose(){
+  clearInterval(REM.timer); if(REM.ch){ try{ supabase.removeChannel(REM.ch); }catch(e){} }
+  REM.ch=null; REM.mode=null; REM.st=null; REM.song=null;
+  lxRoot.classList.remove('ctl','tv'); rem$mini.classList.remove('open'); remTv.classList.remove('open'); remBadge.classList.remove('open');
+}
+const remCode = () => { let c = localStorage.getItem('sonora_rcv_code'); if(!c){ c = Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join(''); localStorage.setItem('sonora_rcv_code', c); } return c; };
+
+/* --- aparelho que TOCA (TV / PC) --- */
+async function remStartReceiver(){
+  if(!supabase) return showToast('Supabase não configurado.','error');
+  remClose(); unlockAudio();
+  REM.mode='rcv'; REM.code=remCode(); LX.showTr = localStorage.getItem('sonora_tv_tr')==='1';
+  const state = () => ({ t:'st', id:queue[queueIndex]?.id||null, playing:isPlaying, pos:audio.currentTime||0, dur:audio.duration||0, vol:audio.volume });
+  const push = () => remSend(state());
+  const ok = await remOpen(REM.code, m=>{
+    if(m.t==='hello') push();
+    if(m.t==='play'){ const l=m.ids.map(songById).filter(Boolean); if(l.length) playFromList(l, Math.min(m.i||0,l.length-1), 'remote'); remTv.classList.remove('open'); }
+    if(m.t==='toggle') togglePlay();
+    if(m.t==='next') playNext();
+    if(m.t==='prev') playPrev();
+    if(m.t==='seek') audio.currentTime = Math.max(0,m.pos);
+    if(m.t==='vol'){ audio.volume = nextAudio.volume = m.v; syncVolumeUI('x', m.v); }
+    if(m.t==='tr'){ LX.showTr=!LX.showTr; localStorage.setItem('sonora_tv_tr',LX.showTr?'1':'0'); lxRoot.classList.toggle('no-tr',!LX.showTr); }
+    setTimeout(push, 250);
+  });
+  if(!ok){ remClose(); return showToast('Não consegui conectar ao tempo real do Supabase.','error'); }
+  REM.timer = setInterval(push, 1000);
+  $('b', remTv).textContent = REM.code; remBadge.textContent = 'Código '+REM.code;
+  remTv.classList.add('open'); remBadge.classList.add('open'); remModal.classList.remove('open');
+}
+
+/* --- aparelho que CONTROLA (celular) --- */
+async function remConnect(code){
+  code = code.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==6) return showToast('O código tem 6 letras/números.','error');
+  if(!supabase) return showToast('Supabase não configurado.','error');
+  remClose();
+  let got = false;
+  const ok = await remOpen(code, m=>{
+    if(m.t!=='st') return;
+    got = true; REM.mode = 'ctl'; REM.st = m; REM.at = performance.now();
+    if(m.id !== REM.song?.id){ REM.song = songById(m.id)||null; if(REM.song) lxSong(REM.song); remMiniUI(); }
+  });
+  remSend({ t:'hello' });
+  await new Promise(r=>setTimeout(r,3500));
+  if(!ok || !got){ remClose(); return showToast('Não achei esse código. Abra “Usar como player” na TV e confira.','error'); }
+  localStorage.setItem('sonora_rem_code', code);
+  REM.code = code; REM.mode='ctl'; stopPlayback(); lxRoot.classList.add('ctl'); remModal.classList.remove('open');
+  rem$mini.classList.add('open'); remMiniUI();
+  clearInterval(REM.timer); REM.timer = setInterval(remTickUI, 500);
+  showToast('Conectado! Escolha uma música.');
+  if(REM.song) lxOpen();
+}
+function remMiniUI(){
+  const s = REM.song;
+  $('img',rem$mini).src = s?.cover_url||''; $('b',rem$mini).textContent = s ? s.title : 'Nada tocando';
+  $('span',rem$mini).textContent = 'Controlando '+REM.code;
+}
+function remTickUI(){
+  const st = REM.st; if(!st) return;
+  const pos = remPos(), pct = st.dur ? Math.min(1,pos/st.dur) : 0;
+  $('[data-a=pp]',rem$mini).textContent = st.playing ? '⏸︎' : '▶︎';
+  $('[data-a=play]',lxRoot).textContent = st.playing ? '⏸︎' : '▶︎';
+  if(!REM.drag) $('#lx-seek').value = Math.round(pct*1000);
+  $('#lx-time').textContent = formatTime(pos)+' / '+formatTime(st.dur);
+  if(!REM.volDrag) $('#lx-vol').value = Math.round((st.vol??.8)*100);
+}
+$('#lx-seek').addEventListener('input',()=>REM.drag=true);
+$('#lx-seek').addEventListener('change',e=>{ REM.drag=false; if(REM.st?.dur) remSend({t:'seek', pos:e.target.value/1000*REM.st.dur}); });
+$('#lx-vol').addEventListener('input',e=>{ REM.volDrag=true; remSend({t:'vol', v:e.target.value/100}); clearTimeout(REM.vt); REM.vt=setTimeout(()=>REM.volDrag=false,1500); });
+
+/* --- telas --- */
+const remTv = document.createElement('div'); remTv.id='rem-tv';
+remTv.innerHTML = '<div><p>No celular, abra o Sonora e toque em <i>Conectar</i> → <i>Controlar outro aparelho</i>. Digite o código:</p><b></b><p>Esta tela fica pronta para tocar assim que você escolher uma música.</p></div>';
+const remBadge = document.createElement('div'); remBadge.id='rem-badge';
+const rem$mini = document.createElement('div'); rem$mini.id='rem-mini';
+rem$mini.innerHTML = '<img alt=""><div><b></b><span></span></div><button data-a="pp" aria-label="Tocar ou pausar">⏸︎</button><button data-a="off" aria-label="Desconectar">Sair</button>';
+rem$mini.onclick = e=>{
+  const a = e.target.closest('button')?.dataset.a;
+  if(a==='pp') remSend({t:'toggle'}); else if(a==='off'){ lxClose(); remClose(); showToast('Desconectado.'); } else if(REM.song) lxOpen();
+};
+const remModal = document.createElement('div'); remModal.id='rem-modal';
+remModal.innerHTML = `<div><h3>Conectar aparelhos</h3>
+<button class="btn" data-a="rcv">Usar este aparelho como player (TV)</button>
+<p>Abra o Sonora na TV e toque aí. Vai aparecer um código.</p>
+<input id="rem-in" maxlength="6" placeholder="CÓDIGO DA TV" autocomplete="off" autocapitalize="characters">
+<button class="btn lx-go" data-a="ctl">Controlar outro aparelho</button>
+<button class="btn" data-a="x">Fechar</button></div>`;
+document.body.append(remTv, remBadge, rem$mini, remModal);
+remModal.onclick = e=>{
+  const a = e.target.dataset.a;
+  if(a==='x'||e.target===remModal) remModal.classList.remove('open');
+  if(a==='rcv') remStartReceiver();
+  if(a==='ctl') remConnect($('#rem-in').value);
+};
+{
+  const b = document.createElement('button'); b.className='btn'; b.textContent='Conectar'; b.title='Controlar ou ser controlado por outro aparelho';
+  b.onclick = ()=>{ $('#rem-in').value = localStorage.getItem('sonora_rem_code')||''; remModal.classList.add('open'); };
+  $('.topbar-spacer').after(b);
+}
+const remQ = new URLSearchParams(location.search);
+if(remQ.has('tv')) window.addEventListener('load', ()=>{ remModal.classList.add('open'); });
 
 (function init(){
   syncAddButtonVisibility();
