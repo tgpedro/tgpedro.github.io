@@ -234,6 +234,8 @@ body:not(.is-playing) .np-bg i{animation-play-state:paused}
 #stv .stvs{display:flex;flex-direction:column;gap:4px;max-height:150px;overflow-y:auto;flex-shrink:0}
 #stv .stvs button{text-align:left;padding:8px 12px;border-radius:10px;font-weight:700;font-size:14px;color:#8e8e93;flex-shrink:0}
 #stv .stvs button.on{background:#fff;color:#000}
+#stv .stvs{max-height:none;overflow:visible}#stv .stvs button small{display:block;font-size:12px;font-weight:600;opacity:.65;margin-top:2px}
+#stv .stbody:has(#stlt){height:calc(var(--vh,100vh)*.45)}@media(min-width:900px){#stv .stbody:has(#stlt){height:auto}}
 </style>
 </head>
 <body>
@@ -2780,7 +2782,7 @@ const ancora=(L,W,M)=>L.al==="left"?M:L.al==="right"?W-M:W/2;
 
 function lyricCfg(I,o,v){
   const vazio=!(o.letra||"").trim();
-  const txt=vazio?"Write the lyric\nexcerpt you want\nto share here":o.letra.trim();
+  const txt=vazio?"Toque nos versos\nque você quer\ncompartilhar":o.letra.trim().split("\n").flatMap(l=>{const tr=(o.map||{})[l];return !tr||!o.tm?[l]:o.tm===1?[tr]:[l,"\u2063"+tr]}).join("\n");
   const clar=I.pal[0].map(x=>Math.round(x+(255-x)*.5));
   const sobreClaro=!!(o.fundo&&v===5);
   const escuro=o.lc===2||(o.lc===0&&sobreClaro);
@@ -2810,14 +2812,14 @@ function ajustarLetra(g,L,maxW,maxH,fsMax,lhm,inq){
   let fs=Math.round(fsMax*L.mult),ls=[];
   for(;;){
     g.font=L.font(fs);
-    ls=base.split(/\n/).flatMap(p=>p.trim()?quebrarLinhas(g,p.trim(),maxW):[""]);
+    ls=base.split(/\n/).flatMap(p=>{const m=p.startsWith("\u2063");g.font=L.font(m?fs*.66:fs);const r=p.trim()?quebrarLinhas(g,p.replace("\u2063","").trim(),maxW):[""];return m?r.map(x=>"\u2063"+x):r});
     if(ls.length*fs*lhm<=maxH||fs<=30)break;
     fs-=4;
   }
   return {fs,ls,lh:fs*lhm};
 }
 function linhasLetra(g,L,T,ax,y){
-  T.ls.forEach((l,i)=>{if(l)texto(g,l,ax,y+T.fs*.9+i*T.lh,L.font(T.fs),L.main,L.al)});
+  T.ls.forEach((l,i)=>{const m=l.startsWith("\u2063");if(l)texto(g,l,ax,y+T.fs*.9+i*T.lh,L.font(m?T.fs*.66:T.fs),m?L.sub:L.main,L.al)});
 }
 /* Rodapé: capa pequena + título e artista, alinhado conforme a opção de alinhamento */
 function rodapeLetra(g,I,o,L,W,M,y,rod,comCapa){
@@ -2899,11 +2901,12 @@ function letraDestaque(c,I,v,o,L){
   let y=o.fundo?(H-h)/2:pad;
   T.ls.forEach((l,i)=>{
     if(!l)return;
-    g.font=L.font(T.fs);
+    const fz=l.startsWith("\u2063")?T.fs*.66:T.fs;
+    g.font=L.font(fz);
     const w=g.measureText(l).width,bw=w+2*padx;
     const bx=L.al==="left"?M:L.al==="right"?W-M-bw:(W-bw)/2,by=y+i*T.lh;
     g.fillStyle=L.vazio?"rgba(255,255,255,.5)":bar[0];rrect(g,bx,by,bw,T.fs*1.22,14);g.fill();
-    texto(g,l,bx+padx,by+T.fs*.93,L.font(T.fs),L.vazio?"rgba(16,16,18,.6)":bar[1],"left");
+    texto(g,l,bx+padx,by+T.fs*.93,L.font(fz),L.vazio?"rgba(16,16,18,.6)":bar[1],"left");
   });
   y+=th;
   if(ft){y+=80;rodapeLetra(g,I,o,L,W,M,y,rod,true);y+=ft}
@@ -3106,6 +3109,7 @@ async function abrirStory(tipo,k,mus){
   const temNota=tipo==="resenha"&&!!(mus?(S.u[tkey(mus.t,(S.meta[k]||{}).a)]||{}).r:(S.u[k]||{}).r);
   let v=0,tab=tipo==="resenha"?"estilo":"fundo";
   const o={fundo:true,estrelas:true,marca:true,mode:"res",lay:0,ly:0,letra:"",lf:0,la:1,lt:1,lc:0,lq:true,lcapa:true,linfo:true};
+  o.map=(mus&&mus.map)||{};o.tm=0;
   if(mus&&mus.letra!=null){o.mode="let";o.letra=mus.letra;tab="estilo"}
   const pal0=tipo==="resenha"?paletaDaImagem(A.capa,k):paletaDaImagem(A.fonte,P().handle||"acetato");
   const im0=tipo==="resenha"?A.capa:A.fonte;
@@ -3138,7 +3142,7 @@ async function abrirStory(tipo,k,mus){
     try{fundoStory(t.getContext("2d"),116,206,pal0,im0,i)}catch(e){}
     return swCache[i]=t.toDataURL("image/jpeg",.7);
   };
-  const tk=()=>[v,o.estrelas,o.marca,o.letra,o.lf,o.la,o.lt,o.lc,o.lq,o.lcapa,o.linfo].join("¦");
+  const tk=()=>[v,o.estrelas,o.marca,o.letra,o.lf,o.la,o.lt,o.lc,o.lq,o.lcapa,o.linfo,o.tm].join("¦");
   let thTok=0;
   const renderThumbs=()=>{
     if(tab!=="estilo"||tipo!=="resenha")return;
@@ -3179,7 +3183,8 @@ async function abrirStory(tipo,k,mus){
     }
     if(tab==="texto"){
       const vs=(mus&&mus.versos)||[];
-      return `${vs.length?`<div class="stvs">${vs.map((t,i)=>`<button class="${o.letra.split("\n").includes(t)?"on":""}" data-vs="${i}">${esc(t)}</button>`).join("")}</div>`:""}<textarea class="field" id="stlt" rows="3" maxlength="400" placeholder="Type or paste the excerpt you want to share">${esc(o.letra)}</textarea>
+      const temTr=Object.keys(o.map).length>0;
+      return `${temTr?seg("data-tm",["Original","Tradução","Os dois"],o.tm):vs.length?`<div class="sthint">Essa música não tem tradução salva.</div>`:`<div class="sthint">Essa música ainda não tem letra gerada.</div>`}${vs.length?`<div class="stvs">${vs.map((t,i)=>`<button class="${o.letra.split("\n").includes(t)?"on":""}" data-vs="${i}">${esc(t)}${o.map[t]?`<small>${esc(o.map[t])}</small>`:""}</button>`).join("")}</div>`:""}<textarea class="field" id="stlt" rows="3" maxlength="400" placeholder="Type or paste the excerpt you want to share">${esc(o.letra)}</textarea>
       <div class="opt"><span>Font</span>${seg("data-lf",LFONTS.map(f=>f[0]),o.lf)}</div>
       <div class="opt"><span>Align</span>${seg("data-la",["Left","Center","Right"],o.la)}</div>
       <div class="opt"><span>Size</span>${seg("data-lt",LTAM.map(t=>t[0]),o.lt)}</div>
@@ -3217,7 +3222,7 @@ async function abrirStory(tipo,k,mus){
     const t=e.target;
     const vb=t.closest("[data-vs]");
     if(vb){const vs=mus.versos,sel=new Set(o.letra.split("\n")),x=vs[+vb.dataset.vs];sel.has(x)?sel.delete(x):sel.add(x);o.letra=[...new Set(vs.filter(l=>sel.has(l)))].slice(0,6).join("\n");pintar();desenhar();return}
-    const bt=t.closest("[data-sttab]");if(bt){tab=bt.dataset.sttab;pintar();return}
+    const bt=t.closest("[data-sttab]");if(bt){tab=bt.dataset.sttab;pintar();ov.querySelector(".stvs .on")?.scrollIntoView({block:"nearest"});return}
     const md=t.closest("[data-md]");
     if(md){o.mode=md.dataset.md;if(o.mode==="let"&&!o.letra.trim())tab="texto";pintar();desenhar();return}
     const sl=t.closest("[data-sl]");
@@ -3228,7 +3233,7 @@ async function abrirStory(tipo,k,mus){
     }
     const sv=t.closest("[data-sv]");if(sv){v=+sv.dataset.sv;pintar();desenhar();return}
     const so=t.closest("[data-so]");if(so){o[so.dataset.so]=!o[so.dataset.so];pintar();desenhar();return}
-    for(const a of ["lf","la","lt","lc"]){
+    for(const a of ["lf","la","lt","lc","tm"]){
       const b=t.closest(`[data-${a}]`);
       if(b){o[a]=+b.dataset[a];pintar();desenhar();return}
     }
@@ -3241,14 +3246,15 @@ async function abrirStory(tipo,k,mus){
 }
 
 
-return (fromLyrics)=>{
+return async (fromLyrics)=>{
   const s=queue[queueIndex]; if(!s) return;
+  await lxGet(s).catch(()=>{});
   const k=String(s.id); S.meta[k]={t:s.title,a:s.artist||'',id:s.id};
-  const d=LX.song&&LX.song.id===s.id?LX.data:LX.cache.get(k);
+  const d=(LX.song&&LX.song.id===s.id&&LX.data)||LX.cache.get(k);
   const lines=d?.lines||[];
   const t=audio.currentTime-(d?.shift||0);
   const cur=[...lines].reverse().find(l=>l.s<=t+.15)||lines[0];
-  abrirStory('resenha',k,{t:s.title,ms:0,versos:[...new Set(lines.map(l=>l.t))],letra:fromLyrics?(cur?.t||''):null}).then(()=>{
+  abrirStory('resenha',k,{t:s.title,ms:0,versos:[...new Set(lines.map(l=>l.t))],map:Object.fromEntries(lines.filter(l=>l.tr).map(l=>[l.t,l.tr])),letra:fromLyrics?(cur?.t||''):null}).then(()=>{
     const ov=document.getElementById('stv');
     ov?.addEventListener('keydown',e=>{ if(e.key!=='Escape') e.stopPropagation(); });
   });
