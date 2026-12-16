@@ -55,6 +55,7 @@ small{color:var(--muted)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
 </head>
 <body>
 <main>
@@ -79,6 +80,7 @@ small{color:var(--muted)}
     <div class="card">
       <h2><span class="step">1</span>Escolher a tela e gerar o código</h2>
       <p>O navegador vai pedir para você escolher a tela, janela ou aba a compartilhar.</p>
+      <label style="display:block;margin-bottom:10px"><input type="checkbox" id="hAudio"> Incluir som do PC (deixa o QR maior)</label>
       <button id="hStart">Iniciar captura</button>
       <div class="status" id="hStatus1"></div>
     </div>
@@ -144,7 +146,51 @@ small{color:var(--muted)}
   function setStatus(el, msg, cls){ el.textContent = msg; el.className = "status" + (cls ? " "+cls : ""); }
 
   // Código compacto: JSON -> deflate -> base64
+  var NL = String.fromCharCode(10), CRLF = String.fromCharCode(13, 10);
+  var SDP_DICT = [
+    "v=0", "o=- 0 2 IN IP4 127.0.0.1", "s=-", "t=0 0", "a=group:BUNDLE 0", "a=group:BUNDLE 0 1", "a=msid-semantic: WMS",
+    "m=video 9 UDP/TLS/RTP/SAVPF 96", "m=audio 9 UDP/TLS/RTP/SAVPF 111", "c=IN IP4 0.0.0.0", "a=rtcp:9 IN IP4 0.0.0.0",
+    "a=ice-ufrag:", "a=ice-pwd:", "a=ice-options:trickle", "a=ice-options:trickle renomination", "a=fingerprint:sha-256 ",
+    "a=setup:actpass", "a=setup:active", "a=mid:0", "a=mid:1", "a=extmap:1 urn:ietf:params:rtp-hdrext:sdes:mid",
+    "a=sendonly", "a=recvonly", "a=inactive", "a=msid:", "a=rtcp-mux", "a=rtcp-rsize",
+    "a=rtpmap:96 VP8/90000", "a=rtpmap:111 opus/48000/2", "a=fmtp:111 minptime=10;useinbandfec=1",
+    "a=rtcp-fb:96 goog-remb", "a=rtcp-fb:96 nack", "a=rtcp-fb:96 nack pli", "a=ssrc: cname:", "a=ssrc: msid:",
+    "a=candidate: 1 udp 2113937151 .local  typ host generation 0 network-cost 999",
+    "a=candidate: 1 udp 2122260223  typ host generation 0 network-id 1 network-cost 10",
+    "a=candidate: 1 udp 1677729535  typ srflx raddr 0.0.0.0 rport  generation 0 network-id 1 network-cost 10",
+    "a=end-of-candidates", ""
+  ].join(NL);
+  function slimSdp(sdp){
+    return sdp.split(CRLF).filter(function(l){
+      if (!l) return true;
+      if (/^a=extmap/.test(l) && l.indexOf("sdes:mid") < 0) return false;
+      if (/^a=rtcp-fb:[0-9]+ (transport-cc|ccm fir)/.test(l)) return false;
+      if (/^a=ssrc:[0-9]+ (mslabel|label):/.test(l)) return false;
+      if (/^a=candidate:/.test(l)){ var p = l.split(" "); if (p[2].toLowerCase() !== "udp" || p[4].indexOf(":") >= 0) return false; }
+      return true;
+    }).join(NL);
+  }
   async function pack(obj){
+    try{
+      var enc = new TextEncoder(), dict = enc.encode(SDP_DICT);
+      var txt = (obj.t === "offer" ? "o" : "a") + slimSdp(obj.s);
+      var bytes = pako.deflateRaw(enc.encode(txt), {level:9, dictionary:dict});
+      var back = new TextDecoder().decode(pako.inflateRaw(bytes, {dictionary:dict}));
+      if (back !== txt) throw new Error("verify");
+      var s = ""; for (var i=0;i<bytes.length;i++) s += String.fromCharCode(bytes[i]);
+      return "2" + btoa(s);
+    }catch(e){ return packOld(obj); }
+  }
+  async function unpack(code){
+    code = code.replace(/\s+/g, "");
+    if (code.charAt(0) !== "2") return unpackOld(code);
+    var dict = new TextEncoder().encode(SDP_DICT);
+    var bin = atob(code.slice(1)), bytes = new Uint8Array(bin.length);
+    for (var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+    var txt = new TextDecoder().decode(pako.inflateRaw(bytes, {dictionary:dict}));
+    return {t: txt.charAt(0) === "o" ? "offer" : "answer", s: txt.slice(1).split(NL).join(CRLF)};
+  }
+  async function packOld(obj){
     var data = new TextEncoder().encode(JSON.stringify(obj));
     var bytes = data, prefix = "0";
     if (window.CompressionStream){
@@ -155,7 +201,7 @@ small{color:var(--muted)}
     var s = ""; for (var i=0;i<bytes.length;i++) s += String.fromCharCode(bytes[i]);
     return prefix + btoa(s);
   }
-  async function unpack(code){
+  async function unpackOld(code){
     code = code.replace(/\s+/g,"");
     var prefix = code.charAt(0), bin = atob(code.slice(1));
     var bytes = new Uint8Array(bin.length);
@@ -189,7 +235,7 @@ small{color:var(--muted)}
   function makeQR(el, text){
     el.innerHTML = "";
     if (!window.QRCode){ el.textContent = "Biblioteca de QR indisponível. Use copiar e colar."; return; }
-    try{ new QRCode(el, {text:text, width:360, height:360, correctLevel:QRCode.CorrectLevel.L}); }
+    try{ new QRCode(el, {text:text, width:320, height:320, correctLevel:QRCode.CorrectLevel.L}); }
     catch(e){ el.textContent = "Código grande demais para QR. Use copiar e colar."; }
   }
   async function decodeCanvas(cv){
@@ -263,13 +309,20 @@ small{color:var(--muted)}
     }
     try{
       setStatus(st, "Aguardando você escolher a tela…");
-      stream = await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30}, audio:true});
+      stream = await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30}, audio:$("hAudio").checked});
     }catch(e){
       return setStatus(st, "Captura cancelada ou bloqueada: " + (e.message || e.name), "err");
     }
     try{
       pc = new RTCPeerConnection(RTC_CFG);
       stream.getTracks().forEach(function(t){ pc.addTrack(t, stream); });
+      pc.getTransceivers().forEach(function(tr){
+        var k = tr.sender.track && tr.sender.track.kind;
+        if (!k || !tr.setCodecPreferences || !window.RTCRtpSender || !RTCRtpSender.getCapabilities) return;
+        var want = k === "video" ? "video/vp8" : "audio/opus";
+        var list = RTCRtpSender.getCapabilities(k).codecs.filter(function(c){ return c.mimeType.toLowerCase() === want; });
+        if (list.length){ try{ tr.setCodecPreferences(list); }catch(e){} }
+      });
       stream.getVideoTracks()[0].addEventListener("ended", function(){ setStatus($("hStatus3"), "Captura encerrada.", ""); });
       pc.onconnectionstatechange = function(){
         var s = pc.connectionState, el = $("hStatus3");
