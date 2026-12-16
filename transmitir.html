@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Tela do PC no celular</title>
+<meta name="claude:search" content="Ferramenta para transmitir a tela do computador para o celular usando WebRTC direto entre os dois aparelhos. O PC gera um código, o celular responde com outro, e a tela aparece em tempo real. Parecido com espelhamento de tela ou screen sharing sem servidor.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --text:#14181f; --muted:#5b6472; --line:#dfe3e9;
+  --accent:#2f6df6; --accent-text:#ffffff; --ok:#12805c; --err:#c23030;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1218; --card:#181c24; --text:#e8ebf0; --muted:#98a1b0; --line:#2a303b;
+    --accent:#5b8cff; --accent-text:#0b1020; --ok:#4cc9a0; --err:#ff7b7b;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1218; --card:#181c24; --text:#e8ebf0; --muted:#98a1b0; --line:#2a303b;
+  --accent:#5b8cff; --accent-text:#0b1020; --ok:#4cc9a0; --err:#ff7b7b; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;margin:8px 0 4px}
+p.lead{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.card h2{font-size:1.05rem;margin:0 0 6px}
+.card p{margin:0 0 12px;color:var(--muted);font-size:.95rem}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 16px;cursor:pointer;background:var(--accent);color:var(--accent-text)}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>button{flex:1 1 200px}
+textarea{width:100%;min-height:110px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--text);font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;margin-bottom:10px}
+.status{font-size:.9rem;color:var(--muted);margin-top:8px;min-height:1.3em}
+.status.ok{color:var(--ok)} .status.err{color:var(--err)}
+.hidden{display:none}
+.step{display:inline-block;background:var(--accent);color:var(--accent-text);border-radius:999px;width:22px;height:22px;text-align:center;font-size:.8rem;line-height:22px;margin-right:6px}
+#stage{position:relative;background:#000;border-radius:14px;overflow:hidden;margin-bottom:12px}
+#stage video{width:100%;max-height:70vh;display:block;background:#000}
+.back{background:none;border:0;color:var(--muted);padding:4px 0;margin-bottom:6px;font-weight:500}
+small{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Tela do PC no celular</h1>
+  <p class="lead">A imagem vai direto de um aparelho para o outro (WebRTC), sem passar por servidor. Use os dois na mesma rede Wi-Fi para melhor qualidade.</p>
+
+  <!-- Escolha -->
+  <section id="home">
+    <div class="card">
+      <h2>Qual aparelho é este?</h2>
+      <p>Abra esta mesma página no PC e no celular e escolha o papel de cada um.</p>
+      <div class="row">
+        <button id="btnHost">Sou o PC (transmitir)</button>
+        <button id="btnViewer" class="ghost">Sou o celular (assistir)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PC -->
+  <section id="host" class="hidden">
+    <button class="back" data-back>← Voltar</button>
+    <div class="card">
+      <h2><span class="step">1</span>Escolher a tela e gerar o código</h2>
+      <p>O navegador vai pedir para você escolher a tela, janela ou aba a compartilhar.</p>
+      <button id="hStart">Iniciar captura</button>
+      <div class="status" id="hStatus1"></div>
+    </div>
+    <div class="card hidden" id="hStep2">
+      <h2><span class="step">2</span>Enviar o código para o celular</h2>
+      <p>Copie e mande para o celular (WhatsApp, Telegram, e-mail para você mesmo…) e cole lá.</p>
+      <textarea id="hOffer" readonly></textarea>
+      <button class="ghost" id="hCopy">Copiar código</button>
+    </div>
+    <div class="card hidden" id="hStep3">
+      <h2><span class="step">3</span>Colar a resposta do celular</h2>
+      <textarea id="hAnswer" placeholder="Cole aqui o código de resposta gerado no celular"></textarea>
+      <button id="hConnect">Conectar</button>
+      <button class="ghost" id="hStop">Parar transmissão</button>
+      <div class="status" id="hStatus3"></div>
+    </div>
+  </section>
+
+  <!-- Celular -->
+  <section id="viewer" class="hidden">
+    <button class="back" data-back>← Voltar</button>
+    <div id="stage" class="hidden">
+      <video id="vid" autoplay playsinline muted></video>
+    </div>
+    <div class="row hidden" id="vControls" style="margin-bottom:14px">
+      <button id="vFull">Tela cheia</button>
+      <button id="vSound" class="ghost">Ativar som</button>
+    </div>
+    <div class="card" id="vCard1">
+      <h2><span class="step">1</span>Colar o código do PC</h2>
+      <textarea id="vOffer" placeholder="Cole aqui o código gerado no PC"></textarea>
+      <button id="vGen">Gerar resposta</button>
+      <div class="status" id="vStatus1"></div>
+    </div>
+    <div class="card hidden" id="vCard2">
+      <h2><span class="step">2</span>Enviar a resposta para o PC</h2>
+      <p>Copie este código e cole no passo 3 da página do PC.</p>
+      <textarea id="vAnswer" readonly></textarea>
+      <button class="ghost" id="vCopy">Copiar resposta</button>
+      <div class="status" id="vStatus2"></div>
+    </div>
+  </section>
+
+  <p><small>Dica: se os dois aparelhos estiverem em redes diferentes, a conexão pode falhar em algumas operadoras ou redes corporativas.</small></p>
+</main>
+
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id)};
+  var RTC_CFG = {iceServers:[{urls:"stun:stun.l.google.com:19302"}]};
+  var pc = null, stream = null;
+
+  function show(id){
+    ["home","host","viewer"].forEach(function(s){ $(s).classList.toggle("hidden", s!==id); });
+  }
+  function setStatus(el, msg, cls){ el.textContent = msg; el.className = "status" + (cls ? " "+cls : ""); }
+
+  // Código compacto: JSON -> deflate -> base64
+  async function pack(obj){
+    var data = new TextEncoder().encode(JSON.stringify(obj));
+    var bytes = data, prefix = "0";
+    if (window.CompressionStream){
+      var cs = new Blob([data]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+      bytes = new Uint8Array(await new Response(cs).arrayBuffer());
+      prefix = "1";
+    }
+    var s = ""; for (var i=0;i<bytes.length;i++) s += String.fromCharCode(bytes[i]);
+    return prefix + btoa(s);
+  }
+  async function unpack(code){
+    code = code.replace(/\s+/g,"");
+    var prefix = code.charAt(0), bin = atob(code.slice(1));
+    var bytes = new Uint8Array(bin.length);
+    for (var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+    if (prefix === "1"){
+      var ds = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      bytes = new Uint8Array(await new Response(ds).arrayBuffer());
+    }
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  function waitIce(p){
+    return new Promise(function(res){
+      if (p.iceGatheringState === "complete") return res();
+      var t = setTimeout(res, 5000);
+      p.addEventListener("icegatheringstatechange", function(){
+        if (p.iceGatheringState === "complete"){ clearTimeout(t); res(); }
+      });
+    });
+  }
+  function copy(ta, btn){
+    ta.select(); ta.setSelectionRange(0, 999999);
+    var done = function(){ var o = btn.textContent; btn.textContent = "Copiado ✓"; setTimeout(function(){btn.textContent=o},1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, function(){ document.execCommand("copy"); done(); });
+    else { document.execCommand("copy"); done(); }
+  }
+  function cleanup(){
+    if (stream){ stream.getTracks().forEach(function(t){t.stop()}); stream = null; }
+    if (pc){ pc.close(); pc = null; }
+  }
+
+  $("btnHost").onclick = function(){ show("host"); };
+  $("btnViewer").onclick = function(){ show("viewer"); };
+  document.querySelectorAll("[data-back]").forEach(function(b){ b.onclick = function(){ cleanup(); location.reload(); }; });
+
+  // ===== PC (transmissor) =====
+  $("hStart").onclick = async function(){
+    var st = $("hStatus1");
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia){
+      return setStatus(st, "Este navegador não permite capturar a tela. Use Chrome, Edge ou Firefox no computador.", "err");
+    }
+    try{
+      setStatus(st, "Aguardando você escolher a tela…");
+      stream = await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30}, audio:true});
+    }catch(e){
+      return setStatus(st, "Captura cancelada ou bloqueada: " + (e.message || e.name), "err");
+    }
+    try{
+      pc = new RTCPeerConnection(RTC_CFG);
+      stream.getTracks().forEach(function(t){ pc.addTrack(t, stream); });
+      stream.getVideoTracks()[0].addEventListener("ended", function(){ setStatus($("hStatus3"), "Captura encerrada.", ""); });
+      pc.onconnectionstatechange = function(){
+        var s = pc.connectionState, el = $("hStatus3");
+        if (s === "connected") setStatus(el, "Conectado! A tela está sendo transmitida.", "ok");
+        else if (s === "failed") setStatus(el, "A conexão falhou. Tente de novo na mesma rede Wi-Fi.", "err");
+        else if (s === "disconnected") setStatus(el, "Desconectado.", "err");
+      };
+      setStatus(st, "Gerando código…");
+      await pc.setLocalDescription(await pc.createOffer());
+      await waitIce(pc);
+      $("hOffer").value = await pack({t:pc.localDescription.type, s:pc.localDescription.sdp});
+      setStatus(st, "Captura iniciada.", "ok");
+      $("hStep2").classList.remove("hidden");
+      $("hStep3").classList.remove("hidden");
+      $("hStart").disabled = true;
+    }catch(e){
+      setStatus(st, "Erro: " + e.message, "err");
+    }
+  };
+  $("hCopy").onclick = function(){ copy($("hOffer"), $("hCopy")); };
+  $("hConnect").onclick = async function(){
+    var st = $("hStatus3");
+    try{
+      var a = await unpack($("hAnswer").value);
+      await pc.setRemoteDescription({type:a.t, sdp:a.s});
+      setStatus(st, "Conectando…");
+    }catch(e){
+      setStatus(st, "Código inválido. Confira se colou a resposta inteira.", "err");
+    }
+  };
+  $("hStop").onclick = function(){ cleanup(); location.reload(); };
+
+  // ===== Celular (espectador) =====
+  $("vGen").onclick = async function(){
+    var st = $("vStatus1");
+    try{
+      var o = await unpack($("vOffer").value);
+      pc = new RTCPeerConnection(RTC_CFG);
+      var inbound = new MediaStream();
+      pc.ontrack = function(ev){
+        inbound.addTrack(ev.track);
+        $("vid").srcObject = inbound;
+        $("stage").classList.remove("hidden");
+        $("vControls").classList.remove("hidden");
+        $("vid").play().catch(function(){});
+      };
+      pc.onconnectionstatechange = function(){
+        var s = pc.connectionState, el = $("vStatus2");
+        if (s === "connected"){
+          setStatus(el, "Conectado!", "ok");
+          $("vCard1").classList.add("hidden"); $("vCard2").classList.add("hidden");
+        } else if (s === "failed") setStatus(el, "A conexão falhou. Tente de novo na mesma rede Wi-Fi.", "err");
+        else if (s === "disconnected") setStatus(el, "Desconectado.", "err");
+      };
+      setStatus(st, "Gerando resposta…");
+      await pc.setRemoteDescription({type:o.t, sdp:o.s});
+      await pc.setLocalDescription(await pc.createAnswer());
+      await waitIce(pc);
+      $("vAnswer").value = await pack({t:pc.localDescription.type, s:pc.localDescription.sdp});
+      $("vCard2").classList.remove("hidden");
+      setStatus(st, "Resposta pronta.", "ok");
+      setStatus($("vStatus2"), "Depois de colar no PC e tocar em Conectar, a tela aparece aqui.");
+    }catch(e){
+      setStatus(st, "Código inválido. Confira se colou o código inteiro do PC.", "err");
+    }
+  };
+  $("vCopy").onclick = function(){ copy($("vAnswer"), $("vCopy")); };
+  $("vFull").onclick = function(){
+    var v = $("vid");
+    var f = v.requestFullscreen || v.webkitRequestFullscreen || v.webkitEnterFullscreen;
+    if (f) f.call(v);
+  };
+  $("vSound").onclick = function(){
+    var v = $("vid"); v.muted = !v.muted;
+    $("vSound").textContent = v.muted ? "Ativar som" : "Desativar som";
+    v.play().catch(function(){});
+  };
+})();
+</script>
+</body>
+</html>
