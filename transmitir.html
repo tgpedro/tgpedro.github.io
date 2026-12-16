@@ -51,7 +51,7 @@ small{color:var(--muted)}
 #scanner{position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 #scanner.hidden{display:none}
 #scanner video{flex:1;min-height:0;width:100%;object-fit:contain}
-.scanbar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));color:#fff;background:#111}
+.scanbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));color:#fff;background:#111}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
@@ -128,7 +128,7 @@ small{color:var(--muted)}
     </div>
   </section>
 
-  <div id="scanner" class="hidden"><video id="scanVid" playsinline muted autoplay></video><div class="scanbar"><span id="scanMsg">Abrindo câmera…</span><button id="scanCancel" class="ghost" style="color:#fff;border-color:#555">Cancelar</button></div></div>
+  <div id="scanner" class="hidden"><video id="scanVid" playsinline muted autoplay></video><div class="scanbar"><span id="scanMsg">Abrindo câmera…</span><button id="scanPhoto" class="ghost" style="color:#fff;border-color:#555">Tirar foto do QR</button><input type="file" id="scanFile" accept="image/*" capture="environment" hidden><button id="scanCancel" class="ghost" style="color:#fff;border-color:#555">Cancelar</button></div></div>
   <p><small>Dica: se os dois aparelhos estiverem em redes diferentes, a conexão pode falhar em algumas operadoras ou redes corporativas.</small></p>
 </main>
 
@@ -192,12 +192,45 @@ small{color:var(--muted)}
     try{ new QRCode(el, {text:text, width:360, height:360, correctLevel:QRCode.CorrectLevel.L}); }
     catch(e){ el.textContent = "Código grande demais para QR. Use copiar e colar."; }
   }
+  async function decodeCanvas(cv){
+    if (window.jsQR){
+      var d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height);
+      var r = jsQR(d.data, cv.width, cv.height, {inversionAttempts:"attemptBoth"});
+      if (r && r.data) return r.data;
+    }
+    if (window.BarcodeDetector){
+      try{
+        var res = await new BarcodeDetector({formats:["qr_code"]}).detect(cv);
+        if (res.length) return res[0].rawValue;
+      }catch(e){}
+    }
+    return null;
+  }
+  async function decodeFile(f){
+    try{
+      var bmp = await createImageBitmap(f), s = Math.min(1, 2600 / Math.max(bmp.width, bmp.height));
+      var cv = document.createElement("canvas");
+      cv.width = Math.round(bmp.width * s); cv.height = Math.round(bmp.height * s);
+      cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+      return await decodeCanvas(cv);
+    }catch(e){ return null; }
+  }
   async function scan(onText){
     var box = $("scanner"), vid = $("scanVid"), msg = $("scanMsg"), cam = null, running = true;
     box.classList.remove("hidden"); msg.textContent = "Abrindo câmera…";
     function stop(){ running = false; if (cam) cam.getTracks().forEach(function(t){t.stop()}); vid.srcObject = null; box.classList.add("hidden"); }
     $("scanCancel").onclick = stop;
-    if (!window.jsQR || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ msg.textContent = "Leitura de QR indisponível aqui. Use colar o código."; return; }
+    $("scanPhoto").onclick = function(){ $("scanFile").click(); };
+    $("scanFile").onchange = async function(){
+      var f = this.files && this.files[0]; this.value = "";
+      if (!f) return;
+      msg.textContent = "Lendo foto…";
+      var t = await decodeFile(f);
+      if (t){ stop(); onText(t); }
+      else msg.textContent = "Não achei o QR na foto. Tente de novo, com o QR inteiro e bem nítido.";
+    };
+    if (!window.jsQR && !window.BarcodeDetector){ msg.textContent = "A biblioteca de leitura não carregou. Confira a internet e recarregue, ou cole o código."; return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ msg.textContent = "Câmera ao vivo bloqueada nesta janela. Toque em “Tirar foto do QR” ou abra o link direto no navegador."; return; }
     try{
       cam = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}, width:{ideal:1920}, height:{ideal:1080}}});
     }catch(e){ msg.textContent = "Sem acesso à câmera: " + (e.message || e.name); return; }
@@ -211,7 +244,7 @@ small{color:var(--muted)}
         cv.width = vid.videoWidth; cv.height = vid.videoHeight;
         ctx.drawImage(vid, 0, 0);
         var img = ctx.getImageData(0, 0, cv.width, cv.height);
-        var r = jsQR(img.data, cv.width, cv.height, {inversionAttempts:"dontInvert"});
+        var r = window.jsQR ? jsQR(img.data, cv.width, cv.height, {inversionAttempts:"dontInvert"}) : null;
         if (r && r.data){ stop(); onText(r.data); return; }
       }
       setTimeout(tick, 120);
