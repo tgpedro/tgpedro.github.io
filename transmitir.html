@@ -46,7 +46,15 @@ textarea{width:100%;min-height:110px;resize:vertical;border:1px solid var(--line
 #stage video{width:100%;max-height:70vh;display:block;background:#000}
 .back{background:none;border:0;color:var(--muted);padding:4px 0;margin-bottom:6px;font-weight:500}
 small{color:var(--muted)}
+.qr{background:#fff;padding:12px;border-radius:10px;display:inline-block;margin-bottom:10px;max-width:100%;color:#14181f;font-size:.9rem}
+.qr img,.qr canvas{max-width:100%;height:auto;display:block}
+#scanner{position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#scanner.hidden{display:none}
+#scanner video{flex:1;min-height:0;width:100%;object-fit:contain}
+.scanbar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));color:#fff;background:#111}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
 </head>
 <body>
 <main>
@@ -76,12 +84,15 @@ small{color:var(--muted)}
     </div>
     <div class="card hidden" id="hStep2">
       <h2><span class="step">2</span>Enviar o código para o celular</h2>
-      <p>Copie e mande para o celular (WhatsApp, Telegram, e-mail para você mesmo…) e cole lá.</p>
+      <p>No celular, toque em “Escanear QR do PC” e aponte para o QR abaixo (aumente o brilho da tela). Se preferir, copie o código e mande por WhatsApp ou e-mail.</p>
+      <div class="qr" id="hQR"></div>
       <textarea id="hOffer" readonly></textarea>
       <button class="ghost" id="hCopy">Copiar código</button>
     </div>
     <div class="card hidden" id="hStep3">
       <h2><span class="step">3</span>Colar a resposta do celular</h2>
+      <p>Aponte a webcam do PC para o QR que o celular vai mostrar, ou cole o código de resposta.</p>
+      <button id="hScan" class="ghost" style="margin-bottom:10px">Escanear QR do celular (webcam)</button>
       <textarea id="hAnswer" placeholder="Cole aqui o código de resposta gerado no celular"></textarea>
       <button id="hConnect">Conectar</button>
       <button class="ghost" id="hStop">Parar transmissão</button>
@@ -100,20 +111,24 @@ small{color:var(--muted)}
       <button id="vSound" class="ghost">Ativar som</button>
     </div>
     <div class="card" id="vCard1">
-      <h2><span class="step">1</span>Colar o código do PC</h2>
+      <h2><span class="step">1</span>Ler o código do PC</h2>
+      <button id="vScan" style="margin-bottom:10px">Escanear QR do PC (câmera)</button>
+      <p>…ou cole o código manualmente:</p>
       <textarea id="vOffer" placeholder="Cole aqui o código gerado no PC"></textarea>
       <button id="vGen">Gerar resposta</button>
       <div class="status" id="vStatus1"></div>
     </div>
     <div class="card hidden" id="vCard2">
       <h2><span class="step">2</span>Enviar a resposta para o PC</h2>
-      <p>Copie este código e cole no passo 3 da página do PC.</p>
+      <p>Aponte a webcam do PC para este QR (passo 3 da página do PC), ou copie o código e cole lá.</p>
+      <div class="qr" id="vQR"></div>
       <textarea id="vAnswer" readonly></textarea>
       <button class="ghost" id="vCopy">Copiar resposta</button>
       <div class="status" id="vStatus2"></div>
     </div>
   </section>
 
+  <div id="scanner" class="hidden"><video id="scanVid" playsinline muted autoplay></video><div class="scanbar"><span id="scanMsg">Abrindo câmera…</span><button id="scanCancel" class="ghost" style="color:#fff;border-color:#555">Cancelar</button></div></div>
   <p><small>Dica: se os dois aparelhos estiverem em redes diferentes, a conexão pode falhar em algumas operadoras ou redes corporativas.</small></p>
 </main>
 
@@ -171,6 +186,38 @@ small{color:var(--muted)}
     if (pc){ pc.close(); pc = null; }
   }
 
+  function makeQR(el, text){
+    el.innerHTML = "";
+    if (!window.QRCode){ el.textContent = "Biblioteca de QR indisponível. Use copiar e colar."; return; }
+    try{ new QRCode(el, {text:text, width:360, height:360, correctLevel:QRCode.CorrectLevel.L}); }
+    catch(e){ el.textContent = "Código grande demais para QR. Use copiar e colar."; }
+  }
+  async function scan(onText){
+    var box = $("scanner"), vid = $("scanVid"), msg = $("scanMsg"), cam = null, running = true;
+    box.classList.remove("hidden"); msg.textContent = "Abrindo câmera…";
+    function stop(){ running = false; if (cam) cam.getTracks().forEach(function(t){t.stop()}); vid.srcObject = null; box.classList.add("hidden"); }
+    $("scanCancel").onclick = stop;
+    if (!window.jsQR || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ msg.textContent = "Leitura de QR indisponível aqui. Use colar o código."; return; }
+    try{
+      cam = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}, width:{ideal:1920}, height:{ideal:1080}}});
+    }catch(e){ msg.textContent = "Sem acesso à câmera: " + (e.message || e.name); return; }
+    vid.srcObject = cam;
+    try{ await vid.play(); }catch(e){}
+    msg.textContent = "Aponte para o QR…";
+    var cv = document.createElement("canvas"), ctx = cv.getContext("2d", {willReadFrequently:true});
+    (function tick(){
+      if (!running) return;
+      if (vid.readyState >= 2 && vid.videoWidth){
+        cv.width = vid.videoWidth; cv.height = vid.videoHeight;
+        ctx.drawImage(vid, 0, 0);
+        var img = ctx.getImageData(0, 0, cv.width, cv.height);
+        var r = jsQR(img.data, cv.width, cv.height, {inversionAttempts:"dontInvert"});
+        if (r && r.data){ stop(); onText(r.data); return; }
+      }
+      setTimeout(tick, 120);
+    })();
+  }
+
   $("btnHost").onclick = function(){ show("host"); };
   $("btnViewer").onclick = function(){ show("viewer"); };
   document.querySelectorAll("[data-back]").forEach(function(b){ b.onclick = function(){ cleanup(); location.reload(); }; });
@@ -200,7 +247,8 @@ small{color:var(--muted)}
       setStatus(st, "Gerando código…");
       await pc.setLocalDescription(await pc.createOffer());
       await waitIce(pc);
-      $("hOffer").value = await pack({t:pc.localDescription.type, s:pc.localDescription.sdp});
+      var hCode = await pack({t:pc.localDescription.type, s:pc.localDescription.sdp});
+      $("hOffer").value = hCode; makeQR($("hQR"), hCode);
       setStatus(st, "Captura iniciada.", "ok");
       $("hStep2").classList.remove("hidden");
       $("hStep3").classList.remove("hidden");
@@ -210,6 +258,7 @@ small{color:var(--muted)}
     }
   };
   $("hCopy").onclick = function(){ copy($("hOffer"), $("hCopy")); };
+  $("hScan").onclick = function(){ scan(function(t){ $("hAnswer").value = t; $("hConnect").click(); }); };
   $("hConnect").onclick = async function(){
     var st = $("hStatus3");
     try{
@@ -248,7 +297,8 @@ small{color:var(--muted)}
       await pc.setRemoteDescription({type:o.t, sdp:o.s});
       await pc.setLocalDescription(await pc.createAnswer());
       await waitIce(pc);
-      $("vAnswer").value = await pack({t:pc.localDescription.type, s:pc.localDescription.sdp});
+      var vCode = await pack({t:pc.localDescription.type, s:pc.localDescription.sdp});
+      $("vAnswer").value = vCode; makeQR($("vQR"), vCode);
       $("vCard2").classList.remove("hidden");
       setStatus(st, "Resposta pronta.", "ok");
       setStatus($("vStatus2"), "Depois de colar no PC e tocar em Conectar, a tela aparece aqui.");
@@ -257,6 +307,7 @@ small{color:var(--muted)}
     }
   };
   $("vCopy").onclick = function(){ copy($("vAnswer"), $("vCopy")); };
+  $("vScan").onclick = function(){ scan(function(t){ $("vOffer").value = t; $("vGen").click(); }); };
   $("vFull").onclick = function(){
     var v = $("vid");
     var f = v.requestFullscreen || v.webkitRequestFullscreen || v.webkitEnterFullscreen;
