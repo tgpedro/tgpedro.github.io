@@ -66,16 +66,16 @@
   .mono{font-variant-numeric:tabular-nums}
 
   /* vidro */
-  .card,.stat,.mini,.goal-card,.add-row,.tabbar,.topbar,.seg{
+  .card,.stat,.mini,.goal-card,.add-row,.tabbar,.seg{
     -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%)}
   .card,.stat,.mini,.goal-card,.add-row{background:var(--glass);border:.5px solid var(--stroke);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.14)}
 
   .app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;position:relative}
 
-  .topbar{position:sticky;top:0;z-index:40;padding:calc(12px + var(--safe-top)) 20px 10px;display:flex;align-items:flex-end;justify-content:space-between;background:var(--bar);box-shadow:0 .5px 0 var(--sep)}
+  .topbar{position:sticky;top:0;z-index:40;padding:calc(12px + var(--safe-top)) 20px 10px;display:flex;align-items:flex-end;justify-content:space-between;background:transparent}
   .topbar h1{font-size:34px;font-weight:700;letter-spacing:-.9px;line-height:1.1}
   .sync-badge{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);font-weight:600;padding:7px 12px;border-radius:999px;background:var(--fill);margin-bottom:4px}
-  .sync-badge i{width:14px;height:14px}
+  .sync-badge :is(i,svg){width:14px;height:14px}
   .sync-badge.ok{color:var(--green)}
   .sync-badge.err{color:var(--red)}
   .sync-badge .spin{animation:spin 1s linear infinite}
@@ -89,9 +89,10 @@
   /* barra de abas de vidro */
   .tabbar{position:fixed;bottom:calc(12px + var(--safe-bottom));left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:440px;display:flex;gap:4px;background:var(--glass);border:.5px solid var(--stroke);border-radius:30px;padding:6px;z-index:50;box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.16)}
   .tab-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 7px;color:var(--dim);border-radius:24px;transition:background .2s,color .2s}
-  .tab-btn i{width:23px;height:23px}
+  .tab-btn :is(i,svg){width:23px;height:23px}
   .tab-btn span{font-size:10.5px;font-weight:600}
   .tab-btn.active{color:var(--blue);background:var(--fill)}
+  .tab-btn:focus-visible{outline:none;box-shadow:inset 0 0 0 1.5px var(--fill-2)}
 
   .section-label{font-size:13px;color:var(--dim);font-weight:600;margin:26px 8px 8px}
   .section-label:first-child{margin-top:4px}
@@ -104,7 +105,7 @@
   .row:first-child{border-top-left-radius:22px;border-top-right-radius:22px}
   .row:last-child{border-bottom-left-radius:22px;border-bottom-right-radius:22px}
   .row-icon{width:32px;height:32px;border-radius:9px;background:var(--blue);display:grid;place-items:center;color:#fff;flex:0 0 auto}
-  .row-icon i{width:17px;height:17px}
+  .row-icon :is(i,svg){width:17px;height:17px}
   .row .text{flex:1;font-size:16px;font-weight:500;min-width:0}
   .row .text .sub{display:block;font-size:12px;color:var(--dim);margin-top:2px;font-weight:400}
   .row input:not([type=checkbox]){text-align:right;font-size:16px;font-weight:600;width:118px;flex:0 0 auto}
@@ -121,8 +122,8 @@
   /* seletor personalizado */
   .csel{position:relative;flex:0 0 auto}
   .csel-trigger{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;color:var(--blue);padding:7px 12px;border-radius:10px;background:var(--fill)}
-  .csel-trigger i{width:14px;height:14px}
-  .csel.open .csel-trigger i{transform:rotate(180deg)}
+  .csel-trigger :is(i,svg){width:14px;height:14px}
+  .csel.open .csel-trigger :is(i,svg){transform:rotate(180deg)}
   .csel-panel{display:none;position:absolute;right:0;top:calc(100% + 8px);min-width:170px;max-height:250px;overflow-y:auto;background:var(--glass-strong);-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%);border:.5px solid var(--stroke);border-radius:16px;padding:6px;z-index:60;box-shadow:0 20px 50px rgba(0,0,0,.3)}
   .csel.open .csel-panel{display:block}
   .csel-opt{display:block;width:100%;text-align:left;padding:10px 12px;font-size:15px;border-radius:10px;color:var(--text);font-weight:500}
@@ -138,7 +139,7 @@
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
   .stat{border-radius:22px;padding:16px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between}
   .stat-label{font-size:13px;color:var(--dim);font-weight:600;display:flex;align-items:center;gap:6px}
-  .stat-label i{width:15px;height:15px}
+  .stat-label :is(i,svg){width:15px;height:15px}
   .stat-value{font-size:21px;font-weight:700;margin-top:8px;letter-spacing:-.5px}
   .stat-value.pos{color:var(--green)}
   .stat-value.neg{color:var(--red)}
@@ -161,9 +162,9 @@
   .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 4px}
   .mini{border-radius:22px;padding:15px 16px}
   .mini small{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--dim)}
-  .mini small i{width:16px;height:16px}
-  .mini.in small i{color:var(--green)}
-  .mini.out small i{color:var(--red)}
+  .mini small :is(i,svg){width:16px;height:16px}
+  .mini.in small :is(i,svg){color:var(--green)}
+  .mini.out small :is(i,svg){color:var(--red)}
   .mini b{display:block;font-size:21px;font-weight:700;letter-spacing:-.5px;margin-top:6px}
 
   /* formulários de adicionar */
@@ -173,7 +174,7 @@
   .add-line input.money{text-align:right;font-weight:600}
   .add-line.wide3{grid-template-columns:1fr 78px 64px 44px}
   .add-btn{width:44px;height:44px;border-radius:12px;background:var(--blue);color:#fff;display:grid;place-items:center}
-  .add-btn i{width:19px;height:19px}
+  .add-btn :is(i,svg){width:19px;height:19px}
 
   .chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px}
   .chip{display:inline-flex;align-items:center;gap:8px;background:var(--fill);border-radius:999px;padding:7px 8px 7px 14px;font-size:13px;font-weight:600}
@@ -183,7 +184,7 @@
   .cat{display:flex;align-items:center;gap:10px;padding:9px 14px}
   .cat+.cat{border-top:.5px solid var(--sep)}
   .dot{width:32px;height:32px;border-radius:9px;flex:0 0 auto;display:grid;place-items:center;font-size:14px;font-weight:700;color:#fff;background:var(--fill-2);transition:background .3s}
-  .dot i{width:17px;height:17px}
+  .dot :is(i,svg){width:17px;height:17px}
   .name{flex:1;min-width:0;font-size:16px;font-weight:500;padding:8px 0}
   .name.static{color:var(--text);padding:8px 0}
   .amt{display:flex;align-items:baseline;gap:4px;flex:0 0 auto;padding:7px 10px;border-radius:10px;background:var(--fill)}
@@ -191,14 +192,14 @@
   .amt span{font-size:12px;color:var(--dim);font-weight:500}
   .amt .val{width:74px;text-align:right;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
   .icon-btn{width:28px;height:28px;border-radius:50%;background:var(--fill);color:var(--dim);display:grid;place-items:center;flex:0 0 auto}
-  .icon-btn i{width:14px;height:14px}
+  .icon-btn :is(i,svg){width:14px;height:14px}
   .icon-btn.danger{color:var(--red)}
   .cat-actions{display:flex;gap:6px}
   .cat .switch{transform:scale(.82);transform-origin:right center;margin-left:-6px}
   .empty{padding:22px 16px;text-align:center;color:var(--dim);font-size:14px}
 
   .add-row{width:100%;height:50px;border-radius:16px;color:var(--blue);font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px}
-  .add-row i{width:18px;height:18px}
+  .add-row :is(i,svg){width:18px;height:18px}
   .add-row:active{opacity:.7}
 
   /* gráfico */
@@ -211,7 +212,7 @@
   .donut-center b{font-size:24px;font-weight:700;letter-spacing:-.8px;margin-top:2px}
   .legend{padding:0 16px 8px}
   .lg{display:flex;align-items:center;gap:10px;padding:12px 2px;border-top:.5px solid var(--sep);font-size:15px}
-  .lg i{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+  .lg :is(i,svg){width:10px;height:10px;border-radius:50%;flex:0 0 auto}
   .lg .ln{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .lg .lv{color:var(--dim);font-size:14px}
   .lg .lp{font-weight:700;min-width:42px;text-align:right}
@@ -228,7 +229,7 @@
   .spark-label{font-size:10px;color:var(--dim);font-weight:600}
 
   .btn{height:50px;border-radius:15px;background:var(--blue);color:#fff;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
-  .btn i{width:18px;height:18px}
+  .btn :is(i,svg){width:18px;height:18px}
   .btn-ghost{background:color-mix(in srgb,var(--blue) 15%,transparent);color:var(--blue)}
   .btn-danger{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
   .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
@@ -264,7 +265,7 @@
   .goal-card{border-radius:22px;margin-bottom:12px;overflow:hidden}
   .goal-top{display:flex;align-items:center;gap:12px;padding:16px 16px 6px}
   .goal-icon{width:40px;height:40px;border-radius:12px;background:var(--blue);display:grid;place-items:center;color:#fff;flex:0 0 auto}
-  .goal-icon i{width:20px;height:20px}
+  .goal-icon :is(i,svg){width:20px;height:20px}
   .goal-icon.late{background:var(--red)}
   .goal-title{flex:1;min-width:0}
   .goal-title strong{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -282,9 +283,24 @@
   .goal-cell .v.late{color:var(--red)}
   .goal-actions{display:flex;border-top:.5px solid var(--sep)}
   .goal-actions button{flex:1;padding:14px;font-size:15px;font-weight:600;color:var(--blue);display:flex;align-items:center;justify-content:center;gap:6px}
-  .goal-actions button i{width:16px;height:16px}
+  .goal-actions button :is(i,svg){width:16px;height:16px}
   .goal-done{color:var(--green);font-weight:600;font-size:13px;display:flex;align-items:center;gap:5px}
-  .goal-done i{width:14px;height:14px}
+  .goal-done :is(i,svg){width:14px;height:14px}
+
+  .bar-bg{position:fixed;top:0;left:0;right:0;height:var(--bar-h,64px);z-index:39;background:var(--bar);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:0 .5px 0 var(--sep);opacity:0;pointer-events:none;transition:opacity .25s}
+  .bar-bg.on{opacity:1}
+  /* aviso */
+  .toast{position:fixed;top:calc(14px + var(--safe-top));left:50%;transform:translate(-50%,-24px);opacity:0;pointer-events:none;z-index:100;max-width:calc(100% - 32px);padding:12px 18px;border-radius:18px;font-size:14px;font-weight:600;text-align:center;background:var(--glass-strong);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:.5px solid var(--stroke);box-shadow:0 18px 40px rgba(0,0,0,.3);transition:opacity .3s,transform .3s}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  /* lista do histórico */
+  .hist-row{display:flex;align-items:center;gap:12px;padding:12px 14px}
+  .hist-row+.hist-row{border-top:.5px solid var(--sep)}
+  .hist-m{width:56px;font-size:15px;font-weight:700;flex:0 0 auto}
+  .hist-info{flex:1;min-width:0}
+  .hist-info b{display:block;font-size:16px;font-weight:600}
+  .hist-info b.pos{color:var(--green)}
+  .hist-info b.neg{color:var(--red)}
+  .hist-info small{display:block;font-size:12px;color:var(--dim);margin-top:2px}
 
   @media(max-width:380px){
     .hero .value{font-size:38px}
@@ -296,19 +312,20 @@
   /* computador: menu lateral + duas colunas */
   @media (min-width:900px){
     .app{max-width:1120px;display:grid;grid-template-columns:230px 1fr;grid-template-areas:"side top" "side main";min-height:100vh}
-    .topbar{grid-area:top;padding-left:32px;padding-right:32px;padding-top:28px}
+    .topbar{grid-area:top;padding-left:32px;padding-right:32px;padding-top:28px;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
     main{grid-area:main;max-width:860px;width:100%;margin:0 auto;padding:18px 32px 60px}
     .tabbar{grid-area:side;position:sticky;top:0;left:0;bottom:auto;transform:none;width:auto;max-width:none;height:calc(100vh - 24px);margin:12px;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;padding:18px 10px;border-radius:28px}
     .tab-btn{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;border-radius:14px;flex:0 0 auto}
     .tab-btn span{font-size:15px}
-    .tab-btn i{width:20px;height:20px}
-    .custos-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:start}
+    .tab-btn :is(i,svg){width:20px;height:20px}
+    .custos-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px;align-items:start}
     .col-side{position:sticky;top:96px}
     .col-side .section-label:first-child{margin-top:4px}
   }
 </style>
 </head>
 <body>
+<div class="bar-bg" id="barBg"></div>
 <div class="app">
 
   <div class="topbar">
@@ -358,6 +375,7 @@
 
           <div class="section-label">Histórico</div>
           <div class="card"><div class="spark" id="sparkHistorico"></div></div>
+          <div class="card" id="histLista" style="display:none"></div>
           <button class="btn btn-ghost" onclick="salvarNoHistorico()"><i data-lucide="save"></i>Salvar mês no histórico</button>
         </div>
       </div>
@@ -508,6 +526,7 @@
 
   </main>
 
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <nav class="tabbar" aria-label="Navegação">
     <button class="tab-btn active" onclick="trocarAba('custos')"><i data-lucide="wallet"></i><span>Custos</span></button>
     <button class="tab-btn" onclick="trocarAba('metas')"><i data-lucide="target"></i><span>Metas</span></button>
@@ -593,9 +612,20 @@ function estadoPadrao(){
   };
 }
 let state = carregarLocal();
+function migrarOrcamento(st){
+  const o = st.orcamento; if(!o) return st;
+  o.extras = o.extras || []; o.categorias = o.categorias || []; o.fixos = o.fixos || [];
+  if(!o.migrado){
+    // salário e "guardar" viram linhas normais, que podem ser editadas e removidas
+    o.extras.unshift({id:uid(), nome:'Salário líquido', valor:numeroSimples(o.salario), tipo:'salario'});
+    o.categorias.unshift({id:uid(), nome:'Guardar', valor:numeroSimples(o.guardar), tipo:'guardar'});
+    o.salario = 0; o.guardar = 0; o.migrado = true;
+  }
+  return st;
+}
 function carregarLocal(){
-  try{ const salvo = JSON.parse(localStorage.getItem(STORAGE_KEY)); if(salvo) return { ...estadoPadrao(), ...salvo }; }catch(e){}
-  return estadoPadrao();
+  try{ const salvo = JSON.parse(localStorage.getItem(STORAGE_KEY)); if(salvo) return migrarOrcamento({ ...estadoPadrao(), ...salvo }); }catch(e){}
+  return migrarOrcamento(estadoPadrao());
 }
 let salvarTimer = null;
 function salvar(){
@@ -614,7 +644,7 @@ function trocarAba(nome){
   if(nome==='custos'){ renderOrcamento(); renderResumo(); }
   if(nome==='metas') renderMetas();
   if(nome==='calculos' && el('sub-transporte').classList.contains('active')) atualizarCalendario(false);
-  window.scrollTo(0,0);
+  window.scrollTo(0,0); ajustarBarra();
   lucide.createIcons();
 }
 function trocarSub(nome){
@@ -682,7 +712,10 @@ function calcularSalario(){
   window._ultimoLiquido = liquido;
 }
 function usarLiquidoNoOrcamento(){
-  state.orcamento.salario = Math.round((window._ultimoLiquido||0)*100)/100;
+  const valor = Math.round((window._ultimoLiquido||0)*100)/100;
+  const existente = state.orcamento.extras.find(e=>e.tipo==='salario');
+  if(existente) existente.valor = valor;
+  else state.orcamento.extras.unshift({id:uid(), nome:'Salário líquido', valor, tipo:'salario'});
   salvar(); renderOrcamento(); trocarAba('custos');
 }
 
@@ -709,10 +742,6 @@ function editarItem(p, id, campo, input){
   salvar();
   if(p==='transporte.linhas') calcularVT(); else renderOrcamentoTotais();
 }
-function editarCampoOrc(campo, input){
-  state.orcamento[campo] = numeroSimples(input.value);
-  salvar(); renderOrcamentoTotais();
-}
 const campoValor = (valor, oninput) => `<label class="amt"><span>R$</span><input class="val" inputmode="decimal" value="${fmtNum(valor)}" aria-label="Valor" onfocus="this.select()" oninput="${oninput}" onblur="this.value=fmtNum(this.value)"></label>`;
 function linhaEditavel(p, it, extra, cid, verde){
   const ini = ((it.nome||'').trim()[0] || '+').toUpperCase();
@@ -723,25 +752,19 @@ function linhaEditavel(p, it, extra, cid, verde){
     ${extra||''}
   </div>`;
 }
-function linhaFixa(label, icone, campo, cid, verde){
-  return `<div class="cat">
-    <div class="dot" ${cid?`data-cid="${cid}"`:''} ${verde?'style="background:var(--green)"':''}><i data-lucide="${icone}"></i></div>
-    <span class="name static">${label}</span>
-    ${campoValor(state.orcamento[campo], `editarCampoOrc('${campo}',this)`)}
-  </div>`;
-}
 const btnDel = fn => `<button class="icon-btn danger" aria-label="Remover" onclick="${fn}"><i data-lucide="x"></i></button>`;
 const switchHtml = (checked, fn) => `<label class="switch"><input type="checkbox" ${checked?'checked':''} onchange="${fn}"><span class="slider"></span></label>`;
 
 function renderOrcamento(){
-  el('entradaLista').innerHTML =
-    linhaFixa('Salário líquido','banknote','salario',null,true) +
-    state.orcamento.extras.map(e=>linhaEditavel('orcamento.extras', e, btnDel(`apagarExtra('${e.id}')`), null, true)).join('');
+  const o = state.orcamento;
+  el('entradaLista').innerHTML = o.extras.length
+    ? o.extras.map(e=>linhaEditavel('orcamento.extras', e, btnDel(`apagarExtra('${e.id}')`), null, true)).join('')
+    : '<div class="empty">Nenhuma entrada. Toque em adicionar.</div>';
 
-  el('saidaLista').innerHTML =
-    linhaFixa('Guardar','piggy-bank','guardar','guardar') +
-    state.orcamento.fixos.map(f=>linhaEditavel('orcamento.fixos', f, switchHtml(f.ativo!==false, `alternarFixo('${f.id}')`) + btnDel(`apagarFixo('${f.id}')`), f.id)).join('') +
-    state.orcamento.categorias.map(c=>linhaEditavel('orcamento.categorias', c, btnDel(`apagarCategoria('${c.id}')`), c.id)).join('');
+  const saidas =
+    o.fixos.map(f=>linhaEditavel('orcamento.fixos', f, switchHtml(f.ativo!==false, `alternarFixo('${f.id}')`) + btnDel(`apagarFixo('${f.id}')`), f.id)).join('') +
+    o.categorias.map(c=>linhaEditavel('orcamento.categorias', c, btnDel(`apagarCategoria('${c.id}')`), c.id)).join('');
+  el('saidaLista').innerHTML = saidas || '<div class="empty">Nenhuma saída. Toque em adicionar.</div>';
 
   lucide.createIcons();
   renderOrcamentoTotais();
@@ -795,7 +818,7 @@ function apagarExtra(id){ state.orcamento.extras = state.orcamento.extras.filter
 function apagarFixo(id){ state.orcamento.fixos = state.orcamento.fixos.filter(f=>f.id!==id); salvar(); renderOrcamento(); }
 function alternarFixo(id){ const f = state.orcamento.fixos.find(f=>f.id===id); if(f){ f.ativo = !(f.ativo!==false); salvar(); renderOrcamento(); } }
 function apagarCategoria(id){ state.orcamento.categorias = state.orcamento.categorias.filter(c=>c.id!==id); salvar(); renderOrcamento(); }
-function resetarOrcamento(){ if(!confirm('Isso apaga renda, contas fixas e gastos. Continuar?'))return; state.orcamento = estadoPadrao().orcamento; salvar(); renderOrcamento(); }
+function resetarOrcamento(){ if(!confirm('Isso apaga renda, contas fixas e gastos. Continuar?'))return; state.orcamento = estadoPadrao().orcamento; migrarOrcamento(state); salvar(); renderOrcamento(); }
 function usarVTnoOrcamento(){
   const total = numeroSimples(el('valeUsado').textContent.replace(/[^\d,.-]/g,''));
   if(!total) return;
@@ -935,10 +958,75 @@ function renderResumoMetas(){
 }
 
 /* ---------- RESUMO ---------- */
+function chaveMes(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); }
+function rotuloMes(chave){ const [a,m] = chave.split('-'); return `${nomesMesesAbrev[+m-1]}/${a.slice(2)}`; }
+function chaveDeLabel(label){ const [ab,yy] = label.split('/'); const i = nomesMesesAbrev.indexOf(ab); return `20${yy}-${String(i+1).padStart(2,'0')}`; }
+
+function instantaneoMes(label){
+  const o = state.orcamento;
+  const entrada = numeroSimples(o.salario) + totalExtrasOrc();
+  const guardado = numeroSimples(o.guardar) + o.categorias.filter(c=>c.tipo==='guardar').reduce((s,c)=>s+numeroSimples(c.valor),0);
+  const saida = numeroSimples(o.guardar) + totalFixosAtivos() + totalCategorias();
+  return { label, liquido:entrada, guardado, gastos:saida-guardado, sobra:entrada-saida };
+}
+function gravarHistorico(label){
+  const reg = instantaneoMes(label);
+  const i = state.historico.findIndex(h=>h.label===label);
+  if(i >= 0){ reg.id = state.historico[i].id; state.historico[i] = reg; }
+  else { reg.id = uid(); state.historico.push(reg); }
+  state.historico.sort((a,b)=> chaveDeLabel(b.label).localeCompare(chaveDeLabel(a.label)));
+  state.historico = state.historico.slice(0, 24);
+}
+function salvarNoHistorico(){
+  const label = rotuloMes(chaveMes(new Date()));
+  if(state.historico.some(h=>h.label===label) && !confirm(`Já existe um registro de ${label}. Substituir?`)) return;
+  gravarHistorico(label);
+  salvar(); renderResumo();
+  mostrarAviso(`${label} salvo no histórico.`);
+}
+function apagarHistorico(id){
+  if(!confirm('Apagar este mês do histórico?')) return;
+  state.historico = state.historico.filter(h=>h.id!==id);
+  salvar(); renderResumo();
+}
+/* quando o mês vira, guarda sozinho como o mês anterior terminou */
+function verificarVirada(){
+  const agora = chaveMes(new Date());
+  if(!state.mesAtual){ state.mesAtual = agora; salvar(); return false; }
+  if(state.mesAtual >= agora){ if(state.mesAtual > agora){ state.mesAtual = agora; salvar(); } return false; }
+  const antigo = state.mesAtual, label = rotuloMes(antigo);
+  gravarHistorico(label);
+  state.mesAtual = agora;
+  salvar();
+  mostrarAviso(`${nomesMeses[+antigo.split('-')[1]-1]} foi salvo no histórico automaticamente.`);
+  return true;
+}
+function agendarVirada(){
+  const checar = () => { if(verificarVirada()) renderResumo(); };
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) checar(); });
+  setInterval(checar, 30*60*1000);
+}
+function ajustarBarra(){
+  const t = document.querySelector('.topbar'); if(!t) return;
+  document.documentElement.style.setProperty('--bar-h', t.offsetHeight + 'px');
+  el('barBg').classList.toggle('on', window.scrollY > 6);
+}
+function configurarBarra(){
+  window.addEventListener('scroll', ajustarBarra, {passive:true});
+  window.addEventListener('resize', ajustarBarra);
+  ajustarBarra();
+}
+let avisoTimer = null;
+function mostrarAviso(texto){
+  const t = el('toast'); if(!t) return;
+  t.textContent = texto; t.classList.add('show');
+  clearTimeout(avisoTimer); avisoTimer = setTimeout(()=>t.classList.remove('show'), 4500);
+}
+
 function renderResumo(){
   const hist = state.historico.slice(0,6).reverse();
   if(!hist.length){
-    el('sparkHistorico').innerHTML = '<div class="empty" style="padding:0;align-self:center;width:100%">Salve o mês para começar o histórico.</div>';
+    el('sparkHistorico').innerHTML = '<div class="empty" style="padding:0;align-self:center;width:100%">O mês é salvo sozinho quando virar. Você também pode salvar agora.</div>';
   } else {
     const max = Math.max(...hist.map(h=>Math.abs(numeroSimples(h.sobra))), 1);
     el('sparkHistorico').innerHTML = hist.map(h=>{
@@ -947,23 +1035,18 @@ function renderResumo(){
       return `<div class="spark-col"><div class="spark-bar ${neg?'neg':''}" style="height:${altura}px"></div><span class="spark-label">${esc(h.label)}</span></div>`;
     }).join('');
   }
-}
-function salvarNoHistorico(){
-  const agora = new Date();
-  const label = `${nomesMesesAbrev[agora.getMonth()]}/${String(agora.getFullYear()).slice(2)}`;
-  const salario = numeroSimples(state.orcamento.salario), entrada = salario + totalExtrasOrc();
-  const guardado = numeroSimples(state.orcamento.guardar);
-  const gastos = totalFixosAtivos() + totalCategorias();
-  const sobra = entrada - guardado - gastos;
-  const existente = state.historico.find(h=>h.label===label);
-  if(existente){
-    if(!confirm(`Já existe um registro de ${label}. Substituir?`)) return;
-    Object.assign(existente, { liquido:entrada, guardado, gastos, sobra });
-  } else {
-    state.historico.unshift({ id:uid(), label, liquido:entrada, guardado, gastos, sobra });
-  }
-  state.historico = state.historico.slice(0, 12);
-  salvar(); renderResumo();
+  const box = el('histLista');
+  if(!state.historico.length){ box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.style.display = '';
+  box.innerHTML = state.historico.map(h=>{
+    const sobra = numeroSimples(h.sobra), entrou = numeroSimples(h.liquido);
+    return `<div class="hist-row">
+      <div class="hist-m">${esc(h.label)}</div>
+      <div class="hist-info"><b class="mono ${sobra<0?'neg':'pos'}">${dinheiro(sobra)}</b><small>Entrou ${dinheiro(entrou)} · Saiu ${dinheiro(entrou - sobra)}</small></div>
+      ${btnDel(`apagarHistorico('${h.id}')`)}
+    </div>`;
+  }).join('');
+  lucide.createIcons();
 }
 
 /* ---------- TRANSPORTE ---------- */
@@ -1106,7 +1189,7 @@ async function puxarDaNuvem(){
   if(!supa || !usuarioAtual) return;
   const { data, error } = await supa.from('financeiro_dados').select('dados').eq('user_id', usuarioAtual.id).maybeSingle();
   if(!error && data && data.dados){
-    state = { ...estadoPadrao(), ...data.dados };
+    state = migrarOrcamento({ ...estadoPadrao(), ...data.dados }); verificarVirada();
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     renderTudo();
   } else {
@@ -1144,7 +1227,7 @@ function importarBackup(evento){
   leitor.onload = () => {
     try{
       const dados = JSON.parse(leitor.result);
-      state = { ...estadoPadrao(), ...dados };
+      state = migrarOrcamento({ ...estadoPadrao(), ...dados });
       salvar(); renderTudo();
       alert('backup importado com sucesso.');
     }catch(e){ alert('arquivo inválido.'); }
@@ -1168,12 +1251,15 @@ function renderTudo(){
 el('anoVT').addEventListener('input', ()=>{ atualizarCalendario(false); calcularVT(); salvarCamposTransporte(); });
 el('anoVT').addEventListener('change', ()=>{ atualizarCalendario(false); calcularVT(); salvarCamposTransporte(); });
 
+verificarVirada();
 carregarSalario();
 carregarOrcamento();
 carregarTransporte();
 renderMetas();
 renderResumo();
 iniciarSupabase();
+agendarVirada();
+configurarBarra();
 lucide.createIcons();
 </script>
 </body>
