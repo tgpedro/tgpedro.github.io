@@ -320,9 +320,10 @@
   /* computador: menu lateral FIXO (position:fixed). Recolher só muda a largura do menu;
      o conteúdo tem um espaço reservado fixo e não se move. */
   @media (min-width:900px){
-    .app{max-width:1120px;padding-left:248px}
-    .topbar{max-width:860px;width:100%;margin:0 auto;padding-left:32px;padding-right:32px;padding-top:28px;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-    main{max-width:860px;width:100%;margin:0 auto;padding:18px 32px 60px}
+    .app{max-width:1120px;padding-left:248px;transition:padding-left .35s cubic-bezier(.32,.72,0,1)}
+    .app.recolhido{padding-left:96px}
+    .topbar{width:100%;padding-left:32px;padding-right:32px;padding-top:28px;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+    main{width:100%;padding:18px 32px 60px}
 
     .tabbar{position:fixed;top:12px;left:max(12px,calc(50% - 548px));bottom:auto;transform:none;width:236px;max-width:none;height:calc(100vh - 24px);margin:0;padding:18px 10px;border-radius:28px;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;overflow:hidden;transition:width .35s cubic-bezier(.32,.72,0,1)}
     .app.recolhido .tabbar{width:84px}
