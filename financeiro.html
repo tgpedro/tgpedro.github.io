@@ -317,23 +317,29 @@
   }
   @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-  /* computador: menu lateral + duas colunas */
+  /* computador: menu lateral FIXO (position:fixed). Recolher só muda a largura do menu;
+     o conteúdo tem um espaço reservado fixo e não se move. */
   @media (min-width:900px){
-    .app{max-width:1120px;display:grid;--side-w:236px;grid-template-columns:var(--side-w) minmax(0,1fr);grid-template-areas:"side top" "side main";min-height:100vh;background:none;border:0;border-radius:0;box-shadow:none}
-    .app.mini{--side-w:88px}
-    .topbar{grid-area:top;padding-left:32px;padding-right:32px;padding-top:28px;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-    main{grid-area:main;max-width:860px;width:100%;min-width:0;margin:0 auto;padding:18px 32px 60px}
-    .tabbar{grid-area:side;position:sticky;top:12px;align-self:start;left:auto;bottom:auto;transform:none;width:auto;max-width:none;height:calc(100vh - 24px);margin:12px 0 12px 12px;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;padding:18px 10px;border-radius:28px;overflow:hidden}
-    .tab-btn{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 17px;border-radius:14px;flex:0 0 auto;white-space:nowrap}
+    .app{max-width:1120px;padding-left:248px}
+    .topbar{max-width:860px;width:100%;margin:0 auto;padding-left:32px;padding-right:32px;padding-top:28px;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+    main{max-width:860px;width:100%;margin:0 auto;padding:18px 32px 60px}
+
+    .tabbar{position:fixed;top:12px;left:max(12px,calc(50% - 548px));bottom:auto;transform:none;width:236px;max-width:none;height:calc(100vh - 24px);margin:0;padding:18px 10px;border-radius:28px;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;overflow:hidden;transition:width .35s cubic-bezier(.32,.72,0,1)}
+    .app.mini .tabbar{width:84px}
+
+    .tab-btn{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 21px;border-radius:14px;flex:0 0 auto;white-space:nowrap}
     .tab-btn span{font-size:15px}
     .tab-btn :is(i,svg){width:20px;height:20px}
+
     .custos-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px;align-items:start}
     .col-side{position:sticky;top:96px}
     .col-side .section-label:first-child{margin-top:4px}
+
     .tab-btn span,.side-toggle span{max-width:140px;opacity:1;overflow:hidden;white-space:nowrap;transition:max-width .3s ease,opacity .2s ease}
     .app.mini .tab-btn span,.app.mini .side-toggle span{max-width:0;opacity:0}
     .app.mini .tab-btn,.app.mini .side-toggle{gap:0}
-    .side-toggle{display:flex;align-items:center;gap:12px;padding:12px 17px;border-radius:14px;color:var(--dim);margin-top:auto;flex:0 0 auto;transition:background .2s,gap .3s}
+
+    .side-toggle{display:flex;align-items:center;gap:12px;padding:12px 21px;border-radius:14px;color:var(--dim);margin-top:auto;flex:0 0 auto;transition:background .2s,gap .3s}
     .side-toggle:hover{background:var(--fill)}
     .side-toggle:focus-visible{outline:none;box-shadow:inset 0 0 0 1.5px var(--fill-2)}
     .side-toggle span{font-size:15px;font-weight:600}
