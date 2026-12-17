@@ -293,6 +293,10 @@
   .bar-bg::after{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-mask-image:linear-gradient(to bottom,transparent 25%,#000 55%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 25%,#000 55%,transparent 100%)}
   .bar-bg.on::before,.bar-bg.on::after{opacity:1}
   .side-toggle{display:none}
+  /* área que abre e fecha com animação */
+  .collapse{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .45s cubic-bezier(.32,.72,0,1),opacity .3s ease,visibility 0s .45s}
+  .collapse.open{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}
+  .collapse-in{overflow:hidden;min-height:0;padding:6px 2px 14px}
   /* aviso */
   .toast{position:fixed;top:calc(14px + var(--safe-top));left:50%;transform:translate(-50%,-24px);opacity:0;pointer-events:none;z-index:100;max-width:calc(100% - 32px);padding:12px 18px;border-radius:18px;font-size:14px;font-weight:600;text-align:center;background:var(--glass-strong);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:.5px solid var(--stroke);box-shadow:0 18px 40px rgba(0,0,0,.3);transition:opacity .3s,transform .3s}
   .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -396,17 +400,24 @@
 
     <!-- METAS -->
     <section id="tab-metas" class="page">
-      <div class="section-label">nova meta</div>
-      <div class="card">
-        <div class="field"><label>Nome da meta</label><input id="metaNome" placeholder="ex: viagem, reserva, PS5"></div>
-        <div class="field"><label>Já guardado (opcional)</label><input id="metaAtual" type="text" inputmode="decimal" placeholder="0,00"></div>
-        <div class="field"><label>Valor da meta</label><input id="metaValorNova" type="text" inputmode="decimal" placeholder="0,00"></div>
-        <div class="field"><label>Depositar até (opcional)</label><input id="metaData" type="date"></div>
-        <div style="padding:0 16px 16px"><button class="btn" style="width:100%" onclick="adicionarMeta()"><i data-lucide="plus"></i>criar meta</button></div>
-      </div>
-
-      <div class="section-label">suas metas</div>
       <div id="metasLista"></div>
+
+      <button class="add-row" id="btnNovaMeta" onclick="alternarFormMeta()" aria-expanded="false" aria-controls="formMeta"><i data-lucide="plus-circle"></i><span>Nova meta</span></button>
+
+      <div class="collapse" id="formMeta">
+        <div class="collapse-in">
+          <div class="card">
+            <div class="field"><label>Nome da meta</label><input id="metaNome" placeholder="ex: viagem, reserva, PS5"></div>
+            <div class="field"><label>Já guardado (opcional)</label><input id="metaAtual" type="text" inputmode="decimal" placeholder="0,00"></div>
+            <div class="field"><label>Valor da meta</label><input id="metaValorNova" type="text" inputmode="decimal" placeholder="0,00"></div>
+            <div class="field"><label>Depositar até (opcional)</label><input id="metaData" type="date"></div>
+            <div class="btn-row" style="padding:6px 16px 16px">
+              <button class="btn btn-ghost" onclick="alternarFormMeta(false)">Cancelar</button>
+              <button class="btn" onclick="adicionarMeta()"><i data-lucide="plus"></i>Criar meta</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- CALCULOS -->
@@ -856,6 +867,16 @@ function formatarDataBr(dataStr){
   const [a,m,d] = dataStr.split('-');
   return `${d}/${m}/${a}`;
 }
+function alternarFormMeta(forcar){
+  const f = el('formMeta'), b = el('btnNovaMeta');
+  const abrir = (typeof forcar === 'boolean') ? forcar : !f.classList.contains('open');
+  f.classList.toggle('open', abrir);
+  b.setAttribute('aria-expanded', abrir);
+  b.querySelector('span').textContent = abrir ? 'Fechar' : 'Nova meta';
+  if(abrir){
+    setTimeout(()=>{ el('metaNome').focus({preventScroll:true}); f.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 250);
+  }
+}
 function adicionarMeta(){
   const nome = el('metaNome').value.trim();
   const valorMeta = numeroSimples(el('metaValorNova').value);
@@ -865,6 +886,7 @@ function adicionarMeta(){
   state.metas.push({ id:uid(), nome, atual, meta:valorMeta, data });
   el('metaNome').value=''; el('metaAtual').value=''; el('metaValorNova').value=''; el('metaData').value='';
   salvar(); renderMetas(); renderResumo();
+  alternarFormMeta(false);
 }
 function apagarMeta(id){
   if(!confirm('apagar esta meta?')) return;
