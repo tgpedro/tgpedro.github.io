@@ -407,7 +407,7 @@
           <div class="card">
             <div class="donut-wrap">
               <svg viewBox="0 0 200 200" id="orcDonut" role="img" aria-label="Gráfico de rosca dos gastos"></svg>
-              <div class="donut-center"><small>Total gasto</small><b id="orcDonutTotal">R$ 0,00</b></div>
+              <div class="donut-center"><small id="orcDonutLabel">Total gasto</small><b id="orcDonutTotal">R$ 0,00</b></div>
             </div>
             <div class="legend" id="orcLegend"></div>
           </div>
@@ -848,8 +848,18 @@ function itensSaida(){
   o.categorias.forEach(c=>arr.push({id:c.id, nome:c.nome||'Sem nome', valor:numeroSimples(c.valor), cor:c.cor||CORES[0]}));
   return arr.filter(x=>x.valor>0);
 }
+const SOBRA_COR = '#C7C7CC';
+/* o gráfico mostra as saídas e, se sobrar dinheiro, a sobra: aí as fatias somam a renda do mês */
+function itensGrafico(){
+  const saidas = itensSaida();
+  const totalSaidas = saidas.reduce((s,x)=>s+x.valor,0);
+  const entrada = numeroSimples(state.orcamento.salario) + totalExtrasOrc();
+  const sobra = entrada - totalSaidas;
+  if(sobra > 0) return { itens: [...saidas, {id:'sobra', nome:'Sobra', valor:sobra, cor:SOBRA_COR}], total: entrada, renda: true };
+  return { itens: saidas, total: totalSaidas, renda: false };
+}
 function renderDonut(prefix){
-  const itens = itensSaida(), total = itens.reduce((s,x)=>s+x.valor,0);
+  const { itens, total, renda } = itensGrafico();
   const r = 82, C = 2*Math.PI*r;
   let svg = `<circle class="base" cx="100" cy="100" r="${r}"/>`;
   if(total>0){
@@ -862,6 +872,7 @@ function renderDonut(prefix){
   }
   el(prefix+'Donut').innerHTML = svg;
   el(prefix+'DonutTotal').textContent = dinheiro(total);
+  el(prefix+'DonutLabel').textContent = renda ? 'Renda do mês' : 'Total gasto';
   el(prefix+'Legend').innerHTML = itens.length
     ? itens.map(x=>`<div class="lg"><i style="background:${x.cor}"></i><span class="ln">${esc(x.nome)}</span><span class="lv">${dinheiro(x.valor)}</span><span class="lp">${Math.round(x.valor/total*100)}%</span></div>`).join('')
     : '<div class="empty">Adicione saídas para ver o gráfico.</div>';
