@@ -24,6 +24,7 @@
     --fill:rgba(120,120,128,.12);
     --fill-2:rgba(120,120,128,.2);
     --thumb:#fff;
+    --pop:#ffffff;
     --blue:#007AFF; --green:#34C759; --red:#FF3B30; --orange:#FF9500;
     --accent:var(--blue);
     --shadow:0 10px 34px rgba(40,48,100,.10);
@@ -45,6 +46,7 @@
       --fill:rgba(120,120,128,.24);
       --fill-2:rgba(120,120,128,.36);
       --thumb:rgba(110,110,122,.75);
+      --pop:#2C2C34;
       --blue:#0A84FF; --green:#30D158; --red:#FF453A; --orange:#FF9F0A;
       --shadow:0 14px 44px rgba(0,0,0,.5);
       --b1:rgba(10,132,255,.38); --b2:rgba(191,90,242,.32); --b3:rgba(48,209,200,.20);
@@ -185,6 +187,17 @@
   .cat+.cat{border-top:.5px solid var(--sep)}
   .dot{width:32px;height:32px;border-radius:9px;flex:0 0 auto;display:grid;place-items:center;font-size:14px;font-weight:700;color:#fff;background:var(--fill-2);transition:background .3s}
   .dot :is(i,svg){width:17px;height:17px}
+  .swatch-wrap{position:relative;flex:0 0 auto}
+  .swatch{display:block;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25),0 0 0 2px var(--glass-strong);transition:transform .15s}
+  .swatch:active{transform:scale(.9)}
+  .swatch.fixo{pointer-events:none}
+  .pal{display:none;position:absolute;left:-6px;top:calc(100% + 8px);z-index:80;grid-template-columns:repeat(7,26px);gap:9px;padding:12px;border-radius:16px;background:var(--pop);border:.5px solid var(--stroke);box-shadow:0 18px 40px rgba(0,0,0,.28)}
+  .pal.open{display:grid}
+  .pal-sw{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25)}
+  .pal-sw.sel{box-shadow:0 0 0 2px var(--pop),0 0 0 3.5px var(--blue)}
+  .pal-custom{position:relative;overflow:hidden;background:conic-gradient(#FF375F,#FF9F0A,#FFD60A,#30D158,#64D2FF,#0A84FF,#BF5AF2,#FF375F)}
+  .pal-custom input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;cursor:pointer}
+  .card.acima{position:relative;z-index:60}
   .name{flex:1;min-width:0;font-size:16px;font-weight:500;padding:8px 0}
   .name.static{color:var(--text);padding:8px 0}
   .amt{display:flex;align-items:baseline;gap:4px;flex:0 0 auto;padding:7px 10px;border-radius:10px;background:var(--fill)}
@@ -597,6 +610,7 @@ function esc(t){ return String(t).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt
 const nomesMeses = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const nomesMesesAbrev = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const iconesCategorias = ['bus','utensils','sparkles','shopping-bag','receipt','heart','gamepad-2','dumbbell','book-open','circle-dollar-sign'];
+const CORES = ['#0A84FF','#30D158','#FF9F0A','#BF5AF2','#FF375F','#64D2FF','#FFD60A','#AC8E68','#FF453A','#5E5CE6','#00C7BE','#8E8E93'];
 
 /* ---------- select personalizado ---------- */
 document.addEventListener('click', () => document.querySelectorAll('.csel.open').forEach(c=>c.classList.remove('open')));
@@ -655,6 +669,7 @@ function migrarOrcamento(st){
     o.categorias.unshift({id:uid(), nome:'Guardar', valor:numeroSimples(o.guardar), tipo:'guardar'});
     o.salario = 0; o.guardar = 0; o.migrado = true;
   }
+  [...o.fixos, ...o.categorias].forEach((it,i)=>{ if(!it.cor) it.cor = CORES[i % CORES.length]; });
   return st;
 }
 function carregarLocal(){
@@ -754,7 +769,6 @@ function usarLiquidoNoOrcamento(){
 }
 
 /* ---------- ORÇAMENTO ---------- */
-const CORES = ['#0A84FF','#30D158','#FF9F0A','#BF5AF2','#FF375F','#64D2FF','#FFD60A','#AC8E68'];
 function fmtNum(v){ return numeroSimples(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function listaPorCaminho(p){ const [a,b] = p.split('.'); return state[a][b]; }
 
@@ -768,19 +782,43 @@ function editarItem(p, id, campo, input){
   const it = listaPorCaminho(p).find(x=>x.id===id); if(!it) return;
   if(campo==='nome'){
     it.nome = input.value;
-    const d = input.parentNode.querySelector('.dot');
-    if(d && !d.querySelector('i')) d.textContent = (input.value.trim()[0] || '+').toUpperCase();
   } else {
     it.valor = numeroSimples(input.value);
   }
   salvar();
   if(p==='transporte.linhas') calcularVT(); else renderOrcamentoTotais();
 }
+/* ---------- cor de cada saída (usada no gráfico) ---------- */
+function corNova(){ return CORES[(state.orcamento.fixos.length + state.orcamento.categorias.length) % CORES.length]; }
+function swatchCor(p, it){
+  const cor = it.cor || CORES[0];
+  return `<div class="swatch-wrap">
+    <button type="button" class="swatch" style="background:${cor}" aria-label="Escolher cor" onclick="event.stopPropagation(); toggleCorPal('${it.id}')"></button>
+    <div class="pal" id="pal-${it.id}" onclick="event.stopPropagation()">
+      ${CORES.map(c=>`<button type="button" class="pal-sw${c.toLowerCase()===cor.toLowerCase()?' sel':''}" style="background:${c}" aria-label="Cor ${c}" onclick="definirCor('${p}','${it.id}','${c}')"></button>`).join('')}
+      <label class="pal-sw pal-custom" aria-label="Cor personalizada"><input type="color" value="${cor.toLowerCase()}" onchange="definirCor('${p}','${it.id}',this.value)"></label>
+    </div>
+  </div>`;
+}
+function toggleCorPal(id){
+  const pal = el('pal-'+id); if(!pal) return;
+  const abrir = !pal.classList.contains('open');
+  fecharPaletas();
+  if(abrir){ pal.classList.add('open'); pal.closest('.card').classList.add('acima'); }
+}
+function fecharPaletas(){
+  document.querySelectorAll('.pal.open').forEach(p=>p.classList.remove('open'));
+  document.querySelectorAll('.card.acima').forEach(c=>c.classList.remove('acima'));
+}
+document.addEventListener('click', fecharPaletas);
+function definirCor(p, id, cor){
+  const it = listaPorCaminho(p).find(x=>x.id===id); if(!it) return;
+  it.cor = cor; salvar(); renderOrcamento();
+}
 const campoValor = (valor, oninput) => `<label class="amt"><span>R$</span><input class="val" inputmode="decimal" value="${fmtNum(valor)}" aria-label="Valor" onfocus="this.select()" oninput="${oninput}" onblur="this.value=fmtNum(this.value)"></label>`;
-function linhaEditavel(p, it, extra, cid, verde){
-  const ini = ((it.nome||'').trim()[0] || '+').toUpperCase();
+function linhaEditavel(p, it, extra, lead){
   return `<div class="cat" data-rid="${it.id}">
-    <div class="dot" ${cid?`data-cid="${cid}"`:''} ${verde?'style="background:var(--green)"':''}>${esc(ini)}</div>
+    ${lead||''}
     <input class="name" value="${esc(it.nome||'')}" placeholder="Nome" maxlength="40" aria-label="Nome" oninput="editarItem('${p}','${it.id}','nome',this)">
     ${campoValor(it.valor, `editarItem('${p}','${it.id}','valor',this)`)}
     ${extra||''}
@@ -792,12 +830,12 @@ const switchHtml = (checked, fn) => `<label class="switch"><input type="checkbox
 function renderOrcamento(){
   const o = state.orcamento;
   el('entradaLista').innerHTML = o.extras.length
-    ? o.extras.map(e=>linhaEditavel('orcamento.extras', e, btnDel(`apagarExtra('${e.id}')`), null, true)).join('')
+    ? o.extras.map(e=>linhaEditavel('orcamento.extras', e, btnDel(`apagarExtra('${e.id}')`), '<div class="swatch fixo" style="background:var(--green)"></div>')).join('')
     : '<div class="empty">Nenhuma entrada. Toque em adicionar.</div>';
 
   const saidas =
-    o.fixos.map(f=>linhaEditavel('orcamento.fixos', f, switchHtml(f.ativo!==false, `alternarFixo('${f.id}')`) + btnDel(`apagarFixo('${f.id}')`), f.id)).join('') +
-    o.categorias.map(c=>linhaEditavel('orcamento.categorias', c, btnDel(`apagarCategoria('${c.id}')`), c.id)).join('');
+    o.fixos.map(f=>linhaEditavel('orcamento.fixos', f, switchHtml(f.ativo!==false, `alternarFixo('${f.id}')`) + btnDel(`apagarFixo('${f.id}')`), swatchCor('orcamento.fixos', f))).join('') +
+    o.categorias.map(c=>linhaEditavel('orcamento.categorias', c, btnDel(`apagarCategoria('${c.id}')`), swatchCor('orcamento.categorias', c))).join('');
   el('saidaLista').innerHTML = saidas || '<div class="empty">Nenhuma saída. Toque em adicionar.</div>';
 
   lucide.createIcons();
@@ -805,10 +843,10 @@ function renderOrcamento(){
 }
 function itensSaida(){
   const o = state.orcamento, arr = [];
-  const g = numeroSimples(o.guardar); if(g>0) arr.push({id:'guardar', nome:'Guardar', valor:g});
-  o.fixos.filter(f=>f.ativo!==false).forEach(f=>arr.push({id:f.id, nome:f.nome||'Sem nome', valor:numeroSimples(f.valor)}));
-  o.categorias.forEach(c=>arr.push({id:c.id, nome:c.nome||'Sem nome', valor:numeroSimples(c.valor)}));
-  return arr.filter(x=>x.valor>0).map((x,i)=>({...x, cor:CORES[i%CORES.length]}));
+  const g = numeroSimples(o.guardar); if(g>0) arr.push({id:'guardar', nome:'Guardar', valor:g, cor:CORES[0]});
+  o.fixos.filter(f=>f.ativo!==false).forEach(f=>arr.push({id:f.id, nome:f.nome||'Sem nome', valor:numeroSimples(f.valor), cor:f.cor||CORES[0]}));
+  o.categorias.forEach(c=>arr.push({id:c.id, nome:c.nome||'Sem nome', valor:numeroSimples(c.valor), cor:c.cor||CORES[0]}));
+  return arr.filter(x=>x.valor>0);
 }
 function renderDonut(prefix){
   const itens = itensSaida(), total = itens.reduce((s,x)=>s+x.valor,0);
@@ -841,13 +879,11 @@ function renderOrcamentoTotais(){
   el('planoBarra').querySelector('div').style.width = Math.min(100, usado) + '%';
   el('planoUsoTexto').textContent = Math.round(usado) + '% da renda gasta';
 
-  const cores = {}; itensSaida().forEach(x=>cores[x.id]=x.cor);
-  document.querySelectorAll('[data-cid]').forEach(d=>{ d.style.background = cores[d.dataset.cid] || ''; });
   renderDonut('orc');
 }
 function focarNovo(id){ const i = document.querySelector(`[data-rid="${id}"] .name`); if(i) i.focus(); }
 function adicionarEntrada(){ const n = {id:uid(), nome:'', valor:0}; state.orcamento.extras.push(n); salvar(); renderOrcamento(); focarNovo(n.id); }
-function adicionarSaida(){ const n = {id:uid(), nome:'', valor:0}; state.orcamento.categorias.push(n); salvar(); renderOrcamento(); focarNovo(n.id); }
+function adicionarSaida(){ const n = {id:uid(), nome:'', valor:0, cor:corNova()}; state.orcamento.categorias.push(n); salvar(); renderOrcamento(); focarNovo(n.id); }
 function apagarExtra(id){ state.orcamento.extras = state.orcamento.extras.filter(e=>e.id!==id); salvar(); renderOrcamento(); }
 function apagarFixo(id){ state.orcamento.fixos = state.orcamento.fixos.filter(f=>f.id!==id); salvar(); renderOrcamento(); }
 function alternarFixo(id){ const f = state.orcamento.fixos.find(f=>f.id===id); if(f){ f.ativo = !(f.ativo!==false); salvar(); renderOrcamento(); } }
@@ -858,7 +894,7 @@ function usarVTnoOrcamento(){
   if(!total) return;
   const existente = state.orcamento.fixos.find(f=>f.nome==='transporte (VT)');
   if(existente) existente.valor = total;
-  else state.orcamento.fixos.push({id:uid(), nome:'transporte (VT)', valor: total, ativo:true});
+  else state.orcamento.fixos.push({id:uid(), nome:'transporte (VT)', valor: total, ativo:true, cor:corNova()});
   salvar(); renderOrcamento(); trocarAba('custos');
 }
 
