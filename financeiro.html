@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0" />
-<title>Custos</title>
+<title>Dinheiro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -29,11 +29,12 @@
     --accent:var(--blue);
     --shadow:0 10px 34px rgba(40,48,100,.10);
     --b1:rgba(10,132,255,.32); --b2:rgba(255,95,150,.24); --b3:rgba(52,199,89,.20);
+    --hero-bg:linear-gradient(145deg,#0A84FF 0%,#5E5CE6 55%,#BF5AF2 100%);
     --safe-top:env(safe-area-inset-top,0px);
     --safe-bottom:env(safe-area-inset-bottom,0px);
   }
   @media(prefers-color-scheme:dark){
-    :root{
+    :root:not(.tema-claro){
       --bg:#050509;
       --bar:rgba(10,10,16,.55);
       --glass:rgba(48,48,58,.48);
@@ -52,6 +53,26 @@
       --b1:rgba(10,132,255,.38); --b2:rgba(191,90,242,.32); --b3:rgba(48,209,200,.20);
     }
   }
+  :root.tema-escuro{
+    color-scheme:dark;
+      --bg:#050509;
+      --bar:rgba(10,10,16,.55);
+      --glass:rgba(48,48,58,.48);
+      --glass-strong:rgba(70,70,82,.7);
+      --stroke:rgba(255,255,255,.12);
+      --sep:rgba(255,255,255,.09);
+      --text:#F5F5F7;
+      --dim:rgba(235,235,245,.6);
+      --faint:rgba(235,235,245,.3);
+      --fill:rgba(120,120,128,.24);
+      --fill-2:rgba(120,120,128,.36);
+      --thumb:rgba(110,110,122,.75);
+      --pop:#2C2C34;
+      --blue:#0A84FF; --green:#30D158; --red:#FF453A; --orange:#FF9F0A;
+      --shadow:0 14px 44px rgba(0,0,0,.5);
+      --b1:rgba(10,132,255,.38); --b2:rgba(191,90,242,.32); --b3:rgba(48,209,200,.20);
+  }
+  :root.tema-claro{color-scheme:light}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html{background:var(--bg);color:var(--text)}
   body{background:transparent;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
@@ -148,7 +169,7 @@
 
   /* cartão principal */
   .hero{grid-column:span 2;border-radius:28px;padding:22px;position:relative;overflow:hidden;color:#fff;
-    background:linear-gradient(145deg,#0A84FF 0%,#5E5CE6 55%,#BF5AF2 100%);
+    background:var(--hero-bg);
     border:.5px solid rgba(255,255,255,.35);
     box-shadow:0 24px 50px -22px rgba(94,92,230,.75),inset 0 1px 0 rgba(255,255,255,.35)}
   .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% -10%,rgba(255,255,255,.38),transparent 55%);pointer-events:none}
@@ -198,6 +219,9 @@
   .pal-custom{position:relative;overflow:hidden;background:conic-gradient(#FF375F,#FF9F0A,#FFD60A,#30D158,#64D2FF,#0A84FF,#BF5AF2,#FF375F)}
   .pal-custom input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;cursor:pointer}
   .card.acima{position:relative;z-index:60}
+  .cores{display:grid;grid-template-columns:repeat(7,30px);gap:10px;padding:2px 0 4px;justify-content:start}
+  .cores .pal-sw{width:30px;height:30px}
+  .pal-padrao{background:linear-gradient(135deg,#F2F2F7 50%,#050509 50%)}
   .name{flex:1;min-width:0;font-size:16px;font-weight:500;padding:8px 0}
   .name.static{color:var(--text);padding:8px 0}
   .amt{display:flex;align-items:baseline;gap:4px;flex:0 0 auto;padding:7px 10px;border-radius:10px;background:var(--fill)}
@@ -269,7 +293,7 @@
   .msg.err{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
   .msg.ok{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
   .account-status{display:flex;align-items:center;gap:12px;padding:18px}
-  .avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#0A84FF,#BF5AF2);color:#fff;display:grid;place-items:center;font-weight:700;flex:0 0 auto}
+  .avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,var(--blue),#BF5AF2);color:#fff;display:grid;place-items:center;font-weight:700;flex:0 0 auto}
   .account-status .who{flex:1;min-width:0}
   .account-status .who strong{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .account-status .who span{font-size:12px;color:var(--dim)}
@@ -368,9 +392,9 @@
 <script>try{if(localStorage.getItem("financeiro_menu_mini")==="1")document.querySelector(".app").classList.add("recolhido")}catch(e){}</script>
 
   <div class="topbar">
-    <h1 id="pageTitle">Custos</h1>
+    <h1 id="pageTitle">Mês</h1>
     <button class="sync-badge" id="syncBadge" onclick="sincronizarAgora()">
-      <i data-lucide="cloud-off"></i><span id="syncText">local</span>
+      <i data-lucide="cloud-off"></i><span id="syncText">aqui</span>
     </button>
   </div>
 
@@ -380,42 +404,42 @@
     <section id="tab-custos" class="page active">
       <div class="grid2" style="margin-bottom:0">
         <div class="hero" id="orcHero">
-          <div class="label" id="orcHeroLabel">Sobra do mês</div>
+          <div class="label" id="orcHeroLabel">Sobra</div>
           <div class="value mono" id="orcSobra">R$ 0,00</div>
           <div class="bar" id="planoBarra"><div></div></div>
-          <div class="hero-foot" id="planoUsoTexto">0% da renda gasta</div>
+          <div class="hero-foot" id="planoUsoTexto">0% gasto</div>
         </div>
       </div>
       <div class="duo">
-        <div class="mini in"><small><i data-lucide="arrow-down-left"></i>Entrando</small><b class="mono" id="orcEntrada">R$ 0,00</b></div>
-        <div class="mini out"><small><i data-lucide="arrow-up-right"></i>Saindo</small><b class="mono" id="orcSaida">R$ 0,00</b></div>
+        <div class="mini in"><small><i data-lucide="arrow-down-left"></i>Entrou</small><b class="mono" id="orcEntrada">R$ 0,00</b></div>
+        <div class="mini out"><small><i data-lucide="arrow-up-right"></i>Gastou</small><b class="mono" id="orcSaida">R$ 0,00</b></div>
       </div>
 
       <div class="custos-grid">
         <div class="col-main">
-          <div class="section-label">Dinheiro entrando</div>
+          <div class="section-label">Ganhos</div>
           <div class="card" id="entradaLista"></div>
-          <button class="add-row" onclick="adicionarEntrada()"><i data-lucide="plus-circle"></i>Adicionar entrada</button>
+          <button class="add-row" onclick="adicionarEntrada()"><i data-lucide="plus-circle"></i>Novo ganho</button>
 
-          <div class="section-label">Dinheiro saindo</div>
+          <div class="section-label">Gastos</div>
           <div class="card" id="saidaLista"></div>
-          <button class="add-row" onclick="adicionarSaida()"><i data-lucide="plus-circle"></i>Adicionar saída</button>
+          <button class="add-row" onclick="adicionarSaida()"><i data-lucide="plus-circle"></i>Novo gasto</button>
         </div>
 
         <div class="col-side">
-          <div class="section-label">Para onde vai o dinheiro</div>
+          <div class="section-label">Divisão</div>
           <div class="card">
             <div class="donut-wrap">
-              <svg viewBox="0 0 200 200" id="orcDonut" role="img" aria-label="Gráfico de rosca dos gastos"></svg>
-              <div class="donut-center"><small id="orcDonutLabel">Total gasto</small><b id="orcDonutTotal">R$ 0,00</b></div>
+              <svg viewBox="0 0 200 200" id="orcDonut" role="img" aria-label="Divisão dos gastos"></svg>
+              <div class="donut-center"><small id="orcDonutLabel">Gastou</small><b id="orcDonutTotal">R$ 0,00</b></div>
             </div>
             <div class="legend" id="orcLegend"></div>
           </div>
 
-          <div class="section-label">Histórico</div>
+          <div class="section-label">Meses guardados</div>
           <div class="card"><div class="spark" id="sparkHistorico"></div></div>
           <div class="card" id="histLista" style="display:none"></div>
-          <button class="btn btn-ghost" onclick="salvarNoHistorico()"><i data-lucide="save"></i>Salvar mês no histórico</button>
+          <button class="btn btn-ghost" onclick="salvarNoHistorico()"><i data-lucide="save"></i>Guardar este mês</button>
         </div>
       </div>
     </section>
@@ -424,18 +448,18 @@
     <section id="tab-metas" class="page">
       <div id="metasLista"></div>
 
-      <button class="add-row" id="btnNovaMeta" onclick="alternarFormMeta()" aria-expanded="false" aria-controls="formMeta"><i data-lucide="plus-circle"></i><span>Nova meta</span></button>
+      <button class="add-row" id="btnNovaMeta" onclick="alternarFormMeta()" aria-expanded="false" aria-controls="formMeta"><i data-lucide="plus-circle"></i><span>Novo objetivo</span></button>
 
       <div class="collapse" id="formMeta">
         <div class="collapse-in">
           <div class="card">
-            <div class="field"><label>Nome da meta</label><input id="metaNome" placeholder="ex: viagem, reserva, PS5"></div>
-            <div class="field"><label>Já guardado (opcional)</label><input id="metaAtual" type="text" inputmode="decimal" placeholder="0,00"></div>
-            <div class="field"><label>Valor da meta</label><input id="metaValorNova" type="text" inputmode="decimal" placeholder="0,00"></div>
-            <div class="field"><label>Depositar até (opcional)</label><input id="metaData" type="date"></div>
+            <div class="field"><label>Nome</label><input id="metaNome" placeholder="ex: viagem, reserva"></div>
+            <div class="field"><label>Já tenho (opcional)</label><input id="metaAtual" type="text" inputmode="decimal" placeholder="0,00"></div>
+            <div class="field"><label>Quero juntar</label><input id="metaValorNova" type="text" inputmode="decimal" placeholder="0,00"></div>
+            <div class="field"><label>Prazo (opcional)</label><input id="metaData" type="date"></div>
             <div class="btn-row" style="padding:6px 16px 16px">
               <button class="btn btn-ghost" onclick="alternarFormMeta(false)">Cancelar</button>
-              <button class="btn" onclick="adicionarMeta()"><i data-lucide="plus"></i>Criar meta</button>
+              <button class="btn" onclick="adicionarMeta()"><i data-lucide="plus"></i>Criar</button>
             </div>
           </div>
         </div>
@@ -446,28 +470,28 @@
     <section id="tab-calculos" class="page">
       <div class="seg">
         <button class="active" data-sub="salario" onclick="trocarSub('salario')">Salário</button>
-        <button data-sub="transporte" onclick="trocarSub('transporte')">Transporte</button>
+        <button data-sub="transporte" onclick="trocarSub('transporte')">Passagem</button>
       </div>
       <!-- SALARIO -->
     <div id="sub-salario" class="subpage active">
-      <div class="section-label">salário bruto</div>
+      <div class="section-label">Bruto</div>
       <div class="card">
-        <div class="row"><div class="row-icon"><i data-lucide="dollar-sign"></i></div><label class="text">Valor/hora</label><input id="valorHora" type="text" inputmode="decimal" placeholder="0,00"></div>
-        <div class="row"><div class="row-icon"><i data-lucide="clock"></i></div><label class="text">Horas/dia</label><input id="horasDia" type="text" inputmode="decimal" placeholder="0"></div>
+        <div class="row"><div class="row-icon"><i data-lucide="dollar-sign"></i></div><label class="text">Valor por hora</label><input id="valorHora" type="text" inputmode="decimal" placeholder="0,00"></div>
+        <div class="row"><div class="row-icon"><i data-lucide="clock"></i></div><label class="text">Horas por dia</label><input id="horasDia" type="text" inputmode="decimal" placeholder="0"></div>
         <div class="row"><div class="row-icon"><i data-lucide="calendar-check"></i></div><label class="text">Dias trabalhados</label><input id="diasMes" type="text" inputmode="numeric" placeholder="0"></div>
-        <div class="row"><div class="row-icon"><i data-lucide="calendar"></i></div><label class="text">Dias no mês</label>
+        <div class="row"><div class="row-icon"><i data-lucide="calendar"></i></div><label class="text">Dias do mês</label>
           <div id="diasCalendario" class="csel"></div>
         </div>
       </div>
 
-      <div class="section-label">descontos fixos</div>
+      <div class="section-label">Descontos</div>
       <div class="card">
         <div class="row"><div class="row-icon"><i data-lucide="bus"></i></div><label class="text">Vale-transporte<span class="sub">6,5% do bruto</span></label><label class="switch"><input id="valeTransporte" type="checkbox" checked><span class="slider"></span></label></div>
         <div class="row"><div class="row-icon"><i data-lucide="shield-check"></i></div><label class="text">INSS<span class="sub">7% do bruto</span></label><label class="switch"><input id="inss" type="checkbox" checked><span class="slider"></span></label></div>
         <div class="row"><div class="row-icon"><i data-lucide="arrow-down-circle"></i></div><label class="text">Adiantamento<span class="sub">R$ 196 ou R$ 203</span></label><label class="switch"><input id="adiantamento" type="checkbox" checked><span class="slider"></span></label></div>
       </div>
 
-      <div class="section-label">outros descontos</div>
+      <div class="section-label">Extras</div>
       <div class="card">
         <div class="add-line wide3">
           <input id="descNome" placeholder="ex: vale-refeição">
@@ -479,23 +503,23 @@
       </div>
 
       <div class="grid2">
-        <div class="stat"><div class="stat-label"><i data-lucide="trending-up"></i>bruto</div><div class="stat-value mono" id="salarioBruto">R$ 0,00</div></div>
-        <div class="stat"><div class="stat-label"><i data-lucide="trending-down"></i>descontos</div><div class="stat-value mono neg" id="totalDescontos">R$ 0,00</div></div>
-        <div class="hero" id="heroLiquido"><div class="label">salário líquido</div><div class="value mono pos" id="salarioLiquido">R$ 0,00</div></div>
+        <div class="stat"><div class="stat-label"><i data-lucide="trending-up"></i>Bruto</div><div class="stat-value mono" id="salarioBruto">R$ 0,00</div></div>
+        <div class="stat"><div class="stat-label"><i data-lucide="trending-down"></i>Descontos</div><div class="stat-value mono neg" id="totalDescontos">R$ 0,00</div></div>
+        <div class="hero" id="heroLiquido"><div class="label">Líquido</div><div class="value mono pos" id="salarioLiquido">R$ 0,00</div></div>
       </div>
 
-      <button class="btn" style="width:100%;margin-top:14px" onclick="usarLiquidoNoOrcamento()"><i data-lucide="wallet"></i>usar em custos</button>
+      <button class="btn" style="width:100%;margin-top:14px" onclick="usarLiquidoNoOrcamento()"><i data-lucide="wallet"></i>usar no mês</button>
     </div>
 
     <!-- TRANSPORTE -->
     <div id="sub-transporte" class="subpage">
-      <div class="section-label">período</div>
+      <div class="section-label">Quando</div>
       <div class="card">
         <div class="row"><div class="row-icon"><i data-lucide="calendar-days"></i></div><label class="text">Mês</label><div id="mesVT" class="csel"></div></div>
         <div class="row"><div class="row-icon"><i data-lucide="hash"></i></div><label class="text">Ano</label><input id="anoVT" type="text" inputmode="numeric"></div>
       </div>
 
-      <div class="section-label">linhas de transporte</div>
+      <div class="section-label">Passagens</div>
       <div class="card">
         <div class="add-line"><input id="linhaNome" placeholder="ex: intermunicipal"><input id="linhaValor" class="money" type="text" inputmode="decimal" placeholder="0,00"><button class="add-btn" onclick="adicionarLinha()"><i data-lucide="plus"></i></button></div>
         <div id="linhaLista"></div>
@@ -503,10 +527,10 @@
 
       <div class="section-label">viagens por dia</div>
       <div class="card">
-        <div class="row"><div class="row-icon"><i data-lucide="repeat-2"></i></div><label class="text">Vezes que pega o transporte</label><div id="viagensPorDia" class="csel"></div></div>
+        <div class="row"><div class="row-icon"><i data-lucide="repeat-2"></i></div><label class="text">Vezes por dia</label><div id="viagensPorDia" class="csel"></div></div>
       </div>
 
-      <div class="section-label">calendário</div>
+      <div class="section-label">Dias de uso</div>
       <div class="card">
         <div class="calendar-head"><strong id="tituloCalendario">mês</strong><span id="totalDiasSelecionados">0 selecionados</span></div>
         <div class="cal-grid">
@@ -520,12 +544,12 @@
       </div>
 
       <div class="grid2">
-        <div class="stat"><div class="stat-label"><i data-lucide="calendar-range"></i>dias</div><div class="stat-value mono" id="diasResultado">0</div></div>
-        <div class="stat"><div class="stat-label"><i data-lucide="coins"></i>por dia</div><div class="stat-value mono" id="valorPorDia">R$ 0,00</div></div>
-        <div class="hero"><div class="label">total do mês</div><div class="value mono" id="valeUsado">R$ 0,00</div></div>
+        <div class="stat"><div class="stat-label"><i data-lucide="calendar-range"></i>Dias</div><div class="stat-value mono" id="diasResultado">0</div></div>
+        <div class="stat"><div class="stat-label"><i data-lucide="coins"></i>Por dia</div><div class="stat-value mono" id="valorPorDia">R$ 0,00</div></div>
+        <div class="hero"><div class="label">Total</div><div class="value mono" id="valeUsado">R$ 0,00</div></div>
       </div>
 
-      <button class="btn" style="width:100%;margin-top:14px" onclick="usarVTnoOrcamento()"><i data-lucide="wallet"></i>enviar para custos</button>
+      <button class="btn" style="width:100%;margin-top:14px" onclick="usarVTnoOrcamento()"><i data-lucide="wallet"></i>mandar pro mês</button>
     </div>
 
     
@@ -534,39 +558,38 @@
     <!-- CONTA -->
     <section id="tab-conta" class="page">
       <div id="contaLogado" style="display:none">
-        <div class="section-label">conta</div>
+        <div class="section-label">Conta</div>
         <div class="card">
           <div class="account-status">
             <div class="avatar" id="avatarLetra">?</div>
-            <div class="who"><strong id="emailLogado">-</strong><span id="statusSync">sincronizado</span></div>
+            <div class="who"><strong id="emailLogado">-</strong><span id="statusSync">salvo na nuvem</span></div>
           </div>
         </div>
         <div class="btn-row">
-          <button class="btn btn-ghost" onclick="sincronizarAgora()"><i data-lucide="refresh-cw"></i>sincronizar</button>
+          <button class="btn btn-ghost" onclick="sincronizarAgora()"><i data-lucide="refresh-cw"></i>salvar agora</button>
           <button class="btn btn-danger" onclick="sair()"><i data-lucide="log-out"></i>sair</button>
         </div>
       </div>
 
       <div id="contaDeslogado">
-        <div class="section-label">entrar</div>
+        <div class="section-label">Entrar</div>
         <div class="card">
           <div class="field"><label>E-mail</label><input id="authEmail" type="email" placeholder="voce@email.com"></div>
           <div class="field"><label>Senha</label><input id="authSenha" type="password" placeholder="••••••••"></div>
         </div>
         <div id="authMsg"></div>
         <div class="btn-row">
-          <button class="btn btn-ghost" onclick="criarConta()"><i data-lucide="user-plus"></i>criar conta</button>
+          <button class="btn btn-ghost" onclick="criarConta()"><i data-lucide="user-plus"></i>Criar conta</button>
           <button class="btn" onclick="entrar()"><i data-lucide="log-in"></i>entrar</button>
         </div>
-        <p class="hint" id="hintSupabase">a conexão com o supabase é configurada direto no código do arquivo (constantes <b>SUPABASE_URL</b> e <b>SUPABASE_ANON_KEY</b> no início do &lt;script&gt;), não aqui na tela.</p>
       </div>
 
-      <div class="section-label">backup local</div>
+      <div class="section-label">Aparência</div>
+      <div class="card" id="temaBox"></div>
+
+      <div class="section-label">Dados</div>
       <div class="card">
-        <div class="row" style="cursor:pointer" onclick="exportarBackup()"><div class="row-icon"><i data-lucide="download"></i></div><label class="text" style="cursor:pointer">Exportar backup (.json)</label></div>
-        <div class="row" style="cursor:pointer" onclick="document.getElementById('importFile').click()"><div class="row-icon"><i data-lucide="upload"></i></div><label class="text" style="cursor:pointer">Importar backup</label></div>
-        <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importarBackup(event)">
-        <div class="row" style="cursor:pointer" onclick="resetarOrcamento()"><div class="row-icon" style="background:var(--red)"><i data-lucide="trash-2"></i></div><label class="text" style="cursor:pointer">Zerar custos</label></div>
+        <div class="row" style="cursor:pointer" onclick="resetarOrcamento()"><div class="row-icon" style="background:var(--red)"><i data-lucide="trash-2"></i></div><label class="text" style="cursor:pointer">Zerar mês</label></div>
       </div>
     </section>
 
@@ -574,10 +597,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <nav class="tabbar" aria-label="Navegação">
-    <button class="tab-btn active" title="Custos" onclick="trocarAba('custos')"><i data-lucide="wallet"></i><span>Custos</span></button>
-    <button class="tab-btn" title="Metas" onclick="trocarAba('metas')"><i data-lucide="target"></i><span>Metas</span></button>
-    <button class="tab-btn" title="Cálculos" onclick="trocarAba('calculos')"><i data-lucide="calculator"></i><span>Cálculos</span></button>
-    <button class="tab-btn" title="Conta" onclick="trocarAba('conta')"><i data-lucide="user-round"></i><span>Conta</span></button>
+    <button class="tab-btn active" title="Mês" onclick="trocarAba('custos')"><i data-lucide="wallet"></i><span>Mês</span></button>
+    <button class="tab-btn" title="Objetivos" onclick="trocarAba('metas')"><i data-lucide="target"></i><span>Objetivos</span></button>
+    <button class="tab-btn" title="Calculadora" onclick="trocarAba('calculos')"><i data-lucide="calculator"></i><span>Calculadora</span></button>
+    <button class="tab-btn" title="Perfil" onclick="trocarAba('conta')"><i data-lucide="user-round"></i><span>Perfil</span></button>
   <button class="side-toggle" id="menuToggle" onclick="alternarMenu()" title="Recolher menu" aria-label="Recolher menu"><i data-lucide="chevrons-left"></i><span>Recolher</span></button>
   </nav>
 </div>
@@ -645,6 +668,9 @@ function selecionarCsel(containerId, valor){
 }
 function valorCsel(containerId){ return el(containerId).dataset.value; }
 
+const TEMA_PADRAO = { cor:'#0A84FF', gradiente:true, fundo:null, brilhos:true };
+const FUNDOS = ['#F2F2F7','#FFFFFF','#FBF3E4','#E9F1FF','#EEF7EE','#050509','#0B1220','#1A1024','#0E1A16','#1C1C1E'];
+
 /* ---------- estado ---------- */
 function estadoPadrao(){
   return {
@@ -656,7 +682,8 @@ function estadoPadrao(){
     transporte: { mes: new Date().getMonth(), ano: new Date().getFullYear(), viagensPorDia:'2', dias: [],
       linhas: [ {id:uid(), nome:'intermunicipal', valor:7.25, ativo:true}, {id:uid(), nome:'municipal', valor:5.20, ativo:true} ]
     },
-    historico: []
+    historico: [],
+    tema: {...TEMA_PADRAO}
   };
 }
 let state = carregarLocal();
@@ -665,7 +692,7 @@ function migrarOrcamento(st){
   o.extras = o.extras || []; o.categorias = o.categorias || []; o.fixos = o.fixos || [];
   if(!o.migrado){
     // salário e "guardar" viram linhas normais, que podem ser editadas e removidas
-    o.extras.unshift({id:uid(), nome:'Salário líquido', valor:numeroSimples(o.salario), tipo:'salario'});
+    o.extras.unshift({id:uid(), nome:'Salário', valor:numeroSimples(o.salario), tipo:'salario'});
     o.categorias.unshift({id:uid(), nome:'Guardar', valor:numeroSimples(o.guardar), tipo:'guardar'});
     o.salario = 0; o.guardar = 0; o.migrado = true;
   }
@@ -684,7 +711,7 @@ function salvar(){
 }
 
 /* ---------- navegação ---------- */
-const titulos = { custos:'Custos', metas:'Metas', calculos:'Cálculos', conta:'Conta' };
+const titulos = { custos:'Mês', metas:'Objetivos', calculos:'Calculadora', conta:'Perfil' };
 function trocarAba(nome){
   document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active', Object.keys(titulos)[i]===nome));
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -692,6 +719,7 @@ function trocarAba(nome){
   el('pageTitle').textContent = titulos[nome];
   if(nome==='custos'){ renderOrcamento(); renderResumo(); }
   if(nome==='metas') renderMetas();
+  if(nome==='conta') renderTema();
   if(nome==='calculos' && el('sub-transporte').classList.contains('active')) atualizarCalendario(false);
   window.scrollTo(0,0); ajustarBarra();
   lucide.createIcons();
@@ -764,7 +792,7 @@ function usarLiquidoNoOrcamento(){
   const valor = Math.round((window._ultimoLiquido||0)*100)/100;
   const existente = state.orcamento.extras.find(e=>e.tipo==='salario');
   if(existente) existente.valor = valor;
-  else state.orcamento.extras.unshift({id:uid(), nome:'Salário líquido', valor, tipo:'salario'});
+  else state.orcamento.extras.unshift({id:uid(), nome:'Salário', valor, tipo:'salario'});
   salvar(); renderOrcamento(); trocarAba('custos');
 }
 
@@ -831,12 +859,12 @@ function renderOrcamento(){
   const o = state.orcamento;
   el('entradaLista').innerHTML = o.extras.length
     ? o.extras.map(e=>linhaEditavel('orcamento.extras', e, btnDel(`apagarExtra('${e.id}')`), '<div class="swatch fixo" style="background:var(--green)"></div>')).join('')
-    : '<div class="empty">Nenhuma entrada. Toque em adicionar.</div>';
+    : '<div class="empty">Nada de ganhos ainda.</div>';
 
   const saidas =
     o.fixos.map(f=>linhaEditavel('orcamento.fixos', f, switchHtml(f.ativo!==false, `alternarFixo('${f.id}')`) + btnDel(`apagarFixo('${f.id}')`), swatchCor('orcamento.fixos', f))).join('') +
     o.categorias.map(c=>linhaEditavel('orcamento.categorias', c, btnDel(`apagarCategoria('${c.id}')`), swatchCor('orcamento.categorias', c))).join('');
-  el('saidaLista').innerHTML = saidas || '<div class="empty">Nenhuma saída. Toque em adicionar.</div>';
+  el('saidaLista').innerHTML = saidas || '<div class="empty">Nada de gastos ainda.</div>';
 
   lucide.createIcons();
   renderOrcamentoTotais();
@@ -872,10 +900,10 @@ function renderDonut(prefix){
   }
   el(prefix+'Donut').innerHTML = svg;
   el(prefix+'DonutTotal').textContent = dinheiro(total);
-  el(prefix+'DonutLabel').textContent = renda ? 'Renda do mês' : 'Total gasto';
+  el(prefix+'DonutLabel').textContent = renda ? 'Renda' : 'Gastou';
   el(prefix+'Legend').innerHTML = itens.length
     ? itens.map(x=>`<div class="lg"><i style="background:${x.cor}"></i><span class="ln">${esc(x.nome)}</span><span class="lv">${dinheiro(x.valor)}</span><span class="lp">${Math.round(x.valor/total*100)}%</span></div>`).join('')
-    : '<div class="empty">Adicione saídas para ver o gráfico.</div>';
+    : '<div class="empty">Adicione gastos para ver o gráfico.</div>';
 }
 function renderOrcamentoTotais(){
   const entrada = numeroSimples(state.orcamento.salario) + totalExtrasOrc();
@@ -886,9 +914,9 @@ function renderOrcamentoTotais(){
   el('orcSaida').textContent = dinheiro(saida);
   el('orcSobra').textContent = dinheiro(sobra);
   el('orcHero').classList.toggle('neg', sobra<0);
-  el('orcHeroLabel').textContent = sobra<0 ? 'Faltando no mês' : 'Sobra do mês';
+  el('orcHeroLabel').textContent = sobra<0 ? 'Faltou' : 'Sobra';
   el('planoBarra').querySelector('div').style.width = Math.min(100, usado) + '%';
-  el('planoUsoTexto').textContent = Math.round(usado) + '% da renda gasta';
+  el('planoUsoTexto').textContent = Math.round(usado) + '% gasto';
 
   renderDonut('orc');
 }
@@ -899,13 +927,13 @@ function apagarExtra(id){ state.orcamento.extras = state.orcamento.extras.filter
 function apagarFixo(id){ state.orcamento.fixos = state.orcamento.fixos.filter(f=>f.id!==id); salvar(); renderOrcamento(); }
 function alternarFixo(id){ const f = state.orcamento.fixos.find(f=>f.id===id); if(f){ f.ativo = !(f.ativo!==false); salvar(); renderOrcamento(); } }
 function apagarCategoria(id){ state.orcamento.categorias = state.orcamento.categorias.filter(c=>c.id!==id); salvar(); renderOrcamento(); }
-function resetarOrcamento(){ if(!confirm('Isso apaga renda, contas fixas e gastos. Continuar?'))return; state.orcamento = estadoPadrao().orcamento; migrarOrcamento(state); salvar(); renderOrcamento(); }
+function resetarOrcamento(){ if(!confirm('Apagar todos os ganhos e gastos deste mês?'))return; state.orcamento = estadoPadrao().orcamento; migrarOrcamento(state); salvar(); renderOrcamento(); }
 function usarVTnoOrcamento(){
   const total = numeroSimples(el('valeUsado').textContent.replace(/[^\d,.-]/g,''));
   if(!total) return;
-  const existente = state.orcamento.fixos.find(f=>f.nome==='transporte (VT)');
+  const existente = state.orcamento.fixos.find(f=>f.nome==='passagens');
   if(existente) existente.valor = total;
-  else state.orcamento.fixos.push({id:uid(), nome:'transporte (VT)', valor: total, ativo:true, cor:corNova()});
+  else state.orcamento.fixos.push({id:uid(), nome:'passagens', valor: total, ativo:true, cor:corNova()});
   salvar(); renderOrcamento(); trocarAba('custos');
 }
 
@@ -928,7 +956,7 @@ function alternarFormMeta(forcar){
   const abrir = (typeof forcar === 'boolean') ? forcar : !f.classList.contains('open');
   f.classList.toggle('open', abrir);
   b.setAttribute('aria-expanded', abrir);
-  b.querySelector('span').textContent = abrir ? 'Fechar' : 'Nova meta';
+  b.querySelector('span').textContent = abrir ? 'Fechar' : 'Novo objetivo';
   if(abrir){
     setTimeout(()=>{ el('metaNome').focus({preventScroll:true}); f.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 250);
   }
@@ -945,14 +973,14 @@ function adicionarMeta(){
   alternarFormMeta(false);
 }
 function apagarMeta(id){
-  if(!confirm('apagar esta meta?')) return;
+  if(!confirm('apagar este objetivo?')) return;
   state.metas = state.metas.filter(m=>m.id!==id);
   salvar(); renderMetas(); renderResumo();
 }
 function depositarMeta(id){
   const m = state.metas.find(m=>m.id===id);
   if(!m) return;
-  const valor = prompt('quanto você quer adicionar a esta meta?', '');
+  const valor = prompt('quanto quer adicionar?', '');
   if(valor===null) return;
   m.atual = Math.max(0, numeroSimples(m.atual) + numeroSimples(valor));
   salvar(); renderMetas(); renderResumo();
@@ -960,10 +988,10 @@ function depositarMeta(id){
 function editarMeta(id){
   const m = state.metas.find(m=>m.id===id);
   if(!m) return;
-  const nome = prompt('nome da meta', m.nome); if(nome===null) return;
-  const valorMeta = prompt('valor da meta', m.meta); if(valorMeta===null) return;
-  const atual = prompt('quanto já tem guardado', m.atual); if(atual===null) return;
-  const data = prompt('depositar até (aaaa-mm-dd, deixe vazio se não tiver prazo)', m.data||''); if(data===null) return;
+  const nome = prompt('nome', m.nome); if(nome===null) return;
+  const valorMeta = prompt('quanto quer juntar', m.meta); if(valorMeta===null) return;
+  const atual = prompt('quanto já tem', m.atual); if(atual===null) return;
+  const data = prompt('prazo (aaaa-mm-dd, vazio se não tiver)', m.data||''); if(data===null) return;
   m.nome = nome.trim() || m.nome;
   m.meta = numeroSimples(valorMeta);
   m.atual = numeroSimples(atual);
@@ -979,19 +1007,19 @@ function cardMeta(m){
   let atrasada = false;
   let celulaExtra = '';
   if(concluida){
-    celulaExtra = `<div class="goal-cell"><div class="l">status</div><div class="v goal-done"><i data-lucide="check-circle-2"></i>concluída</div></div>`;
+    celulaExtra = `<div class="goal-cell"><div class="l">situação</div><div class="v goal-done"><i data-lucide="check-circle-2"></i>pronto!</div></div>`;
   } else if(m.data){
     if(info.diffDias < 0){
       atrasada = true;
       celulaExtra = `<div class="goal-cell"><div class="l">prazo</div><div class="v late">venceu em ${formatarDataBr(m.data)}</div></div>`;
     } else {
       const porMes = restante / info.meses;
-      celulaExtra = `<div class="goal-cell"><div class="l">depositar/mês</div><div class="v ${info.diffDias<=30?'warn':''}">${dinheiro(porMes)}</div></div>`;
+      celulaExtra = `<div class="goal-cell"><div class="l">guardar/mês</div><div class="v ${info.diffDias<=30?'warn':''}">${dinheiro(porMes)}</div></div>`;
     }
   } else {
-    celulaExtra = `<div class="goal-cell"><div class="l">prazo</div><div class="v" style="color:var(--faint)">sem data definida</div></div>`;
+    celulaExtra = `<div class="goal-cell"><div class="l">prazo</div><div class="v" style="color:var(--faint)">sem prazo</div></div>`;
   }
-  const subLabel = m.data ? (concluida ? 'meta atingida' : (atrasada ? `prazo era ${formatarDataBr(m.data)}` : `até ${formatarDataBr(m.data)} · ${info.diffDias} dias`)) : `${Math.round(pct)}% guardado`;
+  const subLabel = m.data ? (concluida ? 'conquistado' : (atrasada ? `era até ${formatarDataBr(m.data)}` : `até ${formatarDataBr(m.data)} · ${info.diffDias} dias`)) : `${Math.round(pct)}% juntado`;
   return `
   <div class="goal-card">
     <div class="goal-top">
@@ -1004,20 +1032,20 @@ function cardMeta(m){
     </div>
     <div class="goal-bar-wrap">
       <div class="bar"><div style="width:${pct}%"></div></div>
-      <div class="goal-nums"><span>guardado: <b class="mono">${dinheiro(atual)}</b></span><span>meta: <b class="mono">${dinheiro(meta)}</b></span></div>
+      <div class="goal-nums"><span>juntado: <b class="mono">${dinheiro(atual)}</b></span><span>quero: <b class="mono">${dinheiro(meta)}</b></span></div>
     </div>
     <div class="goal-grid">
-      <div class="goal-cell"><div class="l">falta</div><div class="v mono">${dinheiro(restante)}</div></div>
+      <div class="goal-cell"><div class="l">faltam</div><div class="v mono">${dinheiro(restante)}</div></div>
       ${celulaExtra}
     </div>
     <div class="goal-actions">
-      <button onclick="depositarMeta('${m.id}')"><i data-lucide="plus-circle"></i>adicionar valor</button>
+      <button onclick="depositarMeta('${m.id}')"><i data-lucide="plus-circle"></i>adicionar</button>
     </div>
   </div>`;
 }
 function renderMetas(){
   if(!state.metas.length){
-    el('metasLista').innerHTML = '<div class="card"><div class="empty">nenhuma meta criada ainda</div></div>';
+    el('metasLista').innerHTML = '<div class="card"><div class="empty">nenhum objetivo ainda</div></div>';
   } else {
     el('metasLista').innerHTML = state.metas.map(cardMeta).join('');
   }
@@ -1046,13 +1074,13 @@ function gravarHistorico(label){
 }
 function salvarNoHistorico(){
   const label = rotuloMes(chaveMes(new Date()));
-  if(state.historico.some(h=>h.label===label) && !confirm(`Já existe um registro de ${label}. Substituir?`)) return;
+  if(state.historico.some(h=>h.label===label) && !confirm(`Já existe ${label}. Trocar pelo atual?`)) return;
   gravarHistorico(label);
   salvar(); renderResumo();
-  mostrarAviso(`${label} salvo no histórico.`);
+  mostrarAviso(`${label} guardado.`);
 }
 function apagarHistorico(id){
-  if(!confirm('Apagar este mês do histórico?')) return;
+  if(!confirm('Apagar este mês?')) return;
   state.historico = state.historico.filter(h=>h.id!==id);
   salvar(); renderResumo();
 }
@@ -1065,7 +1093,7 @@ function verificarVirada(){
   gravarHistorico(label);
   state.mesAtual = agora;
   salvar();
-  mostrarAviso(`${nomesMeses[+antigo.split('-')[1]-1]} foi salvo no histórico automaticamente.`);
+  mostrarAviso(`${nomesMeses[+antigo.split('-')[1]-1]} foi guardado sozinho.`);
   return true;
 }
 function agendarVirada(){
@@ -1117,7 +1145,7 @@ function renderResumo(){
     const sobra = numeroSimples(h.sobra), entrou = numeroSimples(h.liquido);
     return `<div class="hist-row">
       <div class="hist-m">${esc(h.label)}</div>
-      <div class="hist-info"><b class="mono ${sobra<0?'neg':'pos'}">${dinheiro(sobra)}</b><small>Entrou ${dinheiro(entrou)} · Saiu ${dinheiro(entrou - sobra)}</small></div>
+      <div class="hist-info"><b class="mono ${sobra<0?'neg':'pos'}">${dinheiro(sobra)}</b><small>Ganhou ${dinheiro(entrou)} · Gastou ${dinheiro(entrou - sobra)}</small></div>
       ${btnDel(`apagarHistorico('${h.id}')`)}
     </div>`;
   }).join('');
@@ -1150,7 +1178,7 @@ function salvarCamposTransporte(){
 function totalLinhasAtivas(){ return state.transporte.linhas.filter(l=>l.ativo!==false).reduce((s,l)=>s+numeroSimples(l.valor),0); }
 function renderLinhasTransporte(){
   if(!state.transporte.linhas.length){
-    el('linhaLista').innerHTML = '<div class="empty">Nenhuma linha cadastrada.</div>';
+    el('linhaLista').innerHTML = '<div class="empty">Nenhuma passagem cadastrada.</div>';
   } else {
     el('linhaLista').innerHTML = state.transporte.linhas.map(l=>linhaEditavel('transporte.linhas', l,
       switchHtml(l.ativo!==false, `alternarLinha('${l.id}')`) + btnDel(`apagarLinha('${l.id}')`))).join('');
@@ -1158,7 +1186,7 @@ function renderLinhasTransporte(){
   lucide.createIcons();
 }
 function adicionarLinha(){ const nome=el('linhaNome').value.trim(); const valor=numeroSimples(el('linhaValor').value); if(!nome||!valor)return; state.transporte.linhas.push({id:uid(),nome,valor,ativo:true}); el('linhaNome').value=''; el('linhaValor').value=''; salvar(); renderLinhasTransporte(); calcularVT(); }
-function editarLinha(id){ const l = state.transporte.linhas.find(l=>l.id===id); if(!l)return; const nome=prompt('nome da linha', l.nome); if(nome===null)return; const valor=prompt('valor da passagem', l.valor); if(valor===null)return; l.nome=nome.trim()||l.nome; l.valor=numeroSimples(valor); salvar(); renderLinhasTransporte(); calcularVT(); }
+function editarLinha(id){ const l = state.transporte.linhas.find(l=>l.id===id); if(!l)return; const nome=prompt('nome da passagem', l.nome); if(nome===null)return; const valor=prompt('valor', l.valor); if(valor===null)return; l.nome=nome.trim()||l.nome; l.valor=numeroSimples(valor); salvar(); renderLinhasTransporte(); calcularVT(); }
 function apagarLinha(id){ state.transporte.linhas = state.transporte.linhas.filter(l=>l.id!==id); salvar(); renderLinhasTransporte(); calcularVT(); }
 function alternarLinha(id){ const l = state.transporte.linhas.find(l=>l.id===id); if(l){ l.ativo = !(l.ativo!==false); salvar(); renderLinhasTransporte(); calcularVT(); } }
 
@@ -1212,15 +1240,15 @@ function mostrarMensagem(texto, tipo){
   el('authMsg').innerHTML = `<div class="msg ${tipo}">${esc(texto)}</div>`;
 }
 async function criarConta(){
-  if(!supa) return mostrarMensagem('supabase ainda não conectou (aguarde alguns segundos e tente de novo, ou recarregue a página).', 'err');
+  if(!supa) return mostrarMensagem('ainda conectando. Espere uns segundos e tente de novo.', 'err');
   const email = el('authEmail').value.trim(), senha = el('authSenha').value;
   if(!email || senha.length<6) return mostrarMensagem('e-mail e senha (mín. 6 caracteres) são obrigatórios.', 'err');
   const { error } = await supa.auth.signUp({ email, password: senha });
   if(error) return mostrarMensagem(error.message, 'err');
-  mostrarMensagem('conta criada! verifique seu e-mail se a confirmação estiver ativada, ou tente entrar.', 'ok');
+  mostrarMensagem('conta criada! confira seu e-mail, se pedir confirmação, e depois entre.', 'ok');
 }
 async function entrar(){
-  if(!supa) return mostrarMensagem('supabase ainda não conectou (aguarde alguns segundos e tente de novo, ou recarregue a página).', 'err');
+  if(!supa) return mostrarMensagem('ainda conectando. Espere uns segundos e tente de novo.', 'err');
   const email = el('authEmail').value.trim(), senha = el('authSenha').value;
   const { data, error } = await supa.auth.signInWithPassword({ email, password: senha });
   if(error) return mostrarMensagem(error.message, 'err');
@@ -1255,9 +1283,9 @@ function atualizarUISync(){
   }
   const badge = el('syncBadge');
   badge.classList.remove('ok','err');
-  if(!supa){ badge.innerHTML = '<i data-lucide="cloud-off"></i><span>conectando...</span>'; }
-  else if(!logado){ badge.innerHTML = '<i data-lucide="cloud-off"></i><span>não conectado</span>'; }
-  else { badge.classList.add('ok'); badge.innerHTML = '<i data-lucide="cloud"></i><span>sincronizado</span>'; }
+  if(!supa){ badge.innerHTML = '<i data-lucide="cloud-off"></i><span>conectando</span>'; }
+  else if(!logado){ badge.innerHTML = '<i data-lucide="cloud-off"></i><span>só neste aparelho</span>'; }
+  else { badge.classList.add('ok'); badge.innerHTML = '<i data-lucide="cloud"></i><span>salvo na nuvem</span>'; }
   lucide.createIcons();
 }
 async function puxarDaNuvem(){
@@ -1275,44 +1303,76 @@ async function sincronizarNuvem(){
   if(!supa || !usuarioAtual) return;
   const badge = el('syncBadge');
   badge.classList.remove('ok','err');
-  badge.innerHTML = '<i data-lucide="loader-2" class="spin"></i><span>sincronizando</span>';
+  badge.innerHTML = '<i data-lucide="loader-2" class="spin"></i><span>salvando</span>';
   lucide.createIcons();
   const { error } = await supa.from('financeiro_dados').upsert(
     { user_id: usuarioAtual.id, dados: state, atualizado_em: new Date().toISOString() },
     { onConflict: 'user_id' }
   );
-  if(error){ badge.classList.add('err'); badge.innerHTML = '<i data-lucide="cloud-off"></i><span>erro ao sincronizar</span>'; }
-  else { badge.classList.add('ok'); badge.innerHTML = '<i data-lucide="cloud"></i><span>sincronizado</span>'; }
+  if(error){ badge.classList.add('err'); badge.innerHTML = '<i data-lucide="cloud-off"></i><span>erro ao salvar</span>'; }
+  else { badge.classList.add('ok'); badge.innerHTML = '<i data-lucide="cloud"></i><span>salvo na nuvem</span>'; }
   lucide.createIcons();
 }
 function sincronizarAgora(){ sincronizarNuvem(); }
 
-/* ---------- backup local ---------- */
-function exportarBackup(){
-  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `financeiro-backup-${Date.now()}.json`;
-  a.click();
+/* ---------- aparência (tema) ---------- */
+function sameHex(a,b){ return String(a).toLowerCase() === String(b).toLowerCase(); }
+function luminancia(hex){
+  const n = parseInt(String(hex).slice(1), 16);
+  return (0.299*((n>>16)&255) + 0.587*((n>>8)&255) + 0.114*(n&255)) / 255;
 }
-function importarBackup(evento){
-  const arquivo = evento.target.files[0];
-  if(!arquivo) return;
-  const leitor = new FileReader();
-  leitor.onload = () => {
-    try{
-      const dados = JSON.parse(leitor.result);
-      state = migrarOrcamento({ ...estadoPadrao(), ...dados });
-      salvar(); renderTudo();
-      alert('backup importado com sucesso.');
-    }catch(e){ alert('arquivo inválido.'); }
-  };
-  leitor.readAsText(arquivo);
-  evento.target.value = '';
+function temaAtual(){
+  state.tema = { ...TEMA_PADRAO, ...(state.tema||{}) };
+  return state.tema;
+}
+function aplicarTema(){
+  const t = temaAtual(), root = document.documentElement, st = root.style;
+  st.setProperty('--blue', t.cor);
+  st.setProperty('--hero-bg', t.gradiente
+    ? `linear-gradient(145deg, ${t.cor} 0%, color-mix(in srgb, ${t.cor} 62%, #000) 100%)`
+    : t.cor);
+  st.setProperty('--b1', t.brilhos ? `color-mix(in srgb, ${t.cor} 32%, transparent)` : 'transparent');
+  st.setProperty('--b2', t.brilhos ? 'color-mix(in srgb, #BF5AF2 26%, transparent)' : 'transparent');
+  st.setProperty('--b3', t.brilhos ? 'color-mix(in srgb, #30D158 20%, transparent)' : 'transparent');
+  if(t.fundo){
+    const escuro = luminancia(t.fundo) < .5;
+    root.classList.toggle('tema-escuro', escuro);
+    root.classList.toggle('tema-claro', !escuro);
+    st.setProperty('--bg', t.fundo);
+  } else {
+    root.classList.remove('tema-escuro','tema-claro');
+    st.removeProperty('--bg');
+  }
+  st.setProperty('--bar', 'color-mix(in srgb, var(--bg) 62%, transparent)');
+}
+function mudarTema(chave, valor){ temaAtual()[chave] = valor; salvar(); aplicarTema(); renderTema(); }
+function restaurarTema(){ state.tema = {...TEMA_PADRAO}; salvar(); aplicarTema(); renderTema(); }
+function renderTema(){
+  const box = el('temaBox'); if(!box) return;
+  const t = temaAtual();
+  box.innerHTML = `
+    <div class="field"><label>Cor principal</label>
+      <div class="cores">
+        ${CORES.map(c=>`<button type="button" class="pal-sw${sameHex(c,t.cor)?' sel':''}" style="background:${c}" aria-label="Cor ${c}" onclick="mudarTema('cor','${c}')"></button>`).join('')}
+        <label class="pal-sw pal-custom" aria-label="Cor personalizada"><input type="color" value="${t.cor.toLowerCase()}" onchange="mudarTema('cor',this.value)"></label>
+      </div>
+    </div>
+    <div class="row"><label class="text">Gradiente no cartão</label><label class="switch"><input type="checkbox" ${t.gradiente?'checked':''} onchange="mudarTema('gradiente',this.checked)"><span class="slider"></span></label></div>
+    <div class="field"><label>Fundo</label>
+      <div class="cores">
+        <button type="button" class="pal-sw pal-padrao${t.fundo?'':' sel'}" aria-label="Fundo padrão" onclick="mudarTema('fundo',null)"></button>
+        ${FUNDOS.map(c=>`<button type="button" class="pal-sw${t.fundo&&sameHex(c,t.fundo)?' sel':''}" style="background:${c}" aria-label="Fundo ${c}" onclick="mudarTema('fundo','${c}')"></button>`).join('')}
+        <label class="pal-sw pal-custom" aria-label="Fundo personalizado"><input type="color" value="${(t.fundo||'#050509').toLowerCase()}" onchange="mudarTema('fundo',this.value)"></label>
+      </div>
+    </div>
+    <div class="row"><label class="text">Brilhos no fundo</label><label class="switch"><input type="checkbox" ${t.brilhos?'checked':''} onchange="mudarTema('brilhos',this.checked)"><span class="slider"></span></label></div>
+    <div class="field"><button class="btn btn-ghost" onclick="restaurarTema()">voltar ao padrão</button></div>`;
 }
 
 /* ---------- inicialização ---------- */
 function renderTudo(){
+  aplicarTema();
+  renderTema();
   carregarSalario();
   carregarOrcamento();
   carregarTransporte();
@@ -1326,12 +1386,14 @@ function renderTudo(){
 el('anoVT').addEventListener('input', ()=>{ atualizarCalendario(false); calcularVT(); salvarCamposTransporte(); });
 el('anoVT').addEventListener('change', ()=>{ atualizarCalendario(false); calcularVT(); salvarCamposTransporte(); });
 
+aplicarTema();
 verificarVirada();
 carregarSalario();
 carregarOrcamento();
 carregarTransporte();
 renderMetas();
 renderResumo();
+renderTema();
 iniciarSupabase();
 agendarVirada();
 configurarBarra();
