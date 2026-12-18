@@ -495,6 +495,30 @@
   .goal-plano.ok b{color:var(--green)}
   .goal-plano.vazio{background:var(--fill)}
   .goal-card .collapse:not(.open) .collapse-in{padding:0}
+  /* v17: calendário no visual dos objetivos (dias de uso e prazo) */
+  .cal-card{margin:0;padding:14px 12px 12px;border-radius:22px}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+  .cal-nav{width:36px;height:36px;border-radius:12px;background:var(--fill);color:var(--blue);display:grid;place-items:center;flex:0 0 auto}
+  .cal-nav :is(i,svg){width:17px;height:17px}
+  .cal-titulo{text-align:center;min-width:0}
+  .cal-titulo strong{display:block;font-size:16px;font-weight:700;letter-spacing:-.3px}
+  .cal-titulo span{display:block;font-size:12px;color:var(--dim);font-weight:600;margin-top:2px}
+  .cal-semana,.cal-grade{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+  .cal-semana{text-align:center;font-size:11px;font-weight:700;color:var(--dim);margin-bottom:6px}
+  .cal-vazio{aspect-ratio:1}
+  .cal-dia{aspect-ratio:1;border-radius:12px;background:var(--fill);font-size:14px;font-weight:600;color:var(--text);display:grid;place-items:center;transition:background .2s,color .2s,transform .15s,box-shadow .2s}
+  .cal-dia:active{transform:scale(.92)}
+  .cal-dia.qui{color:var(--blue);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--blue) 40%,transparent)}
+  .cal-dia.hoje{box-shadow:inset 0 0 0 1.5px var(--dim)}
+  .cal-dia.sel{background:var(--blue);color:#fff;font-weight:700;box-shadow:0 8px 16px -8px var(--blue)}
+  .cal-acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .cal-acoes .btn{height:42px;font-size:14px}
+  .prazo-btn{width:100%;height:46px;border-radius:12px;background:var(--fill);padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px;font-weight:500;text-align:left}
+  .prazo-btn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .prazo-btn :is(i,svg){width:18px;height:18px;color:var(--blue);flex:0 0 auto}
+  .prazo-acoes{padding:10px 0 2px}
+  .prazo-acoes .btn{height:42px;font-size:14px}
+  .field .collapse-in{padding:8px 0 0}
   @media(max-width:380px){
     .hero .value{font-size:38px}
     .amt .val{width:62px}
@@ -611,7 +635,7 @@
             <div class="field"><label>Nome</label><input id="metaNome" placeholder="ex: viagem, reserva"></div>
             <div class="field"><label>Já tenho (opcional)</label><input id="metaAtual" type="text" inputmode="decimal" placeholder="0,00"></div>
             <div class="field"><label>Quero juntar</label><input id="metaValorNova" type="text" inputmode="decimal" placeholder="0,00"></div>
-            <div class="field"><label>Prazo (opcional)</label><input id="metaData" type="date"></div>
+            <div class="field"><label>Prazo (opcional)</label><div id="campoPrazoNovo"></div></div>
             <div class="btn-row" style="padding:6px 16px 16px">
               <button class="btn btn-ghost" onclick="alternarFormMeta(false)">Cancelar</button>
               <button class="btn" onclick="adicionarMeta()"><i data-lucide="plus"></i>Criar</button>
@@ -686,13 +710,9 @@
       </div>
 
       <div class="section-label">Dias de uso</div>
-      <div class="card">
-        <div class="calendar-head"><strong id="tituloCalendario">mês</strong><span id="totalDiasSelecionados">0 selecionados</span></div>
-        <div class="cal-grid">
-          <div class="weekday">D</div><div class="weekday">S</div><div class="weekday">T</div><div class="weekday">Q</div><div class="weekday">Q</div><div class="weekday">S</div><div class="weekday">S</div>
-        </div>
-        <div id="diasCalendarioVisual" class="cal-grid" style="margin-top:2px"></div>
-        <div class="btn-row" style="padding:0 16px 16px">
+      <div class="card cal-card">
+        <div id="calVT"></div>
+        <div class="cal-acoes">
           <button class="btn btn-ghost" onclick="selecionarTodasQuintas()"><i data-lucide="calendar-check"></i>quintas</button>
           <button class="btn btn-ghost" onclick="limparDias()"><i data-lucide="x"></i>limpar</button>
         </div>
@@ -1354,7 +1374,7 @@ function adicionarMeta(){
   const data = el('metaData').value || '';
   if(!nome || !valorMeta) return;
   state.metas.push({ id:uid(), nome, atual, meta:valorMeta, data });
-  el('metaNome').value=''; el('metaAtual').value=''; el('metaValorNova').value=''; el('metaData').value='';
+  el('metaNome').value=''; el('metaAtual').value=''; el('metaValorNova').value=''; limparPrazo('metaData');
   salvar(); renderMetas(); renderResumo();
   alternarFormMeta(false);
 }
@@ -1436,7 +1456,7 @@ function cardMeta(m){
       <div class="field"><label>Nome</label><input id="ed-nome-${m.id}" value="${esc(m.nome)}" maxlength="40"></div>
       <div class="field"><label>Quero juntar</label><input id="ed-meta-${m.id}" inputmode="decimal" value="${fmtNum(meta)}"></div>
       <div class="field"><label>Já tenho</label><input id="ed-atual-${m.id}" inputmode="decimal" value="${fmtNum(atual)}"></div>
-      <div class="field"><label>Prazo (opcional)</label><input id="ed-data-${m.id}" type="date" value="${esc(m.data || '')}"></div>
+      <div class="field"><label>Prazo (opcional)</label>${htmlPrazo('ed-data-'+m.id, m.data || '')}</div>
       <div class="btn-row"><button class="btn btn-ghost" onclick="alternarEdicao('${m.id}')">cancelar</button><button class="btn" onclick="salvarEdicao('${m.id}')">salvar</button></div>
     </div></div></div>
   </div>`;
@@ -1694,25 +1714,109 @@ function editarLinha(id){ const l = state.transporte.linhas.find(l=>l.id===id); 
 function apagarLinha(id){ state.transporte.linhas = state.transporte.linhas.filter(l=>l.id!==id); salvar(); renderLinhasTransporte(); calcularVT(); }
 function alternarLinha(id){ const l = state.transporte.linhas.find(l=>l.id===id); if(l){ l.ativo = !(l.ativo!==false); salvar(); renderLinhasTransporte(); calcularVT(); } }
 
-function atualizarCalendario(manter){
-  const mes=Number(valorCsel('mesVT')), ano=numeroSimples(el('anoVT').value)||new Date().getFullYear(), total=diasNoMes(ano,mes), primeiro=new Date(ano,mes,1).getDay(), hoje=new Date();
-  if(!manter){ const permitidos=new Set(diasDoMesAtual()); diasSelecionados=new Set([...diasSelecionados].filter(d=>permitidos.has(d))); if(!diasSelecionados.size) diasSelecionados=new Set(quintasDoMesAtual()); }
-  el('tituloCalendario').textContent = `${nomesMeses[mes]} ${ano}`;
-  el('diasCalendarioVisual').innerHTML='';
-  for(let i=0;i<primeiro;i++){ const div=document.createElement('div'); div.className='empty-day'; el('diasCalendarioVisual').appendChild(div); }
-  for(let dia=1; dia<=total; dia++){
-    const data=new Date(ano,mes,dia), key=chaveData(ano,mes,dia), div=document.createElement('div');
-    div.className='day'; div.textContent=dia;
-    if(data.getDay()===4) div.classList.add('thu');
-    if(hoje.getFullYear()===ano && hoje.getMonth()===mes && hoje.getDate()===dia) div.classList.add('today');
-    if(diasSelecionados.has(key)) div.classList.add('sel');
-    div.onclick = ()=>{ diasSelecionados.has(key)?diasSelecionados.delete(key):diasSelecionados.add(key); atualizarCalendario(true); calcularVT(); salvarCamposTransporte(); };
-    el('diasCalendarioVisual').appendChild(div);
+/* ---------- calendário (dias de uso da passagem e prazo dos objetivos) ---------- */
+const calVistas = {};
+function desenharCalendario(id, ano, mes, selecionados, o){
+  const hoje = new Date(), total = diasNoMes(ano, mes), primeiro = new Date(ano, mes, 1).getDay();
+  let celulas = '';
+  for(let i = 0; i < primeiro; i++) celulas += '<span class="cal-vazio"></span>';
+  for(let d = 1; d <= total; d++){
+    const key = chaveData(ano, mes, d), cls = ['cal-dia'];
+    if(new Date(ano, mes, d).getDay() === 4) cls.push('qui');
+    if(hoje.getFullYear() === ano && hoje.getMonth() === mes && hoje.getDate() === d) cls.push('hoje');
+    const marcado = selecionados.has(key);
+    if(marcado) cls.push('sel');
+    celulas += `<button type="button" class="${cls.join(' ')}" aria-pressed="${marcado}" onclick="${o.onDia}('${id}','${key}')">${d}</button>`;
   }
-  const selecionados = [...diasSelecionados].filter(d=>diasDoMesAtual().includes(d)).length;
-  el('totalDiasSelecionados').textContent = `${selecionados} ${selecionados===1?'selecionado':'selecionados'}`;
+  el(id).innerHTML = `
+    <div class="cal-head">
+      <button type="button" class="cal-nav" aria-label="Mês anterior" onclick="${o.nav}('${id}',-1)"><i data-lucide="chevron-left"></i></button>
+      <div class="cal-titulo"><strong>${nomesMeses[mes]} de ${ano}</strong>${o.legenda ? `<span>${esc(o.legenda)}</span>` : ''}</div>
+      <button type="button" class="cal-nav" aria-label="Próximo mês" onclick="${o.nav}('${id}',1)"><i data-lucide="chevron-right"></i></button>
+    </div>
+    <div class="cal-semana"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+    <div class="cal-grade">${celulas}</div>`;
+  lucide.createIcons();
+}
+function atualizarCalendario(manter){
+  const mes = Number(valorCsel('mesVT')), ano = numeroSimples(el('anoVT').value) || new Date().getFullYear();
+  if(!manter){
+    const permitidos = new Set(diasDoMesAtual());
+    diasSelecionados = new Set([...diasSelecionados].filter(d => permitidos.has(d)));
+    if(!diasSelecionados.size) diasSelecionados = new Set(quintasDoMesAtual());
+  }
+  const selecionados = [...diasSelecionados].filter(d => diasDoMesAtual().includes(d)).length;
+  desenharCalendario('calVT', ano, mes, diasSelecionados, {
+    onDia: 'cliqueDiaVT', nav: 'navVT',
+    legenda: `${selecionados} ${selecionados === 1 ? 'dia' : 'dias'}`
+  });
   return selecionados;
 }
+function cliqueDiaVT(id, key){
+  diasSelecionados.has(key) ? diasSelecionados.delete(key) : diasSelecionados.add(key);
+  atualizarCalendario(true); calcularVT(); salvarCamposTransporte();
+}
+function navVT(id, d){
+  let m = Number(valorCsel('mesVT')) + d, ano = numeroSimples(el('anoVT').value) || new Date().getFullYear();
+  if(m < 0){ m = 11; ano--; } else if(m > 11){ m = 0; ano++; }
+  el('mesVT').dataset.value = String(m); el('mesVT')._render();
+  el('anoVT').value = ano;
+  atualizarCalendario(false); calcularVT(); salvarCamposTransporte();
+}
+
+/* prazo do objetivo: campo que abre o calendário */
+function htmlPrazo(alvo, valor){
+  return `<input type="hidden" id="${alvo}" value="${esc(valor || '')}">
+    <button type="button" class="prazo-btn" id="${alvo}-btn" aria-expanded="false" onclick="togglePrazo('${alvo}')"><span id="${alvo}-txt">${valor ? formatarDataBr(valor) : 'sem prazo'}</span><i data-lucide="calendar"></i></button>
+    <div class="collapse" id="pz-${alvo}"><div class="collapse-in">
+      <div class="cal-card" id="cal-${alvo}"></div>
+      <div class="prazo-acoes"><button type="button" class="btn btn-ghost" onclick="limparPrazo('${alvo}')"><i data-lucide="x"></i>sem prazo</button></div>
+    </div></div>`;
+}
+function togglePrazo(alvo){
+  const pz = el('pz-'+alvo); if(!pz) return;
+  const abrir = !pz.classList.contains('open');
+  pz.classList.toggle('open', abrir);
+  const btn = el(alvo+'-btn'); if(btn) btn.setAttribute('aria-expanded', abrir);
+  if(abrir){
+    const v = el(alvo).value, base = v ? new Date(v + 'T00:00:00') : new Date();
+    calVistas[alvo] = { ano: base.getFullYear(), mes: base.getMonth() };
+    renderPrazo(alvo);
+  }
+}
+function renderPrazo(alvo){
+  const v = el(alvo).value;
+  const vista = calVistas[alvo];
+  desenharCalendario('cal-'+alvo, vista.ano, vista.mes, new Set(v ? [v] : []), {
+    onDia: 'escolherPrazo', nav: 'navPrazo', legenda: v ? `prazo: ${formatarDataBr(v)}` : 'sem prazo'
+  });
+}
+function navPrazo(id, d){
+  const alvo = id.replace(/^cal-/, ''), v = calVistas[alvo];
+  let m = v.mes + d, ano = v.ano;
+  if(m < 0){ m = 11; ano--; } else if(m > 11){ m = 0; ano++; }
+  calVistas[alvo] = { ano, mes: m };
+  renderPrazo(alvo);
+}
+function escolherPrazo(id, key){
+  const alvo = id.replace(/^cal-/, '');
+  el(alvo).value = key;
+  atualizarPrazoTxt(alvo);
+  el('pz-'+alvo).classList.remove('open');
+  const btn = el(alvo+'-btn'); if(btn) btn.setAttribute('aria-expanded', 'false');
+}
+function limparPrazo(alvo){
+  const h = el(alvo); if(!h) return;
+  h.value = '';
+  atualizarPrazoTxt(alvo);
+  const pz = el('pz-'+alvo); if(pz) pz.classList.remove('open');
+  const btn = el(alvo+'-btn'); if(btn) btn.setAttribute('aria-expanded', 'false');
+}
+function atualizarPrazoTxt(alvo){
+  const v = el(alvo).value;
+  el(alvo+'-txt').textContent = v ? formatarDataBr(v) : 'sem prazo';
+}
+
 function selecionarTodasQuintas(){ diasSelecionados=new Set(quintasDoMesAtual()); atualizarCalendario(true); calcularVT(); salvarCamposTransporte(); }
 function limparDias(){ const permitidos=new Set(diasDoMesAtual()); diasSelecionados=new Set([...diasSelecionados].filter(d=>!permitidos.has(d))); atualizarCalendario(true); calcularVT(); salvarCamposTransporte(); }
 function calcularVT(){
@@ -1898,6 +2002,7 @@ carregarTransporte();
 renderMetas();
 renderResumo();
 renderTema();
+el('campoPrazoNovo').innerHTML = htmlPrazo('metaData', '');
 iniciarSupabase();
 agendarVirada();
 configurarBarra();
