@@ -446,6 +446,29 @@
   .dia-item .v{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
   .mes-vazio{padding:4px 18px 16px;font-size:13px;color:var(--dim);line-height:1.5}
 
+  /* v12: topo compacto da aba Mês e caixa da sobra mais enxuta */
+  .resumo-topo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;margin-bottom:12px;align-items:stretch}
+  .resumo-topo .hero{grid-column:auto;border-radius:24px;padding:16px 18px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+  .resumo-topo .hero .label{font-size:14px}
+  .resumo-topo .hero .value{font-size:clamp(22px,6.4vw,30px);letter-spacing:-.9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px;line-height:1.15}
+  .resumo-topo .hero .bar{margin-top:12px;height:6px}
+  .resumo-topo .hero-foot{margin-top:7px;font-size:12px}
+  .fluxo{margin-bottom:0;padding:0;display:flex;flex-direction:column;justify-content:center;border-radius:24px;min-width:0}
+  .fluxo-row{padding:12px 16px;display:flex;flex-direction:column;gap:3px;min-width:0}
+  .fluxo-row+.fluxo-row{border-top:.5px solid var(--sep)}
+  .fluxo-row small{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--dim)}
+  .fluxo-row small :is(i,svg){width:14px;height:14px}
+  .fluxo-row.in small :is(i,svg){color:var(--green)}
+  .fluxo-row.out small :is(i,svg){color:var(--red)}
+  .fluxo-row b{font-size:17px;font-weight:700;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* sobra: uma linha só, com botão pequeno */
+  .sobra-line{padding:10px 12px;gap:8px;flex-wrap:nowrap}
+  .sobra-line .txt{font-size:12px;min-width:0}
+  .sobra-line .txt b{font-size:17px;margin-top:1px;white-space:nowrap}
+  .sobra-line .csel-sm .csel-trigger{height:36px;font-size:13px;padding:0 9px;max-width:120px}
+  .sobra-line .btn{width:auto;height:36px;padding:0 12px;font-size:14px;border-radius:12px;gap:6px;flex:0 0 auto}
+  .sobra-line .btn :is(i,svg){width:15px;height:15px}
   @media(max-width:380px){
     .hero .value{font-size:38px}
     .amt .val{width:62px}
@@ -501,19 +524,18 @@
 
     <!-- CUSTOS -->
     <section id="tab-custos" class="page active">
-      <div class="grid2" style="margin-bottom:0">
+      <div class="resumo-topo">
         <div class="hero" id="orcHero">
           <div class="label" id="orcHeroLabel">Sobra</div>
           <div class="value mono" id="orcSobra">R$ 0,00</div>
           <div class="bar" id="planoBarra"><div></div></div>
           <div class="hero-foot" id="planoUsoTexto">0% gasto</div>
         </div>
+        <div class="card fluxo">
+          <div class="fluxo-row in"><small><i data-lucide="arrow-down-left"></i>Entrou</small><b class="mono" id="orcEntrada">R$ 0,00</b></div>
+          <div class="fluxo-row out"><small><i data-lucide="arrow-up-right"></i>Gastou</small><b class="mono" id="orcSaida">R$ 0,00</b></div>
+        </div>
       </div>
-      <div class="duo">
-        <div class="mini in"><small><i data-lucide="arrow-down-left"></i>Entrou</small><b class="mono" id="orcEntrada">R$ 0,00</b></div>
-        <div class="mini out"><small><i data-lucide="arrow-up-right"></i>Gastou</small><b class="mono" id="orcSaida">R$ 0,00</b></div>
-      </div>
-
       <div id="sobraBox"></div>
       <div id="contasBox"></div>
 
