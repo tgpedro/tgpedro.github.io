@@ -469,6 +469,14 @@
   .sobra-line .csel-sm .csel-trigger{height:36px;font-size:13px;padding:0 9px;max-width:120px}
   .sobra-line .btn{width:auto;height:36px;padding:0 12px;font-size:14px;border-radius:12px;gap:6px;flex:0 0 auto}
   .sobra-line .btn :is(i,svg){width:15px;height:15px}
+  /* v14: card de depósito dentro do objetivo */
+  .dep-box{padding:2px 0 6px}
+  .dep-sobra{display:flex;align-items:center;gap:10px;padding:10px 16px}
+  .dep-sobra small{display:block;font-size:12px;color:var(--dim);font-weight:600}
+  .dep-sobra b{display:block;font-size:17px;font-weight:700;color:var(--green);letter-spacing:-.3px;margin-top:1px}
+  .dep-sobra .btn{width:auto;height:40px;padding:0 14px;font-size:14px;margin-left:auto;flex:0 0 auto}
+  .dep-sobra .btn:disabled{opacity:.4}
+  .dep-box .inline-field{padding:6px 16px 14px}
   @media(max-width:380px){
     .hero .value{font-size:38px}
     .amt .val{width:62px}
@@ -536,7 +544,6 @@
           <div class="fluxo-row out"><small><i data-lucide="arrow-up-right"></i>Gastou</small><b class="mono" id="orcSaida">R$ 0,00</b></div>
         </div>
       </div>
-      <div id="sobraBox"></div>
       <div id="contasBox"></div>
 
       <div class="custos-grid">
@@ -1122,7 +1129,6 @@ function renderOrcamentoTotais(){
   el('planoUsoTexto').textContent = Math.round(usado) + '% gasto';
 
   renderDonut('orc');
-  renderSobraBox();
   renderContas();
 }
 function focarNovo(id){ const i = document.querySelector(`[data-rid="${id}"] .name`); if(i) i.focus(); }
@@ -1242,27 +1248,20 @@ function tirarVencimento(){
 /* ---------- sobra: mandar para um objetivo ---------- */
 function entradaMes(){ return numeroSimples(state.orcamento.salario) + totalExtrasOrc(); }
 function saidaMes(){ return numeroSimples(state.orcamento.guardar) + totalFixosAtivos() + totalCategorias(); }
-function renderSobraBox(){
-  const box = el('sobraBox'); if(!box) return;
-  const sobra = arredonda(entradaMes() - saidaMes());
-  if(!(sobra > 0)){ box.innerHTML = ''; return; }
-  const metas = state.metas;
-  const anterior = el('sobraMeta') ? valorCsel('sobraMeta') : '';
-  box.innerHTML = `<div class="card"><div class="sobra-line">
-      <div class="txt">Sobrou no mês<b class="mono">${dinheiro(sobra)}</b></div>
-      ${metas.length
-        ? `<div id="sobraMeta" class="csel csel-sm"></div><button class="btn" onclick="mandarSobraParaObjetivo()"><i data-lucide="piggy-bank"></i>guardar</button>`
-        : `<button class="btn btn-ghost" onclick="trocarAba('metas')"><i data-lucide="target"></i>criar um objetivo</button>`}
-    </div></div>`;
-  if(metas.length){
-    const escolhido = metas.some(m => m.id === anterior) ? anterior : metas[0].id;
-    criarCsel('sobraMeta', metas.map(m => [m.id, m.nome]), escolhido, null);
-  }
-  lucide.createIcons();
+function sobraDoMes(){ return arredonda(entradaMes() - saidaMes()); }
+
+/* ---------- adicionar em um objetivo: card com o que sobrou ---------- */
+function alternarDeposito(id){
+  const box = el('dep-'+id); if(!box) return;
+  const abrir = !box.classList.contains('open');
+  box.classList.toggle('open', abrir);
+  const btn = document.querySelector(`button[aria-controls="dep-${id}"]`);
+  if(btn) btn.setAttribute('aria-expanded', abrir);
+  if(abrir) setTimeout(() => { const i = el('dep-val-'+id); if(i) i.focus({preventScroll:true}); }, 250);
 }
-function mandarSobraParaObjetivo(){
-  const sobra = arredonda(entradaMes() - saidaMes());
-  const m = state.metas.find(x => x.id === valorCsel('sobraMeta'));
+function guardarSobra(id){
+  const sobra = sobraDoMes();
+  const m = state.metas.find(x => x.id === id);
   if(!(sobra > 0) || !m) return;
   let g = state.orcamento.categorias.find(c => c.tipo === 'guardar');
   if(!g){ g = {id:uid(), nome:'Guardar', valor:0, tipo:'guardar', cor:CORES[0]}; state.orcamento.categorias.unshift(g); }
@@ -1270,6 +1269,14 @@ function mandarSobraParaObjetivo(){
   m.atual = arredonda(numeroSimples(m.atual) + sobra);
   salvar(); renderOrcamento(); renderMetas(); renderResumo();
   mostrarAviso(`${dinheiro(sobra)} guardado em ${m.nome}.`);
+}
+function depositarValor(id){
+  const m = state.metas.find(x => x.id === id);
+  const valor = numeroSimples((el('dep-val-'+id) || {}).value);
+  if(!m || !valor) return;
+  m.atual = Math.max(0, numeroSimples(m.atual) + valor);
+  salvar(); renderMetas(); renderResumo();
+  mostrarAviso(`${dinheiro(valor)} adicionado em ${m.nome}.`);
 }
 
 /* ---------- vencimentos: as próximas contas ---------- */
@@ -1338,14 +1345,6 @@ function apagarMeta(id){
   state.metas = state.metas.filter(m=>m.id!==id);
   salvar(); renderMetas(); renderResumo();
 }
-function depositarMeta(id){
-  const m = state.metas.find(m=>m.id===id);
-  if(!m) return;
-  const valor = prompt('quanto quer adicionar?', '');
-  if(valor===null) return;
-  m.atual = Math.max(0, numeroSimples(m.atual) + numeroSimples(valor));
-  salvar(); renderMetas(); renderResumo();
-}
 function editarMeta(id){
   const m = state.metas.find(m=>m.id===id);
   if(!m) return;
@@ -1400,8 +1399,15 @@ function cardMeta(m){
       ${celulaExtra}
     </div>
     <div class="goal-actions">
-      <button onclick="depositarMeta('${m.id}')"><i data-lucide="plus-circle"></i>adicionar</button>
+      <button onclick="alternarDeposito('${m.id}')" aria-expanded="false" aria-controls="dep-${m.id}"><i data-lucide="plus-circle"></i>adicionar</button>
     </div>
+    <div class="collapse" id="dep-${m.id}"><div class="collapse-in"><div class="dep-box">
+      <div class="dep-sobra">
+        <div><small>Sobrou no mês</small><b class="mono">${dinheiro(Math.max(0, sobraDoMes()))}</b></div>
+        <button class="btn" ${sobraDoMes() > 0 ? '' : 'disabled'} onclick="guardarSobra('${m.id}')">guardar o que sobrou</button>
+      </div>
+      <div class="inline-field"><input id="dep-val-${m.id}" inputmode="decimal" placeholder="outro valor" aria-label="Outro valor"><button onclick="depositarValor('${m.id}')">adicionar</button></div>
+    </div></div></div>
   </div>`;
 }
 function renderMetas(){
