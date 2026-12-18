@@ -147,8 +147,11 @@
   .csel-trigger{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;color:var(--blue);padding:7px 12px;border-radius:10px;background:var(--fill)}
   .csel-trigger :is(i,svg){width:14px;height:14px}
   .csel.open .csel-trigger :is(i,svg){transform:rotate(180deg)}
-  .csel-panel{display:none;position:absolute;right:0;top:calc(100% + 8px);min-width:170px;max-height:250px;overflow-y:auto;background:var(--glass-strong);-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%);border:.5px solid var(--stroke);border-radius:16px;padding:6px;z-index:60;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+  .csel-panel{display:none;position:absolute;right:0;top:calc(100% + 8px);min-width:170px;max-height:250px;overflow-y:auto;background:var(--pop);-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%);border:.5px solid var(--stroke);border-radius:16px;padding:6px;z-index:60;box-shadow:0 20px 50px rgba(0,0,0,.3)}
   .csel.open .csel-panel{display:block}
+  .csel-panel{scrollbar-width:none;-ms-overflow-style:none}
+  .csel-panel::-webkit-scrollbar{display:none}
+  .card:has(.csel.open),.row:has(.csel.open){position:relative;z-index:70}
   .csel-opt{display:block;width:100%;text-align:left;padding:10px 12px;font-size:15px;border-radius:10px;color:var(--text);font-weight:500}
   .csel-opt:hover{background:var(--fill)}
   .csel-opt.sel{color:var(--blue);font-weight:700}
