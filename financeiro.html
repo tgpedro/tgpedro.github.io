@@ -244,6 +244,8 @@
   .donut-wrap svg{width:100%;height:100%;transform:rotate(-90deg)}
   .donut-wrap circle{fill:none;stroke-width:17;transition:stroke-dasharray .45s ease,stroke-dashoffset .45s ease}
   .donut-wrap circle.base{stroke:var(--fill)}
+  .donut-wrap path{fill:none;stroke-width:17}
+  .donut-wrap line.sep{stroke:var(--pop);stroke-width:2.5}
   .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
   .donut-center small{font-size:13px;color:var(--dim);font-weight:500}
   .donut-center b{font-size:24px;font-weight:700;letter-spacing:-.8px;margin-top:2px}
@@ -1053,11 +1055,28 @@ function renderDonut(prefix){
   const r = 82, C = 2*Math.PI*r;
   let svg = `<circle class="base" cx="100" cy="100" r="${r}"/>`;
   if(total>0){
-    const gap = itens.length>1 ? 4 : 0; let off = 0;
+    // recortes com o tamanho exato de cada valor (nada é encurtado)
+    let off = 0; const cortes = []; let acum = 0;
     itens.forEach(x=>{
-      const len = x.valor/total*C, vis = Math.max(len-gap, .5);
-      svg += `<circle cx="100" cy="100" r="${r}" stroke="${x.cor}" stroke-dasharray="${vis} ${C-vis}" stroke-dashoffset="${-off}"/>`;
+      const len = x.valor/total*C;
+      if(len <= 0) return;
+      if(len/C >= .9999){
+        svg += `<circle cx="100" cy="100" r="${r}" stroke="${x.cor}"/>`;
+      } else {
+        // arco com início e fim exatos (sem padrão tracejado, que deixava um resto no fechamento do anel)
+        const t0 = off / r, t1 = (off + len) / r;
+        const px0 = 100 + r*Math.cos(t0), py0 = 100 + r*Math.sin(t0);
+        const px1 = 100 + r*Math.cos(t1), py1 = 100 + r*Math.sin(t1);
+        const grande = (t1 - t0) > Math.PI ? 1 : 0;
+        svg += `<path d="M${px0.toFixed(3)} ${py0.toFixed(3)} A${r} ${r} 0 ${grande} 1 ${px1.toFixed(3)} ${py1.toFixed(3)}" stroke="${x.cor}"/>`;
+      }
       off += len;
+      acum += len; cortes.push(acum);
+    });
+    // divisórias finas por cima, na fronteira entre recortes
+    [0, ...cortes.slice(0,-1)].forEach(pos=>{
+      const a = pos / r, c = Math.cos(a), sn = Math.sin(a);
+      svg += `<line class="sep" x1="${(100+(r-9)*c).toFixed(2)}" y1="${(100+(r-9)*sn).toFixed(2)}" x2="${(100+(r+9)*c).toFixed(2)}" y2="${(100+(r+9)*sn).toFixed(2)}"/>`;
     });
   }
   el(prefix+'Donut').innerHTML = svg;
