@@ -347,6 +347,103 @@
   .hist-info b.neg{color:var(--red)}
   .hist-info small{display:block;font-size:12px;color:var(--dim);margin-top:2px}
 
+  /* ----- v9: lançamentos, limites, vencimentos, sobra e histórico ----- */
+  .cat-item+.cat-item{border-top:.5px solid var(--sep)}
+  .amt .val:disabled{color:var(--dim)}
+  .amt.lock{background:transparent;padding-right:0}
+  .cat-meta{display:flex;align-items:center;gap:10px;padding:0 14px 12px 50px;font-size:12px;color:var(--dim);font-weight:500;margin-top:-4px}
+  .cat-meta:empty{display:none}
+  .cat-meta .lim-bar{flex:1;height:6px;border-radius:999px;background:var(--fill-2);overflow:hidden;min-width:60px}
+  .cat-meta .lim-bar div{height:100%;width:0;border-radius:999px;background:var(--blue);transition:.35s}
+  .cat-meta .lim-bar.over div{background:var(--red)}
+  .cat-meta .txt{white-space:nowrap}
+  .cat-meta .txt.over{color:var(--red);font-weight:600}
+  .icon-btn :is(i,svg){pointer-events:none}
+
+  /* janela de detalhes (sobe de baixo) */
+  .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.34);opacity:0;pointer-events:none;transition:opacity .3s;z-index:90}
+  .sheet-bg.open{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:min(100%,520px);max-height:86vh;overflow-y:auto;background:var(--pop);border-radius:28px 28px 0 0;border:.5px solid var(--stroke);box-shadow:0 -20px 60px rgba(0,0,0,.3);padding:10px 0 calc(22px + var(--safe-bottom));z-index:95;transition:transform .42s cubic-bezier(.32,.72,0,1)}
+  .sheet.open{transform:translate(-50%,0)}
+  .sheet-grab{width:40px;height:5px;border-radius:999px;background:var(--fill-2);margin:0 auto 6px}
+  .sheet-head{display:flex;align-items:center;gap:10px;padding:6px 18px 10px}
+  .sheet-head .swatch{flex:0 0 auto}
+  .sheet-head strong{flex:1;min-width:0;font-size:18px;font-weight:700;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sheet-sec{font-size:13px;color:var(--dim);font-weight:600;margin:18px 18px 8px}
+  .sheet .card{margin:0 16px 12px}
+  .lanc-form{display:grid;grid-template-columns:138px minmax(0,1fr);gap:8px;padding:12px 14px}
+  .lanc-form input{height:44px;border-radius:12px;background:var(--fill);padding:0 12px;font-size:15px;min-width:0}
+  .lanc-form input:focus,.inline-field input:focus{box-shadow:0 0 0 2px var(--blue)}
+  .lanc-form .money{text-align:right;font-weight:600}
+  .lanc-form .wide{grid-column:1 / -1}
+  .lanc-form .btn{height:44px;font-size:15px}
+  .lanc-item{display:flex;align-items:center;gap:10px;padding:11px 14px}
+  .lanc-item+.lanc-item{border-top:.5px solid var(--sep)}
+  .lanc-item .d{width:44px;font-size:13px;color:var(--dim);font-weight:600;flex:0 0 auto}
+  .lanc-item .n{flex:1;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lanc-item .v{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+  .inline-field{display:flex;align-items:center;gap:8px;padding:12px 14px}
+  .inline-field input{flex:1;min-width:0;height:44px;border-radius:12px;background:var(--fill);padding:0 12px;font-size:15px}
+  .inline-field button{height:44px;padding:0 14px;border-radius:12px;background:var(--blue);color:#fff;font-weight:600;font-size:14px;flex:0 0 auto}
+  .inline-field button.ghost{background:var(--fill);color:var(--red)}
+
+  /* vencimentos */
+  .conta-row{display:flex;align-items:center;gap:12px;padding:12px 16px}
+  .conta-row+.conta-row{border-top:.5px solid var(--sep)}
+  .conta-dia{width:50px;height:50px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto}
+  .conta-dia b{font-size:18px;line-height:1}
+  .conta-dia small{font-size:10px;font-weight:700;margin-top:3px;text-transform:uppercase;letter-spacing:.3px;color:var(--dim)}
+  .conta-row .t{flex:1;min-width:0}
+  .conta-row .t strong{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .conta-row .t span{font-size:12px;color:var(--dim)}
+  .conta-row .t span.soon{color:var(--orange);font-weight:700}
+  .conta-row .t span.hoje{color:var(--red);font-weight:700}
+  .conta-row .val{font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;flex:0 0 auto}
+
+  /* sobra para objetivo */
+  .sobra-line{display:flex;align-items:center;gap:10px;padding:14px 16px;flex-wrap:wrap}
+  .sobra-line .txt{flex:1;min-width:130px;font-size:14px;color:var(--dim);font-weight:600}
+  .sobra-line .txt b{display:block;font-size:20px;font-weight:700;letter-spacing:-.4px;color:var(--green);margin-top:2px}
+  .sobra-line .btn{width:auto;height:44px;padding:0 16px;font-size:15px}
+  .sobra-line .csel-trigger{height:44px}
+
+  /* comparação e histórico */
+  .cmp-row{display:flex;align-items:center;gap:12px;padding:12px 16px}
+  .cmp-row+.cmp-row{border-top:.5px solid var(--sep)}
+  .cmp-row.total .n strong{font-size:16px}
+  .cmp-row .n{flex:1;min-width:0}
+  .cmp-row .n strong{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cmp-row .n small{font-size:12px;color:var(--dim)}
+  .cmp-row .d{font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .cmp-row .d.up{color:var(--red)}
+  .cmp-row .d.down{color:var(--green)}
+  .cmp-row .d.eq{color:var(--dim)}
+  .mes-det{padding:0;overflow:hidden}
+  .mes-det>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:16px 18px}
+  .mes-det>summary::-webkit-details-marker{display:none}
+  .mes-det>summary .mt{flex:1;min-width:0}
+  .mes-det>summary .mt strong{display:block;font-size:18px;font-weight:700;letter-spacing:-.3px}
+  .mes-det>summary .mt span{font-size:13px;color:var(--dim)}
+  .mes-det>summary .chev{width:18px;height:18px;color:var(--dim);transition:transform .3s;flex:0 0 auto}
+  .mes-det[open]>summary .chev{transform:rotate(180deg)}
+  .mes-tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:.5px solid var(--sep)}
+  .mes-tot>div{padding:12px 14px;min-width:0}
+  .mes-tot>div+div{border-left:.5px solid var(--sep)}
+  .mes-tot .l{font-size:12px;color:var(--dim);font-weight:500}
+  .mes-tot .v{font-size:15px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mes-tot .v.neg{color:var(--red)}
+  .dia-bloco{padding:12px 18px 8px;border-top:.5px solid var(--sep)}
+  .dia-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
+  .dia-head strong{font-size:14px;font-weight:700}
+  .dia-head span{font-size:13px;color:var(--dim);font-weight:600;font-variant-numeric:tabular-nums}
+  .dia-item{display:flex;align-items:center;gap:10px;padding:8px 0}
+  .dia-item+.dia-item{border-top:.5px dashed var(--sep)}
+  .dia-item i{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  .dia-item .n{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dia-item .n small{display:block;font-size:11.5px;color:var(--dim);margin-top:1px}
+  .dia-item .v{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+  .mes-vazio{padding:4px 18px 16px;font-size:13px;color:var(--dim);line-height:1.5}
+
   @media(max-width:380px){
     .hero .value{font-size:38px}
     .amt .val{width:62px}
@@ -415,6 +512,9 @@
         <div class="mini out"><small><i data-lucide="arrow-up-right"></i>Gastou</small><b class="mono" id="orcSaida">R$ 0,00</b></div>
       </div>
 
+      <div id="sobraBox"></div>
+      <div id="contasBox"></div>
+
       <div class="custos-grid">
         <div class="col-main">
           <div class="section-label">Ganhos</div>
@@ -442,6 +542,12 @@
           <button class="btn btn-ghost" onclick="salvarNoHistorico()"><i data-lucide="save"></i>Guardar este mês</button>
         </div>
       </div>
+    </section>
+
+    <!-- HISTÓRICO -->
+    <section id="tab-historico" class="page">
+      <div id="histCompara"></div>
+      <div id="histMeses"></div>
     </section>
 
     <!-- METAS -->
@@ -595,9 +701,12 @@
 
   </main>
 
+  <div class="sheet-bg" id="sheetBg" onclick="fecharSheet()"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Detalhes do gasto"><div class="sheet-grab"></div><div id="sheetCorpo"></div></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <nav class="tabbar" aria-label="Navegação">
     <button class="tab-btn active" title="Mês" onclick="trocarAba('custos')"><i data-lucide="wallet"></i><span>Mês</span></button>
+    <button class="tab-btn" title="Histórico" onclick="trocarAba('historico')"><i data-lucide="history"></i><span>Histórico</span></button>
     <button class="tab-btn" title="Objetivos" onclick="trocarAba('metas')"><i data-lucide="target"></i><span>Objetivos</span></button>
     <button class="tab-btn" title="Calculadora" onclick="trocarAba('calculos')"><i data-lucide="calculator"></i><span>Calculadora</span></button>
     <button class="tab-btn" title="Perfil" onclick="trocarAba('conta')"><i data-lucide="user-round"></i><span>Perfil</span></button>
@@ -683,6 +792,7 @@ function estadoPadrao(){
       linhas: [ {id:uid(), nome:'intermunicipal', valor:7.25, ativo:true}, {id:uid(), nome:'municipal', valor:5.20, ativo:true} ]
     },
     historico: [],
+    arquivo: [],
     tema: {...TEMA_PADRAO}
   };
 }
@@ -711,13 +821,14 @@ function salvar(){
 }
 
 /* ---------- navegação ---------- */
-const titulos = { custos:'Mês', metas:'Objetivos', calculos:'Calculadora', conta:'Perfil' };
+const titulos = { custos:'Mês', historico:'Histórico', metas:'Objetivos', calculos:'Calculadora', conta:'Perfil' };
 function trocarAba(nome){
   document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active', Object.keys(titulos)[i]===nome));
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   el('tab-'+nome).classList.add('active');
   el('pageTitle').textContent = titulos[nome];
   if(nome==='custos'){ renderOrcamento(); renderResumo(); }
+  if(nome==='historico') renderHistoricoPage();
   if(nome==='metas') renderMetas();
   if(nome==='conta') renderTema();
   if(nome==='calculos' && el('sub-transporte').classList.contains('active')) atualizarCalendario(false);
@@ -802,8 +913,31 @@ function listaPorCaminho(p){ const [a,b] = p.split('.'); return state[a][b]; }
 
 function carregarOrcamento(){ renderOrcamento(); }
 function totalExtrasOrc(){ return state.orcamento.extras.reduce((s,e)=>s+numeroSimples(e.valor),0); }
-function totalFixosAtivos(){ return state.orcamento.fixos.filter(f=>f.ativo!==false).reduce((s,f)=>s+numeroSimples(f.valor),0); }
-function totalCategorias(){ return state.orcamento.categorias.reduce((s,c)=>s+numeroSimples(c.valor),0); }
+function totalFixosAtivos(){ return state.orcamento.fixos.filter(f=>f.ativo!==false).reduce((s,f)=>s+valorItem(f),0); }
+function totalCategorias(){ return state.orcamento.categorias.reduce((s,c)=>s+valorItem(c),0); }
+
+/* ---------- lançamentos: cada gasto pode ter vários, com data ----------
+   Quando um gasto tem lançamentos, o valor dele é a soma dos lançamentos DO MÊS.
+   Se não tem nenhum lançamento, vale o valor digitado (igual antes). */
+function arredonda(v){ return Math.round((v||0)*100)/100; }
+function hojeISO(){ const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function formatarDiaCurto(iso){ const [, m, d] = String(iso).split('-'); return `${d}/${m}`; }
+function lancsDoMes(it, chave){ return (it.lancamentos||[]).filter(l=>String(l.data).slice(0,7)===chave); }
+function valorItemNoMes(it, chave){
+  if(Array.isArray(it.lancamentos)) return arredonda(lancsDoMes(it, chave).reduce((s,l)=>s+numeroSimples(l.valor),0));
+  return numeroSimples(it.valor);
+}
+function valorItem(it){ return valorItemNoMes(it, chaveMes(new Date())); }
+function acharItem(p, id){ return listaPorCaminho(p).find(x=>x.id===id); }
+function adicionarLancamentoAoItem(it, data, valor, nota){
+  // se o gasto ainda usava só o valor digitado, esse valor vira um lançamento de hoje (nada se perde)
+  if(!Array.isArray(it.lancamentos)){
+    it.lancamentos = [];
+    const v = numeroSimples(it.valor);
+    if(v > 0) it.lancamentos.push({id:uid(), data:hojeISO(), valor:v, nota:''});
+  }
+  it.lancamentos.push({id:uid(), data, valor:arredonda(valor), nota:nota||''});
+}
 
 /* edição direta nas linhas */
 function editarItem(p, id, campo, input){
@@ -811,10 +945,12 @@ function editarItem(p, id, campo, input){
   if(campo==='nome'){
     it.nome = input.value;
   } else {
+    if(Array.isArray(it.lancamentos)) return;   // total vem dos lançamentos
     it.valor = numeroSimples(input.value);
   }
   salvar();
-  if(p==='transporte.linhas') calcularVT(); else renderOrcamentoTotais();
+  if(p==='transporte.linhas') calcularVT();
+  else { atualizarMetaSaida(p, id); renderOrcamentoTotais(); }
 }
 /* ---------- cor de cada saída (usada no gráfico) ---------- */
 function corNova(){ return CORES[(state.orcamento.fixos.length + state.orcamento.categorias.length) % CORES.length]; }
@@ -843,14 +979,40 @@ function definirCor(p, id, cor){
   const it = listaPorCaminho(p).find(x=>x.id===id); if(!it) return;
   it.cor = cor; salvar(); renderOrcamento();
 }
-const campoValor = (valor, oninput) => `<label class="amt"><span>R$</span><input class="val" inputmode="decimal" value="${fmtNum(valor)}" aria-label="Valor" onfocus="this.select()" oninput="${oninput}" onblur="this.value=fmtNum(this.value)"></label>`;
-function linhaEditavel(p, it, extra, lead){
-  return `<div class="cat" data-rid="${it.id}">
-    ${lead||''}
-    <input class="name" value="${esc(it.nome||'')}" placeholder="Nome" maxlength="40" aria-label="Nome" oninput="editarItem('${p}','${it.id}','nome',this)">
-    ${campoValor(it.valor, `editarItem('${p}','${it.id}','valor',this)`)}
-    ${extra||''}
+const campoValor = (valor, oninput, travado) => travado
+  ? `<label class="amt lock" title="soma dos lançamentos deste mês"><span>R$</span><input class="val" disabled value="${fmtNum(valor)}" aria-label="Valor (soma dos lançamentos)"></label>`
+  : `<label class="amt"><span>R$</span><input class="val" inputmode="decimal" value="${fmtNum(valor)}" aria-label="Valor" onfocus="this.select()" oninput="${oninput}" onblur="this.value=fmtNum(this.value)"></label>`;
+function linhaEditavel(p, it, extra, lead, meta){
+  const travado = Array.isArray(it.lancamentos);
+  return `<div class="cat-item" data-rid="${it.id}">
+    <div class="cat">
+      ${lead||''}
+      <input class="name" value="${esc(it.nome||'')}" placeholder="Nome" maxlength="40" aria-label="Nome" oninput="editarItem('${p}','${it.id}','nome',this)">
+      ${campoValor(valorItem(it), `editarItem('${p}','${it.id}','valor',this)`, travado)}
+      ${extra||''}
+    </div>
+    ${meta||''}
   </div>`;
+}
+const btnSheet = (p, id) => `<button class="icon-btn" aria-label="Lançamentos e opções" onclick="abrirSheet('${p}','${id}')"><i data-lucide="sliders-horizontal"></i></button>`;
+/* faixa embaixo do gasto: limite (barra) e dia de vencimento */
+function metaSaida(it){
+  const gasto = valorItem(it), limite = numeroSimples(it.limite);
+  const passou = limite > 0 && gasto > limite;
+  let barra = '', texto = [];
+  if(limite > 0){
+    const pct = Math.min(100, gasto/limite*100);
+    barra = `<div class="lim-bar ${passou?'over':''}"><div style="width:${pct}%"></div></div>`;
+    texto.push(passou ? `passou ${dinheiro(gasto-limite)}` : `faltam ${dinheiro(limite-gasto)}`);
+  }
+  if(it.dia) texto.push(`vence dia ${it.dia}`);
+  if(Array.isArray(it.lancamentos)){ const n = lancsDoMes(it, chaveMes(new Date())).length; texto.push(`${n} lançamento${n===1?'':'s'}`); }
+  return `<div class="cat-meta" id="meta-${it.id}">${barra}<span class="txt ${passou?'over':''}">${esc(texto.join(' · '))}</span></div>`;
+}
+function atualizarMetaSaida(p, id){
+  const it = acharItem(p, id), m = el('meta-'+id);
+  if(it && m) m.outerHTML = metaSaida(it);
+  if(it && m) lucide.createIcons();
 }
 const btnDel = fn => `<button class="icon-btn danger" aria-label="Remover" onclick="${fn}"><i data-lucide="x"></i></button>`;
 const switchHtml = (checked, fn) => `<label class="switch"><input type="checkbox" ${checked?'checked':''} onchange="${fn}"><span class="slider"></span></label>`;
@@ -862,8 +1024,8 @@ function renderOrcamento(){
     : '<div class="empty">Nada de ganhos ainda.</div>';
 
   const saidas =
-    o.fixos.map(f=>linhaEditavel('orcamento.fixos', f, switchHtml(f.ativo!==false, `alternarFixo('${f.id}')`) + btnDel(`apagarFixo('${f.id}')`), swatchCor('orcamento.fixos', f))).join('') +
-    o.categorias.map(c=>linhaEditavel('orcamento.categorias', c, btnDel(`apagarCategoria('${c.id}')`), swatchCor('orcamento.categorias', c))).join('');
+    o.fixos.map(f=>linhaEditavel('orcamento.fixos', f, switchHtml(f.ativo!==false, `alternarFixo('${f.id}')`) + btnSheet('orcamento.fixos', f.id) + btnDel(`apagarFixo('${f.id}')`), swatchCor('orcamento.fixos', f), metaSaida(f))).join('') +
+    o.categorias.map(c=>linhaEditavel('orcamento.categorias', c, btnSheet('orcamento.categorias', c.id) + btnDel(`apagarCategoria('${c.id}')`), swatchCor('orcamento.categorias', c), metaSaida(c))).join('');
   el('saidaLista').innerHTML = saidas || '<div class="empty">Nada de gastos ainda.</div>';
 
   lucide.createIcons();
@@ -872,8 +1034,8 @@ function renderOrcamento(){
 function itensSaida(){
   const o = state.orcamento, arr = [];
   const g = numeroSimples(o.guardar); if(g>0) arr.push({id:'guardar', nome:'Guardar', valor:g, cor:CORES[0]});
-  o.fixos.filter(f=>f.ativo!==false).forEach(f=>arr.push({id:f.id, nome:f.nome||'Sem nome', valor:numeroSimples(f.valor), cor:f.cor||CORES[0]}));
-  o.categorias.forEach(c=>arr.push({id:c.id, nome:c.nome||'Sem nome', valor:numeroSimples(c.valor), cor:c.cor||CORES[0]}));
+  o.fixos.filter(f=>f.ativo!==false).forEach(f=>arr.push({id:f.id, nome:f.nome||'Sem nome', valor:valorItem(f), cor:f.cor||CORES[0]}));
+  o.categorias.forEach(c=>arr.push({id:c.id, nome:c.nome||'Sem nome', valor:valorItem(c), cor:c.cor||CORES[0]}));
   return arr.filter(x=>x.valor>0);
 }
 const SOBRA_COR = '#C7C7CC';
@@ -919,6 +1081,8 @@ function renderOrcamentoTotais(){
   el('planoUsoTexto').textContent = Math.round(usado) + '% gasto';
 
   renderDonut('orc');
+  renderSobraBox();
+  renderContas();
 }
 function focarNovo(id){ const i = document.querySelector(`[data-rid="${id}"] .name`); if(i) i.focus(); }
 function adicionarEntrada(){ const n = {id:uid(), nome:'', valor:0}; state.orcamento.extras.push(n); salvar(); renderOrcamento(); focarNovo(n.id); }
@@ -927,7 +1091,7 @@ function apagarExtra(id){ state.orcamento.extras = state.orcamento.extras.filter
 function apagarFixo(id){ state.orcamento.fixos = state.orcamento.fixos.filter(f=>f.id!==id); salvar(); renderOrcamento(); }
 function alternarFixo(id){ const f = state.orcamento.fixos.find(f=>f.id===id); if(f){ f.ativo = !(f.ativo!==false); salvar(); renderOrcamento(); } }
 function apagarCategoria(id){ state.orcamento.categorias = state.orcamento.categorias.filter(c=>c.id!==id); salvar(); renderOrcamento(); }
-function resetarOrcamento(){ if(!confirm('Apagar todos os ganhos e gastos deste mês?'))return; state.orcamento = estadoPadrao().orcamento; migrarOrcamento(state); salvar(); renderOrcamento(); }
+function resetarOrcamento(){ if(!confirm('Apagar todos os ganhos e gastos deste mês?'))return; arquivarLancamentos(); state.orcamento = estadoPadrao().orcamento; migrarOrcamento(state); salvar(); renderOrcamento(); }
 function usarVTnoOrcamento(){
   const total = numeroSimples(el('valeUsado').textContent.replace(/[^\d,.-]/g,''));
   if(!total) return;
@@ -935,6 +1099,162 @@ function usarVTnoOrcamento(){
   if(existente) existente.valor = total;
   else state.orcamento.fixos.push({id:uid(), nome:'passagens', valor: total, ativo:true, cor:corNova()});
   salvar(); renderOrcamento(); trocarAba('custos');
+}
+
+/* ---------- janela do gasto: lançamentos, limite e vencimento ---------- */
+let sheetAtual = null;
+const itemDaFolha = () => sheetAtual ? acharItem(sheetAtual.p, sheetAtual.id) : null;
+function abrirSheet(p, id){
+  sheetAtual = {p, id};
+  renderSheet();
+  el('sheetBg').classList.add('open');
+  el('sheet').classList.add('open');
+}
+function fecharSheet(){
+  sheetAtual = null;
+  el('sheetBg').classList.remove('open');
+  el('sheet').classList.remove('open');
+  renderOrcamento();
+}
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && sheetAtual) fecharSheet(); });
+function renderSheet(){
+  const it = itemDaFolha(); if(!it){ fecharSheet(); return; }
+  const chave = chaveMes(new Date());
+  const lancs = lancsDoMes(it, chave).slice().sort((a,b)=> String(b.data).localeCompare(String(a.data)));
+  const cor = it.cor || CORES[0];
+  el('sheetCorpo').innerHTML = `
+    <div class="sheet-head">
+      <span class="swatch fixo" style="background:${cor}"></span>
+      <strong>${esc(it.nome || 'Sem nome')}</strong>
+      <button class="icon-btn" aria-label="Fechar" onclick="fecharSheet()"><i data-lucide="x"></i></button>
+    </div>
+    <div class="sheet-sec">Gastos deste mês · ${dinheiro(valorItem(it))}</div>
+    <div class="card">
+      <div class="lanc-form">
+        <input type="date" id="lancData" value="${hojeISO()}" aria-label="Data">
+        <input id="lancValor" class="money" inputmode="decimal" placeholder="valor" aria-label="Valor">
+        <input id="lancNota" class="wide" placeholder="o que foi? (opcional)" maxlength="60" aria-label="Descrição">
+        <button class="btn wide" onclick="adicionarLancamento()"><i data-lucide="plus"></i>Adicionar lançamento</button>
+      </div>
+      ${lancs.length ? lancs.map(l => `
+        <div class="lanc-item">
+          <span class="d">${formatarDiaCurto(l.data)}</span>
+          <span class="n">${esc(l.nota || 'sem descrição')}</span>
+          <span class="v mono">${dinheiro(numeroSimples(l.valor))}</span>
+          <button class="icon-btn danger" aria-label="Apagar lançamento" onclick="apagarLancamento('${l.id}')"><i data-lucide="x"></i></button>
+        </div>`).join('') : '<div class="empty">Nenhum lançamento neste mês ainda.</div>'}
+    </div>
+    <div class="sheet-sec">Limite do mês</div>
+    <div class="card">
+      <div class="inline-field">
+        <input id="limiteValor" class="money" inputmode="decimal" placeholder="sem limite" value="${it.limite ? fmtNum(it.limite) : ''}" aria-label="Limite">
+        <button onclick="salvarLimite()">salvar</button>
+      </div>
+    </div>
+    <div class="sheet-sec">Conta que repete todo mês</div>
+    <div class="card">
+      <div class="inline-field">
+        <input id="diaVenc" inputmode="numeric" placeholder="dia do vencimento (1 a 31)" value="${it.dia || ''}" aria-label="Dia do vencimento">
+        <button onclick="salvarVencimento()">salvar</button>
+        ${it.dia ? '<button class="ghost" onclick="tirarVencimento()">tirar</button>' : ''}
+      </div>
+    </div>`;
+  lucide.createIcons();
+}
+function adicionarLancamento(){
+  const it = itemDaFolha(); if(!it) return;
+  const data = el('lancData').value || hojeISO();
+  const valor = numeroSimples(el('lancValor').value);
+  const nota = el('lancNota').value.trim();
+  if(!valor){ mostrarAviso('Coloque um valor.'); return; }
+  adicionarLancamentoAoItem(it, data, valor, nota);
+  salvar();
+  if(data.slice(0,7) !== chaveMes(new Date())) mostrarAviso('Esse lançamento é de outro mês: ele aparece no Histórico.');
+  renderSheet(); renderOrcamento();
+}
+function apagarLancamento(lid){
+  const it = itemDaFolha(); if(!it || !Array.isArray(it.lancamentos)) return;
+  it.lancamentos = it.lancamentos.filter(l => l.id !== lid);
+  salvar(); renderSheet(); renderOrcamento();
+}
+function salvarLimite(){
+  const it = itemDaFolha(); if(!it) return;
+  const v = numeroSimples(el('limiteValor').value);
+  if(v > 0) it.limite = arredonda(v); else delete it.limite;
+  salvar(); renderSheet(); renderOrcamento();
+  mostrarAviso(v > 0 ? 'Limite salvo.' : 'Sem limite.');
+}
+function salvarVencimento(){
+  const it = itemDaFolha(); if(!it) return;
+  const d = Math.round(numeroSimples(el('diaVenc').value));
+  if(d < 1 || d > 31){ mostrarAviso('Use um dia entre 1 e 31.'); return; }
+  it.dia = d;
+  salvar(); renderSheet(); renderOrcamento();
+  mostrarAviso(`Vence todo dia ${d}.`);
+}
+function tirarVencimento(){
+  const it = itemDaFolha(); if(!it) return;
+  delete it.dia;
+  salvar(); renderSheet(); renderOrcamento();
+}
+
+/* ---------- sobra: mandar para um objetivo ---------- */
+function entradaMes(){ return numeroSimples(state.orcamento.salario) + totalExtrasOrc(); }
+function saidaMes(){ return numeroSimples(state.orcamento.guardar) + totalFixosAtivos() + totalCategorias(); }
+function renderSobraBox(){
+  const box = el('sobraBox'); if(!box) return;
+  const sobra = arredonda(entradaMes() - saidaMes());
+  if(!(sobra > 0)){ box.innerHTML = ''; return; }
+  const metas = state.metas;
+  const anterior = el('sobraMeta') ? valorCsel('sobraMeta') : '';
+  box.innerHTML = `<div class="card"><div class="sobra-line">
+      <div class="txt">Sobrou no mês<b class="mono">${dinheiro(sobra)}</b></div>
+      ${metas.length
+        ? `<div id="sobraMeta" class="csel csel-sm"></div><button class="btn" onclick="mandarSobraParaObjetivo()"><i data-lucide="piggy-bank"></i>guardar</button>`
+        : `<button class="btn btn-ghost" onclick="trocarAba('metas')"><i data-lucide="target"></i>criar um objetivo</button>`}
+    </div></div>`;
+  if(metas.length){
+    const escolhido = metas.some(m => m.id === anterior) ? anterior : metas[0].id;
+    criarCsel('sobraMeta', metas.map(m => [m.id, m.nome]), escolhido, null);
+  }
+  lucide.createIcons();
+}
+function mandarSobraParaObjetivo(){
+  const sobra = arredonda(entradaMes() - saidaMes());
+  const m = state.metas.find(x => x.id === valorCsel('sobraMeta'));
+  if(!(sobra > 0) || !m) return;
+  let g = state.orcamento.categorias.find(c => c.tipo === 'guardar');
+  if(!g){ g = {id:uid(), nome:'Guardar', valor:0, tipo:'guardar', cor:CORES[0]}; state.orcamento.categorias.unshift(g); }
+  adicionarLancamentoAoItem(g, hojeISO(), sobra, 'sobra → ' + m.nome);
+  m.atual = arredonda(numeroSimples(m.atual) + sobra);
+  salvar(); renderOrcamento(); renderMetas(); renderResumo();
+  mostrarAviso(`${dinheiro(sobra)} guardado em ${m.nome}.`);
+}
+
+/* ---------- vencimentos: as próximas contas ---------- */
+function renderContas(){
+  const box = el('contasBox'); if(!box) return;
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const ano = hoje.getFullYear(), mes = hoje.getMonth();
+  const itens = [...state.orcamento.fixos, ...state.orcamento.categorias]
+    .filter(it => it.dia && it.ativo !== false)
+    .map(it => {
+      let venc = new Date(ano, mes, Math.min(it.dia, diasNoMes(ano, mes)));
+      if(venc < hoje) venc = new Date(ano, mes + 1, Math.min(it.dia, diasNoMes(ano, mes + 1)));
+      return { it, venc, faltam: Math.round((venc - hoje) / 86400000) };
+    })
+    .sort((a, b) => a.faltam - b.faltam);
+  if(!itens.length){ box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="section-label">Vencimentos</div><div class="card">${itens.map(({it, venc, faltam}) => {
+    const cor = it.cor || CORES[0];
+    const quando = faltam === 0 ? 'vence hoje' : faltam === 1 ? 'vence amanhã' : `vence em ${faltam} dias`;
+    const cls = faltam === 0 ? 'hoje' : faltam <= 3 ? 'soon' : '';
+    return `<div class="conta-row">
+      <div class="conta-dia" style="background:color-mix(in srgb, ${cor} 18%, transparent)"><b class="mono" style="color:${cor}">${venc.getDate()}</b><small>${nomesMesesAbrev[venc.getMonth()]}</small></div>
+      <div class="t"><strong>${esc(it.nome || 'Sem nome')}</strong><span class="${cls}">${quando}</span></div>
+      <div class="val mono">${dinheiro(valorItem(it))}</div>
+    </div>`;
+  }).join('')}</div>`;
 }
 
 /* ---------- METAS ---------- */
@@ -1057,15 +1377,20 @@ function chaveMes(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padS
 function rotuloMes(chave){ const [a,m] = chave.split('-'); return `${nomesMesesAbrev[+m-1]}/${a.slice(2)}`; }
 function chaveDeLabel(label){ const [ab,yy] = label.split('/'); const i = nomesMesesAbrev.indexOf(ab); return `20${yy}-${String(i+1).padStart(2,'0')}`; }
 
-function instantaneoMes(label){
+function instantaneoMes(chave){
   const o = state.orcamento;
   const entrada = numeroSimples(o.salario) + totalExtrasOrc();
-  const guardado = numeroSimples(o.guardar) + o.categorias.filter(c=>c.tipo==='guardar').reduce((s,c)=>s+numeroSimples(c.valor),0);
-  const saida = numeroSimples(o.guardar) + totalFixosAtivos() + totalCategorias();
-  return { label, liquido:entrada, guardado, gastos:saida-guardado, sobra:entrada-saida };
+  const itens = [...o.fixos.filter(f => f.ativo !== false), ...o.categorias].map(it => ({
+    nome: it.nome || 'Sem nome', valor: valorItemNoMes(it, chave), tipo: it.tipo || '', cor: it.cor || CORES[0] }));
+  const saida = numeroSimples(o.guardar) + itens.reduce((s,x) => s + x.valor, 0);
+  const guardado = itens.filter(x => x.tipo === 'guardar').reduce((s,x) => s + x.valor, 0);
+  return {
+    liquido: entrada, guardado, gastos: saida - guardado, sobra: entrada - saida,
+    cats: itens.filter(x => x.valor > 0).map(x => ({ nome: x.nome, valor: x.valor, cor: x.cor }))
+  };
 }
 function gravarHistorico(label){
-  const reg = instantaneoMes(label);
+  const reg = { label, ...instantaneoMes(chaveDeLabel(label)) };
   const i = state.historico.findIndex(h=>h.label===label);
   if(i >= 0){ reg.id = state.historico[i].id; state.historico[i] = reg; }
   else { reg.id = uid(); state.historico.push(reg); }
@@ -1149,6 +1474,107 @@ function renderResumo(){
       ${btnDel(`apagarHistorico('${h.id}')`)}
     </div>`;
   }).join('');
+  lucide.createIcons();
+}
+
+/* ---------- HISTÓRICO (página): meses, dias e comparação ---------- */
+function arquivarLancamentos(){
+  if(!state.arquivo) state.arquivo = [];
+  [...state.orcamento.fixos, ...state.orcamento.categorias].forEach(it => {
+    (it.lancamentos||[]).forEach(l => state.arquivo.push({ id:l.id, data:l.data, valor:l.valor, nota:l.nota, nome: it.nome||'Sem nome', cor: it.cor||CORES[0] }));
+  });
+}
+function todosLancamentos(){
+  const o = state.orcamento;
+  const vivos = [...o.fixos, ...o.categorias].flatMap(it => (it.lancamentos||[]).map(l => ({
+    id:l.id, data:l.data, valor:l.valor, nota:l.nota, nome: it.nome||'Sem nome', cor: it.cor||CORES[0] })));
+  return [...(state.arquivo||[]), ...vivos];
+}
+function maiuscula(t){ return t.charAt(0).toUpperCase() + t.slice(1); }
+function rotuloDia(iso){
+  const [a, m, d] = String(iso).split('-').map(Number);
+  const semana = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'][new Date(a, m-1, d).getDay()];
+  return maiuscula(`${semana}, ${d} de ${nomesMeses[m-1]}`);
+}
+function totaisDoMes(k, lancs, entradaH){
+  if(k === chaveMes(new Date())){
+    const r = instantaneoMes(k);
+    return { entrou: r.liquido, gastou: arredonda(r.liquido - r.sobra), sobra: r.sobra };
+  }
+  if(entradaH){
+    const entrou = numeroSimples(entradaH.liquido), sobra = numeroSimples(entradaH.sobra);
+    return { entrou, gastou: arredonda(entrou - sobra), sobra };
+  }
+  const gastou = arredonda(lancs.filter(l => String(l.data).slice(0,7) === k).reduce((s,l) => s + numeroSimples(l.valor), 0));
+  return { entrou: null, gastou, sobra: null };
+}
+function cardMesHistorico(k, lancs, entradaH, ehAtual){
+  const [a, m] = k.split('-');
+  const doMes = lancs.filter(l => String(l.data).slice(0,7) === k).sort((x,y) => String(y.data).localeCompare(String(x.data)));
+  const t = totaisDoMes(k, lancs, entradaH);
+  const dias = [...new Set(doMes.map(l => l.data))];
+  const corpo = doMes.length
+    ? dias.map(dia => {
+        const itens = doMes.filter(l => l.data === dia);
+        const total = arredonda(itens.reduce((s,l) => s + numeroSimples(l.valor), 0));
+        return `<div class="dia-bloco">
+          <div class="dia-head"><strong>${rotuloDia(dia)}</strong><span>${dinheiro(total)}</span></div>
+          ${itens.map(l => `<div class="dia-item"><i style="background:${l.cor}"></i><span class="n">${esc(l.nota || l.nome)}${l.nota ? `<small>${esc(l.nome)}</small>` : ''}</span><span class="v mono">${dinheiro(numeroSimples(l.valor))}</span></div>`).join('')}
+        </div>`;
+      }).join('')
+    : `<div class="mes-vazio">${entradaH ? 'Esse mês foi guardado sem lançamentos com data, então mostra só os totais.' : 'Nenhum gasto com data neste mês ainda.'}</div>`;
+  const qtd = doMes.length;
+  return `<details class="card mes-det" ${ehAtual ? 'open' : ''}>
+    <summary>
+      <div class="mt"><strong>${maiuscula(nomesMeses[+m-1])} de ${a}</strong><span>${ehAtual ? 'mês atual' : (qtd ? `${qtd} lançamento${qtd===1?'':'s'}` : 'sem lançamentos com data')}</span></div>
+      <i data-lucide="chevron-down" class="chev"></i>
+    </summary>
+    <div class="mes-tot">
+      <div><div class="l">Ganhou</div><div class="v mono">${t.entrou == null ? '—' : dinheiro(t.entrou)}</div></div>
+      <div><div class="l">Gastou</div><div class="v mono">${dinheiro(t.gastou)}</div></div>
+      <div><div class="l">Sobra</div><div class="v mono ${t.sobra != null && t.sobra < 0 ? 'neg' : ''}">${t.sobra == null ? '—' : dinheiro(t.sobra)}</div></div>
+    </div>
+    ${corpo}
+  </details>`;
+}
+function selo(d){
+  d = arredonda(d);
+  if(d === 0) return `<span class="d eq">igual</span>`;
+  return `<span class="d ${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${dinheiro(Math.abs(d))}</span>`;
+}
+function renderComparacao(){
+  const box = el('histCompara'); if(!box) return;
+  const atual = chaveMes(new Date());
+  const anterior = state.historico
+    .filter(h => chaveDeLabel(h.label) < atual)
+    .sort((x,y) => chaveDeLabel(y.label).localeCompare(chaveDeLabel(x.label)))[0];
+  if(!anterior){ box.innerHTML = ''; return; }
+  const agora = instantaneoMes(atual);
+  const totalAgora = arredonda(agora.liquido - agora.sobra);
+  const totalAntes = arredonda(numeroSimples(anterior.liquido) - numeroSimples(anterior.sobra));
+  let linhas = `<div class="cmp-row total"><div class="n"><strong>Total gasto</strong><small>${esc(anterior.label)}: ${dinheiro(totalAntes)} · agora: ${dinheiro(totalAgora)}</small></div>${selo(totalAgora - totalAntes)}</div>`;
+  if(anterior.cats){
+    const mapaAgora = new Map(agora.cats.map(c => [c.nome, c.valor]));
+    const mapaAntes = new Map(anterior.cats.map(c => [c.nome, c.valor]));
+    const nomes = [...new Set([...mapaAgora.keys(), ...mapaAntes.keys()])];
+    linhas += nomes.map(n => {
+      const x = mapaAntes.get(n) || 0, y = mapaAgora.get(n) || 0;
+      return `<div class="cmp-row"><div class="n"><strong>${esc(n)}</strong><small>${esc(anterior.label)}: ${dinheiro(x)} · agora: ${dinheiro(y)}</small></div>${selo(y - x)}</div>`;
+    }).join('');
+  } else {
+    linhas += `<div class="mes-vazio" style="padding:12px 16px">${esc(anterior.label)} foi guardado antes desta versão, então não tem os gastos por categoria.</div>`;
+  }
+  box.innerHTML = `<div class="section-label">Este mês × ${esc(anterior.label)}</div><div class="card">${linhas}</div>`;
+}
+function renderHistoricoPage(){
+  const atual = chaveMes(new Date());
+  const lancs = todosLancamentos();
+  const porMes = {};
+  state.historico.forEach(h => { porMes[chaveDeLabel(h.label)] = h; });
+  const chaves = new Set([atual, ...lancs.map(l => String(l.data).slice(0,7)), ...Object.keys(porMes)]);
+  const ordem = [...chaves].sort().reverse();
+  el('histMeses').innerHTML = ordem.map(k => cardMesHistorico(k, lancs, k === atual ? null : porMes[k], k === atual)).join('');
+  renderComparacao();
   lucide.createIcons();
 }
 
