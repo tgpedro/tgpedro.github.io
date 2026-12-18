@@ -477,6 +477,10 @@
   .dep-sobra .btn{width:auto;height:40px;padding:0 14px;font-size:14px;margin-left:auto;flex:0 0 auto}
   .dep-sobra .btn:disabled{opacity:.4}
   .dep-box .inline-field{padding:6px 16px 14px}
+  /* v15: card de edição dentro do objetivo */
+  .edit-box{padding:2px 0 6px}
+  .edit-box .field{padding:10px 16px}
+  .edit-box .btn-row{padding:8px 16px 14px}
   @media(max-width:380px){
     .hero .value{font-size:38px}
     .amt .val{width:62px}
@@ -1345,18 +1349,25 @@ function apagarMeta(id){
   state.metas = state.metas.filter(m=>m.id!==id);
   salvar(); renderMetas(); renderResumo();
 }
-function editarMeta(id){
-  const m = state.metas.find(m=>m.id===id);
-  if(!m) return;
-  const nome = prompt('nome', m.nome); if(nome===null) return;
-  const valorMeta = prompt('quanto quer juntar', m.meta); if(valorMeta===null) return;
-  const atual = prompt('quanto já tem', m.atual); if(atual===null) return;
-  const data = prompt('prazo (aaaa-mm-dd, vazio se não tiver)', m.data||''); if(data===null) return;
-  m.nome = nome.trim() || m.nome;
-  m.meta = numeroSimples(valorMeta);
-  m.atual = numeroSimples(atual);
-  m.data = data.trim();
+function alternarEdicao(id){
+  const box = el('ed-'+id); if(!box) return;
+  const abrir = !box.classList.contains('open');
+  box.classList.toggle('open', abrir);
+  const btn = document.querySelector(`button[aria-controls="ed-${id}"]`);
+  if(btn) btn.setAttribute('aria-expanded', abrir);
+  if(abrir) setTimeout(() => { const i = el('ed-nome-'+id); if(i) i.focus({preventScroll:true}); }, 250);
+}
+function salvarEdicao(id){
+  const m = state.metas.find(x => x.id === id); if(!m) return;
+  const nome = el('ed-nome-'+id).value.trim();
+  const meta = numeroSimples(el('ed-meta-'+id).value);
+  const atual = numeroSimples(el('ed-atual-'+id).value);
+  const data = el('ed-data-'+id).value || '';
+  if(!nome){ mostrarAviso('Dê um nome para o objetivo.'); return; }
+  if(!(meta > 0)){ mostrarAviso('Coloque quanto quer juntar.'); return; }
+  m.nome = nome; m.meta = meta; m.atual = Math.max(0, atual); m.data = data;
   salvar(); renderMetas(); renderResumo();
+  mostrarAviso('Objetivo atualizado.');
 }
 function cardMeta(m){
   const atual = numeroSimples(m.atual), meta = numeroSimples(m.meta);
@@ -1386,7 +1397,7 @@ function cardMeta(m){
       <div class="goal-icon ${atrasada?'late':''}"><i data-lucide="${concluida?'check-circle-2':(atrasada?'alarm-clock':'target')}"></i></div>
       <div class="goal-title"><strong>${esc(m.nome)}</strong><span>${esc(subLabel)}</span></div>
       <div class="cat-actions">
-        <button class="icon-btn" onclick="editarMeta('${m.id}')"><i data-lucide="pencil"></i></button>
+        <button class="icon-btn" aria-expanded="false" aria-controls="ed-${m.id}" aria-label="Editar objetivo" onclick="alternarEdicao('${m.id}')"><i data-lucide="pencil"></i></button>
         <button class="icon-btn danger" onclick="apagarMeta('${m.id}')"><i data-lucide="trash-2"></i></button>
       </div>
     </div>
@@ -1407,6 +1418,13 @@ function cardMeta(m){
         <button class="btn" ${sobraDoMes() > 0 ? '' : 'disabled'} onclick="guardarSobra('${m.id}')">guardar o que sobrou</button>
       </div>
       <div class="inline-field"><input id="dep-val-${m.id}" inputmode="decimal" placeholder="outro valor" aria-label="Outro valor"><button onclick="depositarValor('${m.id}')">adicionar</button></div>
+    </div></div></div>
+    <div class="collapse" id="ed-${m.id}"><div class="collapse-in"><div class="edit-box">
+      <div class="field"><label>Nome</label><input id="ed-nome-${m.id}" value="${esc(m.nome)}" maxlength="40"></div>
+      <div class="field"><label>Quero juntar</label><input id="ed-meta-${m.id}" inputmode="decimal" value="${fmtNum(meta)}"></div>
+      <div class="field"><label>Já tenho</label><input id="ed-atual-${m.id}" inputmode="decimal" value="${fmtNum(atual)}"></div>
+      <div class="field"><label>Prazo (opcional)</label><input id="ed-data-${m.id}" type="date" value="${esc(m.data || '')}"></div>
+      <div class="btn-row"><button class="btn btn-ghost" onclick="alternarEdicao('${m.id}')">cancelar</button><button class="btn" onclick="salvarEdicao('${m.id}')">salvar</button></div>
     </div></div></div>
   </div>`;
 }
