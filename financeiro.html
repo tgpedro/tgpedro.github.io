@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Dinheiro" />
+<meta name="theme-color" content="#F2F2F7" />
 <title>Dinheiro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1955,6 +1960,8 @@ function aplicarTema(){
     st.removeProperty('--bg');
   }
   st.setProperty('--bar', 'color-mix(in srgb, var(--bg) 62%, transparent)');
+  const corBarra = document.querySelector('meta[name="theme-color"]');
+  if(corBarra) corBarra.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim() || '#F2F2F7');
 }
 function mudarTema(chave, valor){ temaAtual()[chave] = valor; salvar(); aplicarTema(); renderTema(); }
 function restaurarTema(){ state.tema = {...TEMA_PADRAO}; salvar(); aplicarTema(); renderTema(); }
