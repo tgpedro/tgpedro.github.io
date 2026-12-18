@@ -1044,7 +1044,7 @@ const switchHtml = (checked, fn) => `<label class="switch"><input type="checkbox
 function renderOrcamento(){
   const o = state.orcamento;
   el('entradaLista').innerHTML = o.extras.length
-    ? o.extras.map(e=>linhaEditavel('orcamento.extras', e, btnDel(`apagarExtra('${e.id}')`), '<div class="swatch fixo" style="background:var(--green)"></div>')).join('')
+    ? o.extras.map(e=>linhaEditavel('orcamento.extras', e, btnDel(`apagarExtra('${e.id}')`))).join('')
     : '<div class="empty">Nada de ganhos ainda.</div>';
 
   const saidas =
