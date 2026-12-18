@@ -481,6 +481,20 @@
   .edit-box{padding:2px 0 6px}
   .edit-box .field{padding:10px 16px}
   .edit-box .btn-row{padding:8px 16px 14px}
+  /* v16: plano de guardar por mês e porcentagens no objetivo */
+  .goal-pct{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);font-weight:500;margin:6px 0 9px}
+  .goal-pct b{color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
+  .goal-plano{margin:0 16px 14px;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,var(--blue) 12%,transparent)}
+  .goal-plano small{display:block;font-size:12px;color:var(--dim);font-weight:600}
+  .goal-plano b{display:block;font-size:22px;font-weight:700;letter-spacing:-.5px;margin-top:3px;font-variant-numeric:tabular-nums}
+  .goal-plano span{display:block;font-size:13px;color:var(--dim);margin-top:3px}
+  .goal-plano span.det{font-size:12px;margin-top:10px;padding-top:9px;border-top:.5px solid var(--sep)}
+  .goal-plano.late{background:color-mix(in srgb,var(--red) 12%,transparent)}
+  .goal-plano.late b{color:var(--red)}
+  .goal-plano.ok{background:color-mix(in srgb,var(--green) 14%,transparent)}
+  .goal-plano.ok b{color:var(--green)}
+  .goal-plano.vazio{background:var(--fill)}
+  .goal-card .collapse:not(.open) .collapse-in{padding:0}
   @media(max-width:380px){
     .hero .value{font-size:38px}
     .amt .val{width:62px}
@@ -1375,21 +1389,23 @@ function cardMeta(m){
   const pct = meta ? Math.min(100, atual/meta*100) : 0;
   const concluida = restante <= 0 && meta > 0;
   const info = mesesAteData(m.data);
-  let atrasada = false;
-  let celulaExtra = '';
+  const atrasada = !concluida && !!m.data && info.diffDias < 0;
+  const planoMes = (!concluida && !!m.data && !atrasada) ? restante / info.meses : 0;
+  const faltaPct = meta ? Math.max(0, 100 - pct) : 0;
+  const detalhe = concluida
+    ? `<span class="det">juntado ${dinheiro(atual)} de ${dinheiro(meta)}</span>`
+    : `<span class="det">juntado ${dinheiro(atual)} de ${dinheiro(meta)} · faltam ${dinheiro(restante)}</span>`;
+  let plano;
   if(concluida){
-    celulaExtra = `<div class="goal-cell"><div class="l">situação</div><div class="v goal-done"><i data-lucide="check-circle-2"></i>pronto!</div></div>`;
-  } else if(m.data){
-    if(info.diffDias < 0){
-      atrasada = true;
-      celulaExtra = `<div class="goal-cell"><div class="l">prazo</div><div class="v late">venceu em ${formatarDataBr(m.data)}</div></div>`;
-    } else {
-      const porMes = restante / info.meses;
-      celulaExtra = `<div class="goal-cell"><div class="l">guardar/mês</div><div class="v ${info.diffDias<=30?'warn':''}">${dinheiro(porMes)}</div></div>`;
-    }
+    plano = `<div class="goal-plano ok"><div><small>situação</small><b>pronto!</b>${detalhe}</div></div>`;
+  } else if(!m.data){
+    plano = `<div class="goal-plano vazio"><div><small>plano</small><b>sem prazo</b><span>coloque uma data para ver quanto guardar por mês</span>${detalhe}</div></div>`;
+  } else if(atrasada){
+    plano = `<div class="goal-plano late"><div><small>plano</small><b>prazo passou</b><span>ajuste a data para ver o plano</span>${detalhe}</div></div>`;
   } else {
-    celulaExtra = `<div class="goal-cell"><div class="l">prazo</div><div class="v" style="color:var(--faint)">sem prazo</div></div>`;
+    plano = `<div class="goal-plano"><div><small>guardar por mês</small><b class="mono">${dinheiro(planoMes)}</b><span>${info.meses} ${info.meses === 1 ? 'mês' : 'meses'} até ${formatarDataBr(m.data)}</span>${detalhe}</div></div>`;
   }
+  const pctLinha = `<div class="goal-pct"><span><b>${Math.round(pct)}%</b> juntado</span><span><b>${Math.round(faltaPct)}%</b> falta</span></div>`;
   const subLabel = m.data ? (concluida ? 'conquistado' : (atrasada ? `era até ${formatarDataBr(m.data)}` : `até ${formatarDataBr(m.data)} · ${info.diffDias} dias`)) : `${Math.round(pct)}% juntado`;
   return `
   <div class="goal-card">
@@ -1402,13 +1418,10 @@ function cardMeta(m){
       </div>
     </div>
     <div class="goal-bar-wrap">
+      ${pctLinha}
       <div class="bar"><div style="width:${pct}%"></div></div>
-      <div class="goal-nums"><span>juntado: <b class="mono">${dinheiro(atual)}</b></span><span>quero: <b class="mono">${dinheiro(meta)}</b></span></div>
     </div>
-    <div class="goal-grid">
-      <div class="goal-cell"><div class="l">faltam</div><div class="v mono">${dinheiro(restante)}</div></div>
-      ${celulaExtra}
-    </div>
+    ${plano}
     <div class="goal-actions">
       <button onclick="alternarDeposito('${m.id}')" aria-expanded="false" aria-controls="dep-${m.id}"><i data-lucide="plus-circle"></i>adicionar</button>
     </div>
